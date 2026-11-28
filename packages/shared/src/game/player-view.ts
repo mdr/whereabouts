@@ -1,6 +1,6 @@
 import type { HintBand } from "../hints.ts"
 import type { PlayerId, PlayerToken, RoomCode } from "../ids.ts"
-import type { Question } from "../questions.ts"
+import type { Outlines, Question } from "../questions.ts"
 import type { GameConfig } from "../protocol/config.ts"
 import { Phase, type GameView } from "../protocol/views.ts"
 import type { Instant } from "../units.ts"
@@ -15,6 +15,8 @@ export interface ViewContext {
   config: GameConfig
   seed: number
   questions: readonly Question[]
+  /** For an area's hint band, which holds all of it. */
+  outlines: Outlines
 }
 
 /** A view for a seated token; undefined for one with no seat (removed, left, or turned away). */
@@ -86,7 +88,9 @@ const nextHostView = (seats: Seats, token: PlayerToken): { nextHost?: PlayerId }
 /** This player's hint band on the round played or revealed. */
 const hintView = (context: ViewContext, state: InPlayState, token: PlayerToken): { hint?: HintBand } => {
   const axis = state.hints.get(token)
-  return axis ? { hint: roundHintBand(state.round.question, context.seed, state.round.index, axis) } : {}
+  return axis
+    ? { hint: roundHintBand(state.round.question, context.outlines, context.seed, state.round.index, axis) }
+    : {}
 }
 
 const readyIds = (seats: Seats, ready: ReadonlySet<PlayerToken>): PlayerId[] =>

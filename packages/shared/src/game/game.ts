@@ -468,7 +468,13 @@ export class Game {
   /** A view for a seated token; undefined for one with no seat (removed, left, or turned away). */
   view(token: PlayerToken, now: Instant): GameView | undefined {
     const { code, config, seed, questions } = this
-    return playerView({ code, config, seed, questions }, this.seats, this.state, token, now)
+    return playerView(
+      { code, config, seed, questions, outlines: this.bank.outlines },
+      this.seats,
+      this.state,
+      token,
+      now
+    )
   }
 
   /** This player's paint on the round being guessed, as last uploaded. */

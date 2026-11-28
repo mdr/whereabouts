@@ -1,6 +1,6 @@
 /** What players are sent of a question: never where its answer is until the reveal. */
 import { revealPhoto } from "../catalogue/photos.ts"
-import { HintAxis, hintBand, seededUnit, type HintBand } from "../hints.ts"
+import { HintAxis, hintBand, seededUnit, stretchOf, type HintBand } from "../hints.ts"
 import {
   flagShown,
   type AnswerView,
@@ -21,6 +21,7 @@ import {
   ClueType,
   QuestionType,
   answerCentre,
+  type Outlines,
   type Answer,
   type AreaAnswer,
   type PointAnswer,
@@ -84,10 +85,19 @@ export const roundView = (
   ...(deadline === undefined ? {} : { deadline })
 })
 
-/** A round's band of each axis: the same for everyone who asks. */
-export const roundHintBand = (question: Question, seed: number, roundIndex: number, axis: HintAxis): HintBand => {
+/** A round's band of each axis: the same for everyone who asks. An area's holds all of its outline. */
+export const roundHintBand = (
+  question: Question,
+  outlines: Outlines,
+  seed: number,
+  roundIndex: number,
+  axis: HintAxis
+): HintBand => {
   const unit = seededUnit(seed, roundIndex, axis === HintAxis.LATITUDE ? 1 : 2)
-  return hintBand(answerCentre(question.answer), question.answer.tolerance, axis, unit)
+  const { answer } = question
+  const outline = answer.type === AnswerType.AREA ? outlines.get(answer.outline) : undefined
+  const stretch = outline ? stretchOf(outline, axis) : undefined
+  return hintBand(answerCentre(answer), answer.tolerance, axis, unit, stretch)
 }
 
 /** A question's one picture, if it has one (each type has at most one): its photo, its flag, or its reveal's photo. */

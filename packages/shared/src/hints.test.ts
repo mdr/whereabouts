@@ -6,11 +6,16 @@ import {
   hintBand,
   inHintBand,
   seededUnit,
+  stretchOf,
   trimToHint,
   HintAxis
 } from "./hints.ts"
-import { CATALOGUE } from "./catalogue/catalogue.ts"
-import { answerCentre } from "./questions.ts"
+import outlinesJson from "../outlines.json" with { type: "json" }
+import { CATALOGUE, outlinesFrom } from "./catalogue/catalogue.ts"
+import { roundHintBand } from "./game/question-views.ts"
+import { AnswerType, answerCentre, type Outline } from "./questions.ts"
+
+const OUTLINES = outlinesFrom(outlinesJson)
 import { PaintLayer, resolutionForTolerance } from "./paint/paint.ts"
 import { cellToLatLng, h3Resolution, latLngToCell, type H3Cell } from "./h3.ts"
 import type { Degrees } from "./units.ts"
@@ -24,6 +29,45 @@ describe("hintBand", () => {
       for (const axis of axes)
         for (const along of [0, 0.37, 1]) expect(inHintBand(hintBand(at, answer.tolerance, axis, along), at)).toBe(true)
     }
+  })
+
+  it("holds the whole of an area, for every area question and either axis, wherever in the band it falls", () => {
+    const misses: string[] = []
+    for (const question of CATALOGUE) {
+      const { answer } = question
+      if (answer.type !== AnswerType.AREA) continue
+      const outline = OUTLINES.get(answer.outline)!
+      const points = outline.flatMap((polygon) => polygon[0]!).map(([lon, lat]) => ({ lat, lon }))
+      for (const axis of axes)
+        for (const seed of [1, 2, 3]) {
+          const band = roundHintBand(question, OUTLINES, seed, 0, axis)
+          if (!points.every((point) => inHintBand(band, point))) misses.push(`${question.id} ${axis}`)
+        }
+    }
+    expect(misses).toEqual([])
+  })
+
+  it("holds all of Lake Ladoga, which is wider than ten of its tolerances", () => {
+    const ladoga = CATALOGUE.find((question) => question.id === "lake-lake-ladoga")!
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const band = roundHintBand(ladoga, OUTLINES, seed, 0, HintAxis.LONGITUDE)
+      expect(band.from).toBeLessThanOrEqual(29.8)
+      expect(band.to).toBeGreaterThanOrEqual(33)
+    }
+  })
+
+  it("takes the short way round an area across 180°", () => {
+    const fiji: Outline = [
+      [
+        [
+          [177, -17],
+          [180, -16],
+          [-179, -17],
+          [177, -17]
+        ]
+      ]
+    ]
+    expect(stretchOf(fiji, HintAxis.LONGITUDE)).toEqual({ from: 177, to: -179 })
   })
 
   it("is about ten tolerances wide, and never puts the answer at an edge", () => {
