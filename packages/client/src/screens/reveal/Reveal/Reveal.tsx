@@ -139,10 +139,14 @@ export const Reveal = ({
             question={reveal.question}
             revealed={answer}
             fact={fact}
-            you={mine && { score: mine.score, passed: mine.guess.type === RoundGuessType.PASSED }}
+            you={mine && { score: mine.score, passed: mine.guess.type === RoundGuessType.PASSED, speed: mine.speed }}
             playedLabel="your score this round"
             where={mine && where.get(mine.playerId)}
-            testIds={{ scoreCard: revealTestIds.scoreCard, score: revealTestIds.roundScore }}
+            testIds={{
+              scoreCard: revealTestIds.scoreCard,
+              score: revealTestIds.roundScore,
+              speed: revealTestIds.speedBonus
+            }}
           />
           {!practice && <ConnectionNote onMap />}
         </HudTop>

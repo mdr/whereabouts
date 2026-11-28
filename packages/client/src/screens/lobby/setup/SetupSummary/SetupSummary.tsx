@@ -11,7 +11,8 @@ import styles from "./SetupSummary.module.css"
 const TILE_TEST_IDS: Record<SetupTile["type"], string> = {
   [SetupTileType.ROUNDS]: setupSummaryTestIds.rounds,
   [SetupTileType.SECONDS]: setupSummaryTestIds.seconds,
-  [SetupTileType.HINTS]: setupSummaryTestIds.hints
+  [SetupTileType.HINTS]: setupSummaryTestIds.hints,
+  [SetupTileType.SPEED]: setupSummaryTestIds.speed
 }
 
 /**

@@ -12,6 +12,7 @@ import { playerListTestIds } from "../../src/ui/players/PlayerList/PlayerListTes
 import { setupPanelTestIds } from "../../src/screens/lobby/setup/SetupPanel/SetupPanelTestIds.ts"
 import { setupSummaryTestIds } from "../../src/screens/lobby/setup/SetupSummary/SetupSummaryTestIds.ts"
 import { SetupTileType } from "../../src/screens/lobby/setup/setup-tiles.ts"
+import { SpeedChoice } from "../../src/screens/lobby/setup/speed-choice.ts"
 import { mapDetailPickerTestIds } from "../../src/ui/setup/MapDetailPicker/MapDetailPickerTestIds.ts"
 import { mixEditorTestIds } from "../../src/ui/setup/MixEditor/MixEditorTestIds.ts"
 import { pillsTestIds } from "../../src/ui/setup/Pills/PillsTestIds.ts"
@@ -41,6 +42,7 @@ const SUMMARY_TILES: Record<SetupTileType, string> = {
   [SetupTileType.ROUNDS]: setupSummaryTestIds.rounds,
   [SetupTileType.SECONDS]: setupSummaryTestIds.seconds,
   [SetupTileType.HINTS]: setupSummaryTestIds.hints,
+  [SetupTileType.SPEED]: setupSummaryTestIds.speed,
   [SetupTileType.QUESTIONS]: setupSummaryTestIds.questions,
   [SetupTileType.MAP_DETAIL]: setupSummaryTestIds.mapDetail
 }
@@ -152,6 +154,18 @@ export class LobbyPage extends Screen {
       this.#pill(hostSettingsTestIds.secondsSetting, seconds * 1000),
       `${seconds} seconds a round is chosen`
     ).toBeChecked()
+  }
+
+  async chooseSpeedBonus(on: boolean): Promise<void> {
+    await this.#pill(hostSettingsTestIds.speedSetting, on ? SpeedChoice.ON : SpeedChoice.OFF).click()
+  }
+
+  /** A guest: the summary shows the speed bonus as this, e.g. "×1.5" or "Off". */
+  async expectSpeedBonusTile(value: string): Promise<void> {
+    await expect(
+      this.page.getByTestId(setupSummaryTestIds.speed).getByTestId(setupSummaryTestIds.tileValue),
+      `the speed bonus shows ${value}`
+    ).toHaveText(value)
   }
 
   async chooseHints(hints: number): Promise<void> {

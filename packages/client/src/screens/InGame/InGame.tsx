@@ -12,6 +12,7 @@ import { InGameSide } from "./InGameSide/InGameSide"
 import { PracticeDev } from "../solo/PracticeDev/PracticeDev"
 import { Hud, HudHeader, HudTop, toolbarGrow } from "../../ui/map/Hud/Hud"
 import { Countdown } from "../../ui/map/Countdown/Countdown"
+import { SpeedMeter } from "../../ui/round/SpeedMeter/SpeedMeter"
 import kit from "../../ui/kit.module.css"
 import { DoneButton } from "../../ui/round/DoneButton"
 import { RoundPrompt } from "../../ui/round/RoundPrompt/RoundPrompt"
@@ -186,6 +187,7 @@ export const InGame = ({ view }: { view: InPlayGameView }) => {
                   label="Done"
                   onDone={lockIn}
                   paintedTitle="Whatever is painted when the clock hits zero counts anyway."
+                  extra={<SpeedMeter view={view} />}
                   testId={inGameTestIds.doneButton}
                 />
               </>

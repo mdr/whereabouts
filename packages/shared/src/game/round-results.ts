@@ -13,6 +13,7 @@ export interface ScoringContext {
   outlines: Outlines
   kernel: Kernel
   roundLength: Ms | undefined
+  speedBonus: boolean
 }
 
 /** One player's round, with this paint, locked in at `lockedAt` or still a draft. */
@@ -21,11 +22,12 @@ export const scorePaint = (
   startedAt: Instant,
   paint: PaintSubmission | undefined,
   lockedAt: Instant | undefined,
-  { outlines, kernel, roundLength }: ScoringContext
+  { outlines, kernel, roundLength, speedBonus }: ScoringContext
 ): ScoredRound =>
   scoreRound(question.label, scoredAnswer(question.answer, outlines), paint, lockedAt, kernel, {
     startedAt,
-    roundLength
+    roundLength,
+    speedBonus
   })
 
 export const scorePlayers = (
@@ -40,7 +42,7 @@ export const scorePlayers = (
   for (const seat of playing) {
     if (!playsRound(seat.role, round)) continue
     const submission = submissions.get(seat.token)
-    const { score, guess, facts } =
+    const { score, guess, facts, speed } =
       submission?.type === SubmissionType.LOCKED
         ? submission.scored
         : scorePaint(question, startedAt, submission?.paint, undefined, context)
@@ -53,7 +55,8 @@ export const scorePlayers = (
       colour: seat.role.colour,
       score,
       guess,
-      ...(hint ? { hint } : {})
+      ...(hint ? { hint } : {}),
+      ...(speed ? { speed } : {})
     })
   }
   return results.sort((a, b) => b.score - a.score)

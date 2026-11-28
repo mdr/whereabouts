@@ -40,7 +40,8 @@ const DEFAULT_CONFIG: GameConfig = {
   mix: DEFAULT_MIX,
   mapDetail: MapDetail.MINIMAL,
   kernelId: DEFAULT_KERNEL.id,
-  hints: DEFAULT_HINTS
+  hints: DEFAULT_HINTS,
+  speedBonus: false
 }
 
 /**
@@ -431,7 +432,8 @@ export class Game {
   }
 
   private scoringContext(): ScoringContext {
-    return { outlines: this.bank.outlines, kernel: this.kernel, roundLength: this.config.roundLength }
+    const { roundLength, speedBonus } = this.config
+    return { outlines: this.bank.outlines, kernel: this.kernel, roundLength, speedBonus }
   }
 
   private closeRound(state: GuessingState): RevealState {

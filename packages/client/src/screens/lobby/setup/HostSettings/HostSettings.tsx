@@ -1,16 +1,23 @@
 import { ROUND_LENGTHS } from "@whereabouts/shared/protocol/config"
 import { type GameView } from "@whereabouts/shared/protocol/views"
 import { MAX_HINTS } from "@whereabouts/shared/hints"
+import { MOST_SPEED_FACTOR } from "@whereabouts/shared/scoring/speed"
 import { useGameService } from "../../../../game-service/use-game-service"
 import { configureAsHost } from "../../../../settings/host-setup"
 import { Pills } from "../../../../ui/setup/Pills/Pills"
 import { MixEditor } from "../../../../ui/setup/MixEditor/MixEditor"
 import { MapDetailPicker } from "../../../../ui/setup/MapDetailPicker/MapDetailPicker"
+import { SpeedChoice } from "../speed-choice"
 import { hostSettingsTestIds } from "./HostSettingsTestIds"
 import styles from "./HostSettings.module.css"
 
 const ROUND_LENGTH_OPTIONS = ROUND_LENGTHS.map((ms) => ({ value: ms, label: String(ms / 1000) }))
 const HINTS = Array.from({ length: MAX_HINTS + 1 }, (_, n) => ({ value: n, label: String(n) }))
+
+const SPEED_OPTIONS = [
+  { value: SpeedChoice.OFF, label: "Off" },
+  { value: SpeedChoice.ON, label: `Up to ×${MOST_SPEED_FACTOR}` }
+]
 
 export const HostSettings = ({ view }: { view: GameView }) => {
   const game = useGameService()
@@ -36,6 +43,15 @@ export const HostSettings = ({ view }: { view: GameView }) => {
           options={HINTS}
           value={view.config.hints}
           onChange={(hints) => configureAsHost(game, { hints })}
+        />
+      </div>
+      <div class={styles.setting} data-testid={hostSettingsTestIds.speedSetting}>
+        <span class={styles.settingLabel}>Speed bonus</span>
+        <Pills
+          label="Speed bonus"
+          options={SPEED_OPTIONS}
+          value={view.config.speedBonus ? SpeedChoice.ON : SpeedChoice.OFF}
+          onChange={(choice) => configureAsHost(game, { speedBonus: choice === SpeedChoice.ON })}
         />
       </div>
       <div class={styles.setting}>

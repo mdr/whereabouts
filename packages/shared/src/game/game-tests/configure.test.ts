@@ -34,7 +34,8 @@ describe("configure", () => {
       roundLength: 30_000,
       mix: places(3),
       mapDetail: MapDetail.PHYSICAL,
-      hints: 3
+      hints: 3,
+      speedBonus: true
     }
     for (const [key, value] of Object.entries(changes)) {
       const game = twoPlayerGame()

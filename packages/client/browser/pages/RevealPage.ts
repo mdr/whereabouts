@@ -239,6 +239,13 @@ export class RevealPage extends Screen {
     await expectUsable(row, "the scores list is on screen and uncovered")
   }
 
+  /** Your score card says what accuracy and speed made your score. */
+  async expectSpeedBonus(): Promise<void> {
+    await expect(this.page.getByTestId(revealTestIds.speedBonus), "the score card shows the speed bonus").toHaveText(
+      /^\d+ for accuracy, ×1\.\d\d for speed$/
+    )
+  }
+
   async expectScoreCardUsable(): Promise<void> {
     await expectUsable(this.page.getByTestId(revealTestIds.scoreCard), "your score card is on screen and uncovered")
   }

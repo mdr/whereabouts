@@ -7,6 +7,7 @@ import { AnswerType } from "../questions.ts"
 import { regionCells, scoredAnswer, type Area, type ScoredAnswer } from "./regions.ts"
 import { scoreRound, type ScoredRound } from "./round-scoring.ts"
 import { DEFAULT_KERNEL, PASS_SCORE } from "./scoring.ts"
+import { MOST_SPEED_FACTOR } from "./speed.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 
 const OUTLINES = outlinesFrom(outlinesJson)
@@ -16,7 +17,7 @@ const paris = answerOf("paris")
 const germany = answerOf("germany-region") as Area
 
 const T0 = 1_000_000
-const TIMING = { startedAt: T0, roundLength: 60_000 }
+const TIMING = { startedAt: T0, roundLength: 60_000, speedBonus: false }
 
 const paintAround = (answer: ScoredAnswer, lat: number, lon: number): PaintSubmission => {
   const layer = new PaintLayer(resolutionForTolerance(answer.tolerance))
@@ -118,5 +119,26 @@ describe("scoreRound", () => {
     const paint = paintAround(paris, 0, 0)
     expect(score(paris, makeLocked(T0 + 12_000, paint)).facts.lockedAfter).toBe(12_000)
     expect(score(paris, makeDraft(paint)).facts.lockedAfter).toBeUndefined()
+  })
+
+  describe("with the speed bonus", () => {
+    const SPEEDY = { ...TIMING, speedBonus: true }
+    const scoreSpeedy = (answer: ScoredAnswer, guess: Guess): ScoredRound =>
+      scoreRound("Answer", answer, guess.paint, guess.lockedAt, DEFAULT_KERNEL, SPEEDY)
+
+    it("multiplies a painted guess by how soon it was locked in, and the awards see the total", () => {
+      const paint = paintAround(paris, paris.type === AnswerType.POINT ? paris.at.lat + 1 : 0, 2.35)
+      const accuracy = score(paris, makeLocked(T0 + 2000, paint)).score
+      const round = scoreSpeedy(paris, makeLocked(T0 + 2000, paint))
+      expect(round.speed).toEqual({ accuracy, factor: MOST_SPEED_FACTOR })
+      expect(round.score).toBeCloseTo(accuracy * MOST_SPEED_FACTOR, 6)
+      expect(round.facts.score).toBe(round.score)
+    })
+
+    it("gives no bonus to a pass, or to paint left to the clock", () => {
+      expect(scoreSpeedy(paris, makeLocked(T0 + 1000)).speed).toBeUndefined()
+      expect(scoreSpeedy(paris, makeLocked(T0 + 1000)).score).toBe(PASS_SCORE.score)
+      expect(scoreSpeedy(paris, makeDraft(paintAround(paris, 0, 0))).speed).toBeUndefined()
+    })
   })
 })

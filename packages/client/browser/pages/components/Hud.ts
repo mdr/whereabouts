@@ -2,6 +2,7 @@ import { PageObject } from "../steps.ts"
 import { expect } from "@playwright/test"
 import { hudTestIds } from "../../../src/ui/map/Hud/HudTestIds.ts"
 import { countdownTestIds } from "../../../src/ui/map/Countdown/CountdownTestIds.ts"
+import { speedMeterTestIds } from "../../../src/ui/round/SpeedMeter/SpeedMeterTestIds.ts"
 import { soundToggleTestIds } from "../../../src/ui/map/SoundToggle/SoundToggleTestIds.ts"
 import { questionCardTestIds } from "../../../src/ui/round/question/QuestionCard/QuestionCardTestIds.ts"
 import { questionImageTestIds } from "../../../src/ui/round/question/QuestionImage/QuestionImageTestIds.ts"
@@ -28,6 +29,11 @@ export class Hud extends PageObject {
       [countdownTestIds.countdown, seconds] as const,
       { timeout: timeout, polling: 50 }
     )
+  }
+
+  /** The Done button shows the speed bonus a lock-in now would earn. */
+  async expectSpeedBonus(): Promise<void> {
+    await expect(this.#tab.page.getByTestId(speedMeterTestIds.factor), "the speed bonus shows").toHaveText(/^×1\.\d\d$/)
   }
 
   /** "Round 2 / 3" */

@@ -89,7 +89,8 @@ export const ConfigureSchema = z.object({
     .optional(),
   mix: MixSchema.optional(),
   mapDetail: MapDetailSchema.optional(),
-  hints: z.number().int().min(0).max(MAX_HINTS).optional()
+  hints: z.number().int().min(0).max(MAX_HINTS).optional(),
+  speedBonus: z.boolean().optional()
 })
 export type ConfigurePatch = z.infer<typeof ConfigureSchema>
 
@@ -103,4 +104,6 @@ export interface GameConfig {
   kernelId: KernelId
   /** Hints each player may use in the game, one per round at most; undefined for no limit. */
   hints?: number
+  /** Whether a quick lock-in multiplies the round's score (see speed.ts). */
+  speedBonus: boolean
 }

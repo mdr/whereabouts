@@ -57,6 +57,7 @@ interface ViewBase {
     mapDetail: MapDetail
     kernelId: KernelId
     hints: number
+    speedBonus: boolean
   }
   serverTime: number
   players: never[]
@@ -70,7 +71,8 @@ const viewBase = (): ViewBase => ({
     mix: mixOf({ [QuestionType.LANDMARK]: 5 }),
     mapDetail: MapDetail.MINIMAL,
     kernelId: KernelId.MULTI_EQUAL,
-    hints: 0
+    hints: 0,
+    speedBonus: false
   },
   serverTime: 0,
   players: [],

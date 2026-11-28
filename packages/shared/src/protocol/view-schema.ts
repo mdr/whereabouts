@@ -114,7 +114,8 @@ const RoundResultViewSchema = z.strictObject({
       ])
     })
   ]),
-  hint: HintAxisSchema.optional()
+  hint: HintAxisSchema.optional(),
+  speed: z.strictObject({ accuracy: PointsSchema, factor: z.number() }).optional()
 })
 
 const SpectatingSchema = z.strictObject({ type: z.literal(YouRoleType.SPECTATOR) })
@@ -153,7 +154,8 @@ const ViewShape = {
     mix: MixSchema,
     mapDetail: MapDetailSchema,
     kernelId: KernelIdSchema,
-    hints: z.number().int().optional()
+    hints: z.number().int().optional(),
+    speedBonus: z.boolean()
   }),
   serverTime: InstantSchema,
   players: z.array(PlayingPlayerViewSchema),

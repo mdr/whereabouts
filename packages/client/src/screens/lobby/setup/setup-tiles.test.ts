@@ -10,6 +10,7 @@ const config = (overrides: Partial<GameConfig> = {}): GameConfig => ({
   hints: 1,
   mapDetail: MapDetail.MINIMAL,
   kernelId: KernelId.SINGLE,
+  speedBonus: false,
   ...overrides
 })
 
@@ -18,7 +19,8 @@ describe("setupTiles", () => {
     expect(setupTiles(config()).map(({ value, label }) => `${value} ${label}`)).toEqual([
       "5 rounds",
       "60 s per round",
-      "1 hint each"
+      "1 hint each",
+      "Off speed bonus"
     ])
   })
 
@@ -32,7 +34,11 @@ describe("setupTiles", () => {
   it("says so when there is no time limit or no limit on hints", () => {
     expect(
       setupTiles(config({ roundLength: undefined, hints: undefined })).map(({ value, label }) => `${value} ${label}`)
-    ).toEqual(["5 rounds", "No limit per round", "Unlimited hints each"])
+    ).toEqual(["5 rounds", "No limit per round", "Unlimited hints each", "Off speed bonus"])
+  })
+
+  it("shows the speed bonus's most when it is on", () => {
+    expect(setupTiles(config({ speedBonus: true }))[3]).toMatchObject({ value: "×1.5", label: "speed bonus" })
   })
 
   it("pluralises none and many hints", () => {
@@ -49,6 +55,7 @@ describe("changedSetup", () => {
     expect([...changedSetup(config(), config({ roundLength: 30_000 }))]).toEqual([SetupTileType.SECONDS])
     expect([...changedSetup(config(), config({ hints: 2 }))]).toEqual([SetupTileType.HINTS])
     expect([...changedSetup(config(), config({ mapDetail: MapDetail.WATER }))]).toEqual([SetupTileType.MAP_DETAIL])
+    expect([...changedSetup(config(), config({ speedBonus: true }))]).toEqual([SetupTileType.SPEED])
   })
 
   it("marks the questions alone when the mix changes but not the rounds", () => {

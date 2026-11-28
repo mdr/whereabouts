@@ -157,6 +157,13 @@ export interface RoundResultView {
   guess: RoundGuess
   /** The hint this player used on the round. */
   hint?: HintAxis
+  speed?: SpeedBonus
+}
+
+/** A painted guess locked in under the speed bonus: its score is the accuracy times the factor. */
+export interface SpeedBonus {
+  accuracy: Points
+  factor: number
 }
 
 export interface RevealView {
