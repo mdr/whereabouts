@@ -34,3 +34,6 @@ export const WAITING_FOR_OTHERS = "Waiting for the others…"
 /** A pass scores too, so it shows its score like any other round. */
 export const roundScoreText = (result: RoundResultView | undefined): string =>
   result ? `+${Math.round(result.score)}` : "sat out"
+
+/** "×1.49": a speed bonus's multiplier. */
+export const speedFactorText = (factor: number): string => `×${factor.toFixed(2)}`

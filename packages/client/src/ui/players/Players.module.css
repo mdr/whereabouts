@@ -102,6 +102,7 @@
 /* The round score is the news; the running total is context. */
 .roundScore {
   flex: none;
+  line-height: 1.15;
   color: var(--panel-fg);
   font-weight: 700;
   font-size: 15px;
@@ -131,6 +132,20 @@
   min-width: 0;
   padding-left: 18px;
   font-size: 12px;
+}
+/* Under a round score with the speed bonus: the accuracy, then its multiplier. */
+.breakdown {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.multiplier {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 /* ---- colours ------------------------------------------------------------------ */

@@ -4,5 +4,6 @@ export const revealRowTestIds = {
   roundScore: "RevealRow.roundScore",
   passedTag: "RevealRow.passedTag",
   hintTag: "RevealRow.hintTag",
-  total: "RevealRow.total"
+  total: "RevealRow.total",
+  speedBreakdown: "RevealRow.speedBreakdown"
 }

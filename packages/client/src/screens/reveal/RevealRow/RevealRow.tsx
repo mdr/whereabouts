@@ -11,7 +11,7 @@ import { RankArrow } from "../../../ui/players/RankArrow/RankArrow"
 import { rankMove } from "../../../ui/players/rank-move"
 import { Swatch, SwatchType } from "../../../ui/players/Swatch"
 import { PaintedIn } from "../../../ui/round/flag-reveal/PaintedIn/PaintedIn"
-import { roundScoreText } from "../../../round/round-words"
+import { roundScoreText, speedFactorText } from "../../../round/round-words"
 import { revealRowTestIds } from "./RevealRowTestIds"
 
 const HINT_AXIS_NOUN: Record<HintAxis, string> = { [HintAxis.LATITUDE]: "latitude", [HintAxis.LONGITUDE]: "longitude" }
@@ -93,8 +93,17 @@ export const RevealRow = ({
         <Icon name="kick" size={13} />
       </button>
     )}
-    <span class={players.roundScore} title="This round" data-testid={revealRowTestIds.roundScore}>
-      {roundScoreText(r)}
+    <span class={players.roundScore} title="This round">
+      <span data-testid={revealRowTestIds.roundScore}>{roundScoreText(r)}</span>
+      {r?.speed && (
+        <span
+          class={players.breakdown}
+          title="Accuracy, times the speed bonus"
+          data-testid={revealRowTestIds.speedBreakdown}
+        >
+          {Math.round(r.speed.accuracy)} <span class={players.multiplier}>{speedFactorText(r.speed.factor)}</span>
+        </span>
+      )}
     </span>
     <RankArrow move={rankMove(p)} />
     <span class={players.scoreNum} title="Total so far" data-testid={revealRowTestIds.total}>

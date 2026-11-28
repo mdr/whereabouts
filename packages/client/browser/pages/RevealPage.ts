@@ -118,6 +118,14 @@ export class RevealPage extends Screen {
     }
   }
 
+  /** A player's row splits their round score into accuracy and speed, or has no split. */
+  async expectSpeedBreakdown(name: string, shown: boolean): Promise<void> {
+    const breakdown = this.#row(name).getByTestId(revealRowTestIds.speedBreakdown)
+    if (shown)
+      await expect(breakdown, `${name}'s round score is split into accuracy and speed`).toHaveText(/^\d+ ×1\.\d\d$/)
+    else await expect(breakdown, `${name}'s round score has no speed split`).toHaveCount(0)
+  }
+
   /** A flag round: the country most of this player's paint was in, with its share and whether it is the answer. */
   async expectPaintedIn(name: string, country: string, title: RegExp): Promise<void> {
     const paintedIn = this.#row(name).getByTestId(paintedInTestIds.paintedIn)

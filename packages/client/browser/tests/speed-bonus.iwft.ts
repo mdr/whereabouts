@@ -1,5 +1,5 @@
 // With the speed bonus on, the Done button shows what locking in now would earn,
-// and the reveal splits Alice's score into accuracy and speed. Bob is seated
+// and the reveal splits Alice's score into accuracy and speed, on her card and her row. Bob is seated
 // by the server and leaves his round to the clock.
 import { ROUND_GRACE } from "@whereabouts/shared/game/game"
 import { evenMix } from "@whereabouts/shared/protocol/config"
@@ -27,5 +27,7 @@ test("speed bonus", async ({ browser, game }) => {
   game.advance(ROUND_LENGTH + ROUND_GRACE)
   const aliceRevealPage = await aliceRoundPage.waitForReveal()
   await aliceRevealPage.expectSpeedBonus()
+  await aliceRevealPage.expectSpeedBreakdown("Alice", true)
+  await aliceRevealPage.expectSpeedBreakdown("Bob", false)
   await aliceRevealPage.screenshot(shot("speed-bonus-reveal.png"))
 })

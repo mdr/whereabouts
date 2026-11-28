@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { RoundNote } from "./round-model"
-import { noteText, readyCountText, roundScoreText } from "./round-words"
+import { noteText, readyCountText, roundScoreText, speedFactorText } from "./round-words"
 import { makeResult } from "../test-view"
 
 const words = { askedToWatch: true, canUnlock: true }
@@ -23,5 +23,9 @@ describe("round words", () => {
   it("show a pass's score like any other round's", () => {
     expect(roundScoreText(makeResult({ score: 250 }))).toBe("+250")
     expect(roundScoreText(undefined)).toBe("sat out")
+  })
+
+  it("writes a speed bonus's multiplier to two places", () => {
+    expect(speedFactorText(1.5)).toBe("×1.50")
   })
 })
