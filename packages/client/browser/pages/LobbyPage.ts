@@ -70,7 +70,7 @@ export class LobbyPage extends Screen {
 
   /** Refresh the page: the seat is kept, and so are this device's switches. */
   async reload(): Promise<LobbyPage> {
-    await this.page.reload({ waitUntil: "networkidle" })
+    await this.page.reload({ waitUntil: "load" })
     return LobbyPage.whenShown(this.tab)
   }
 

@@ -122,7 +122,7 @@ export class Tab extends PageObject {
 
   /** Load a route, e.g. "/solo". */
   async open(route: string): Promise<void> {
-    await this.page.goto(`${this.#baseUrl}/${this.#dev ? "?dev" : ""}#${route}`, { waitUntil: "networkidle" })
+    await this.page.goto(`${this.#baseUrl}/${this.#dev ? "?dev" : ""}#${route}`, { waitUntil: "load" })
   }
 
   /** Take over the page's timers and clock, which then run at the normal rate until `fastForward`. Before opening any page. */

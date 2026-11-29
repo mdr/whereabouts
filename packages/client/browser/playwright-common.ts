@@ -12,7 +12,8 @@ export const runSettings = (name: string, clientPort: string): PlaywrightTestCon
   timeout: 5 * 60_000,
   workers: 3,
   reporter: [["list"], ["html", { outputFolder: `../../../smoke-out/${name}-report`, open: "never" }]],
-  use: { ...CHROME, baseURL: `http://localhost:${clientPort}` }
+  // A failure keeps its trace (network, DOM, console), for flakes that pass on a rerun.
+  use: { ...CHROME, baseURL: `http://localhost:${clientPort}`, trace: "retain-on-failure" }
 })
 
 /** A dev server of the run's own, never one already running. */

@@ -129,7 +129,7 @@ export class RoundPage extends Screen {
 
   /** Refresh the page mid-round: you keep your seat and your paint. */
   async reload(): Promise<RoundPage> {
-    await this.page.reload({ waitUntil: "networkidle" })
+    await this.page.reload({ waitUntil: "load" })
     return RoundPage.whenShown(this.tab)
   }
 
