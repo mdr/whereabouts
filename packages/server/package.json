@@ -10,7 +10,7 @@
     "build": "tsc --noEmit"
   },
   "dependencies": {
-    "@fastify/static": "^10.1.11",
+    "@fastify/static": "^10.1.12",
     "@prometheus-io/client": "^0.16.1",
     "@rivalis/core": "^8.0.0",
     "@toolcase/base": "~3.0.3",
@@ -18,7 +18,7 @@
     "@whereabouts/shared": "workspace:*",
     "fastify": "^5.12.8",
     "pino": "^10.4.0",
-    "ws": "^8.23.0",
+    "ws": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

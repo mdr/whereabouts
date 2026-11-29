@@ -23,14 +23,14 @@
     "@toolcase/base": "~3.0.3",
     "@toolcase/logging": "~3.0.2",
     "@whereabouts/shared": "workspace:*",
-    "lucide-preact": "^1.73.0",
-    "maplibre-gl": "^6.18.0",
+    "lucide-preact": "^1.82.0",
+    "maplibre-gl": "^6.20.0",
     "preact": "^11.2.0",
     "three": "npm:super-three@0.185.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@guidepup/guidepup": "0.40.0",
     "@playwright/test": "^1.65.1",
     "@preact/preset-vite": "^2.10.6",
@@ -42,7 +42,7 @@
     "happy-dom": "^21.0.4",
     "iwer": "^2.8.0",
     "lightningcss": "^1.33.0",
-    "monocart-coverage-reports": "^3.2.1",
+    "monocart-coverage-reports": "^3.3.1",
     "svgo": "^4.1.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"

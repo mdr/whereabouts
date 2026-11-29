@@ -25,7 +25,7 @@
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
     "@types/node": "^24.19.2",
-    "fast-check": "^4.10.2",
+    "fast-check": "^4.11.0",
     "polygon-clipping": "^0.15.7"
   }
 }

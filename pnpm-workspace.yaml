@@ -18,13 +18,13 @@ minimumReleaseAge: 2880
 allowBuilds:
   esbuild: true
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
-  vite-plus: 1.6.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
 overrides:
   vite@*: "catalog:"
   playwright-core: 1.65.1
   # The coverage provider must match the Vitest that Vite+ bundles.
-  "@vitest/coverage-v8": 5.1.0
+  "@vitest/coverage-v8": 5.1.1
 peerDependencyRules:
   allowAny:
     - vite
