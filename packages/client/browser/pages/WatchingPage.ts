@@ -10,7 +10,7 @@ export class WatchingPage extends Screen {
     await expect(
       tab.page.getByTestId(takeSeatTestIds.button),
       "a spectator is offered a seat during the round"
-    ).toBeVisible({ timeout: 15_000 })
+    ).toBeVisible()
     return new WatchingPage(tab)
   }
 

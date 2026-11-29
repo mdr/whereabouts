@@ -8,9 +8,7 @@ import type { Tab } from "./Tab.ts"
 /** What a player sees when they can't be in the game, e.g. after the host removes them. */
 export class TurnedAwayPage extends Screen {
   static async whenShown(tab: Tab): Promise<TurnedAwayPage> {
-    await expect(tab.page.getByTestId(joinedTestIds.problem), "the player is turned away").toBeVisible({
-      timeout: 10_000
-    })
+    await expect(tab.page.getByTestId(joinedTestIds.problem), "the player is turned away").toBeVisible()
     return new TurnedAwayPage(tab)
   }
 

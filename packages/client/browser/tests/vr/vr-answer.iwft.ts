@@ -25,7 +25,7 @@ test("Done in VR shows the answer in the headset, and Next brings the next round
   await headset.panels.expectPostcardShown()
   await headset.scene.expectToolsHeld(false)
   await headset.scene.expectControllersShown(true)
-  await headset.scene.expectGlobeColour(true, { timeout: 30_000 })
+  await headset.scene.expectGlobeColour(true)
   await headset.scene.expectGlobeBorders(true)
   await headset.settle()
   await round.screenshot(shot(`vr-reveal.png`))
@@ -46,7 +46,7 @@ test("See your room swaps space for passthrough, the answer still showing", asyn
   const { headset, round, can } = await vrPracticeAnswer(browser, "vr-passthrough")
   // See your room swaps space for passthrough, in a new session, still on the answer.
   await pressMenu(headset, can, "passthrough")
-  await headset.scene.expectPassthroughShown({ timeout: 30_000 })
+  await headset.scene.expectPassthroughShown()
   await headset.expectInSession()
   await headset.panels.expectView(VrViewType.REVEAL)
   await headset.scene.expectNoMoon()

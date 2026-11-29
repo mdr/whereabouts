@@ -258,7 +258,7 @@ export class HeadsetScene extends PageObject {
           passthrough: window.testHooks.vr!.probe.passthrough
         })),
       (now) => now.space === space && now.passthrough === !space,
-      { timeout: 10_000, ...options }
+      options
     )
   }
 

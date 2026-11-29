@@ -74,7 +74,7 @@ export class Headset extends PageObject {
     return this.#page.evaluate(() => window.headset.activeSession !== undefined)
   }
 
-  async expectInSession(timeout: Ms = 10_000): Promise<void> {
+  async expectInSession(timeout?: Ms): Promise<void> {
     await expect.poll(() => this.#inSession(), { message: "the headset session opens", timeout }).toBe(true)
   }
 
@@ -102,7 +102,7 @@ export class Headset extends PageObject {
     await this.expectInSession(timeout)
   }
 
-  async expectOutOfSession(timeout: Ms = 10_000): Promise<void> {
+  async expectOutOfSession(timeout?: Ms): Promise<void> {
     await expect
       .poll(() => this.#page.evaluate(() => window.headset.activeSession === undefined), {
         message: "Leave VR leaves it",
@@ -130,12 +130,12 @@ export class Headset extends PageObject {
 
   /** The headset has zoomed the globe in until the page's map shows over it. */
   async zoomInUntilMapShows(): Promise<void> {
-    await this.#holdStick(-1, () => this.scene.expectGlobeDetail(true, { timeout: 30_000 }))
+    await this.#holdStick(-1, () => this.scene.expectGlobeDetail(true))
   }
 
   /** The globe has zoomed right out, to its smallest size. */
   async zoomOutUntilWhole(): Promise<void> {
-    await this.#holdStick(1, () => this.scene.expectGlobeScale({ exactly: 1 }, { timeout: 30_000 }))
+    await this.#holdStick(1, () => this.scene.expectGlobeScale({ exactly: 1 }))
   }
 
   /** The globe has zoomed in until it is `scale` times its smallest size. */
@@ -169,8 +169,7 @@ export class Headset extends PageObject {
         found.at = await this.scene.target(hand)
         return found.at
       },
-      (at) => at !== undefined,
-      { timeout: 10_000 }
+      (at) => at !== undefined
     )
     if (!found.at) throw new Error(`The ${hand} hand pointed at the globe without a target`)
     return found.at
@@ -210,8 +209,7 @@ export class Headset extends PageObject {
         if (now.turning || now.layout !== was.layout) was = now
         return { calm, turning: now.turning, layout: now.layout }
       },
-      ({ calm }) => calm,
-      { timeout: 30_000 }
+      ({ calm }) => calm
     )
   }
 

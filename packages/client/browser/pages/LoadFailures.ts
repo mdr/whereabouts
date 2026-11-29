@@ -15,7 +15,7 @@ export class LoadFailures extends PageObject {
     this.#page = page
   }
 
-  async expectMapFailure(timeout: Ms = 20_000): Promise<void> {
+  async expectMapFailure(timeout?: Ms): Promise<void> {
     await expect(this.#page.getByTestId(mapViewTestIds.failed), "a map style that will not load says so").toBeVisible({
       timeout
     })
@@ -25,7 +25,7 @@ export class LoadFailures extends PageObject {
     await this.#page.getByTestId(mapViewTestIds.retryButton).click()
   }
 
-  async expectOutlinesFailure(timeout: Ms = 20_000): Promise<void> {
+  async expectOutlinesFailure(timeout?: Ms): Promise<void> {
     await expect(
       this.#page.getByTestId(loadingOutlinesTestIds.failed),
       "outlines that will not load say so"
@@ -40,7 +40,7 @@ export class LoadFailures extends PageObject {
     await this.#page.getByTestId(vrButtonTestIds.button).click()
   }
 
-  async expectVrFailure(timeout: Ms = 30_000): Promise<void> {
+  async expectVrFailure(timeout?: Ms): Promise<void> {
     await expect(this.#page.getByTestId(vrButtonTestIds.failed), "VR that will not load says so").toBeVisible({
       timeout
     })

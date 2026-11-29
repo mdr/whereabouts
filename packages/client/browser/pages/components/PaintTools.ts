@@ -16,7 +16,7 @@ export class PaintTools extends PageObject {
   }
 
   /** Waits until the tools can be used: the round has started and you can paint. */
-  async waitUntilEnabled(timeout: Ms = 15_000): Promise<void> {
+  async waitUntilEnabled(timeout?: Ms): Promise<void> {
     await this.#page
       .locator(`[data-testid="${paintToolsTestIds.toolButton}"]:not([disabled])`)
       .first()

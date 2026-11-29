@@ -275,7 +275,7 @@ export class HeadsetPanels extends PageObject {
       "metres the picture is from where it started",
       async () => Math.hypot(...(await this.pictureHeld()).at.map((component, i) => component - origin[i]!)),
       bounds,
-      { timeout: 10_000, ...options }
+      options
     )
   }
 
@@ -285,7 +285,7 @@ export class HeadsetPanels extends PageObject {
       "radians the picture is off the hand's turn",
       async () => angleBetween((await this.pictureHeld()).facing, facing),
       { lessThan: tolerance },
-      { timeout: 10_000, ...options }
+      options
     )
   }
 
@@ -295,7 +295,7 @@ export class HeadsetPanels extends PageObject {
       "radians the picture is turned from where it faced",
       async () => angleBetween(facing, (await this.pictureHeld()).facing),
       bounds,
-      { timeout: 10_000, ...options }
+      options
     )
   }
 

@@ -29,7 +29,7 @@ test("the host starts the game from VR in the lobby, and round 1's menu shows th
   await aliceLobby.screenshot(shot(`vrmp-0-lobby.png`))
   await pressMenu(headset, can, "act0")
   await aliceLobby.waitForGameToStart()
-  await headset.panels.expectView(VrViewType.PAINT, { timeout: 30_000 })
+  await headset.panels.expectView(VrViewType.PAINT)
   await headset.expectInSession()
   await headset.panels.expectClock()
   await headset.panels.expectDoneLabel("Pass")

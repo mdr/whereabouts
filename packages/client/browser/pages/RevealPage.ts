@@ -33,7 +33,7 @@ export class RevealPage extends Screen {
   readonly questionCard: QuestionCard
   readonly map: MapPanel
 
-  static async whenShown(tab: Tab, timeout: Ms = 10_000): Promise<RevealPage> {
+  static async whenShown(tab: Tab, timeout?: Ms): Promise<RevealPage> {
     const reveal = new RevealPage(tab)
     await expect(tab.page.getByTestId(revealScoresTestIds.scoresList), "the reveal is shown").toBeVisible({ timeout })
     await reveal.map.waitUntilSettled()
@@ -188,9 +188,7 @@ export class RevealPage extends Screen {
 
   /** "1 of 2 ready" */
   async expectReadyCount(expected: string): Promise<void> {
-    await expect(this.page.getByTestId(revealTestIds.readyCount), `the reveal says ${expected}`).toHaveText(expected, {
-      timeout: 5_000
-    })
+    await expect(this.page.getByTestId(revealTestIds.readyCount), `the reveal says ${expected}`).toHaveText(expected)
   }
 
   /** Ready, while others are not yet. */
@@ -201,13 +199,13 @@ export class RevealPage extends Screen {
   /** Ready as the last one, which starts the next round. */
   async readyLast(): Promise<RoundPage> {
     await this.page.getByTestId(revealTestIds.readyButton).click()
-    return RoundPage.whenShown(this.tab, 10_000)
+    return RoundPage.whenShown(this.tab)
   }
 
   /** Host: Next round, without waiting for everyone to be ready. */
   async nextRound(): Promise<RoundPage> {
     await this.page.getByTestId(revealTestIds.nextButton).click()
-    return RoundPage.whenShown(this.tab, 10_000)
+    return RoundPage.whenShown(this.tab)
   }
 
   /** Press Enter, expecting nothing of it. */
@@ -218,7 +216,7 @@ export class RevealPage extends Screen {
   /** Host: Next round by pressing Enter. */
   async nextRoundWithKeyboard(): Promise<RoundPage> {
     await this.page.keyboard.press("Enter")
-    return RoundPage.whenShown(this.tab, 10_000)
+    return RoundPage.whenShown(this.tab)
   }
 
   /** Host, after the last round. */
@@ -227,11 +225,11 @@ export class RevealPage extends Screen {
     return ResultsPage.whenShown(this.tab)
   }
 
-  async waitForNextRound(timeout: Ms = 10_000): Promise<RoundPage> {
+  async waitForNextRound(timeout?: Ms): Promise<RoundPage> {
     return RoundPage.whenShown(this.tab, timeout)
   }
 
-  async waitForResults(timeout: Ms = 10_000): Promise<ResultsPage> {
+  async waitForResults(timeout?: Ms): Promise<ResultsPage> {
     return ResultsPage.whenShown(this.tab, timeout)
   }
 

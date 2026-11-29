@@ -24,9 +24,7 @@ export class PracticeRoundPage extends Screen {
 
   static async whenShown(tab: Tab): Promise<PracticeRoundPage> {
     const round = new PracticeRoundPage(tab)
-    await expect(tab.page.getByTestId(inGameTestIds.doneButton), "the practice round is shown").toBeVisible({
-      timeout: 30_000
-    })
+    await expect(tab.page.getByTestId(inGameTestIds.doneButton), "the practice round is shown").toBeVisible()
     await round.map.waitUntilSettled()
     return round
   }

@@ -5,7 +5,6 @@
 import { defineConfig } from "@playwright/test"
 import { devServer, portsIn, runSettings } from "./playwright-common.ts"
 import { startNodeCoverage } from "./coverage/node-coverage.ts"
-import { COVERAGE } from "./coverage/coverage-options.ts"
 
 await startNodeCoverage()
 
@@ -15,8 +14,6 @@ const LONG = /\/(vr\/[a-z-]+|load-failures)\.iwft\.ts$/
 export default defineConfig({
   ...runSettings("iwft", clientPort),
   globalSetup: "./coverage/global-coverage.ts",
-  // Recording coverage slows the heavier screens past the usual 5 s.
-  ...(COVERAGE && { expect: { timeout: 20_000 } }),
   projects: [
     // Listed first so the longest start first and the run ends sooner.
     { name: "long", testMatch: LONG, fullyParallel: true },

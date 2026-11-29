@@ -62,17 +62,17 @@ export abstract class Screen extends PageObject {
           if (!still) stillSince = Date.now()
           return Date.now() - stillSince
         },
-        { message: "the map, if any, has drawn and stopped", timeout: 30_000, intervals: [100] }
+        { message: "the map, if any, has drawn and stopped", intervals: [100] }
       )
       .toBeGreaterThanOrEqual(500)
   }
 
   /** Until nothing with a test id has moved or changed size for a third of a second. */
-  async waitForLayoutToSettle(timeout: Ms = 10_000): Promise<void> {
+  async waitForLayoutToSettle(timeout?: Ms): Promise<void> {
     await this.#expectLayoutSettles(expect, timeout)
   }
 
-  async #expectLayoutSettles(expector: typeof expect, timeout: Ms): Promise<void> {
+  async #expectLayoutSettles(expector: typeof expect, timeout?: Ms): Promise<void> {
     let previous = ""
     let stillSince = Date.now()
     await expector
@@ -114,7 +114,7 @@ export abstract class Screen extends PageObject {
 
   /** Once the layout has settled, the screen is no wider than the window; `viewportWidth` is what the window should measure. */
   async expectFits(label: string, viewportWidth?: Px): Promise<void> {
-    await this.#expectLayoutSettles(softExpect, 10_000)
+    await this.#expectLayoutSettles(softExpect)
     if (viewportWidth !== undefined) {
       await softExpect
         .poll(async () => (await this.#fit()).viewportWidth, {

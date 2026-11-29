@@ -32,7 +32,7 @@ export const vrHostInLobby = async (browser: Browser, game: TestGame): Promise<V
   await aliceHome.enterName("Alice")
   const aliceLobby = await aliceHome.hostGame()
   const [bob] = game.seat(["Bob"])
-  await aliceLobby.players.waitForPlayer("Bob", 5_000)
+  await aliceLobby.players.waitForPlayer("Bob")
   await enterVr(headset)
   return { headset, aliceLobby, bob: bob!, ...(await poses(headset)) }
 }
@@ -45,7 +45,7 @@ export const vrHostGuessing = async (browser: Browser, game: TestGame): Promise<
   await pressMenu(headset, can, "act0")
   // The page draws the round while the headset session draws its frames, both in software.
   const aliceRound = await aliceLobby.waitForGameToStart(60_000)
-  await headset.panels.expectView(VrViewType.PAINT, { timeout: 30_000 })
+  await headset.panels.expectView(VrViewType.PAINT)
   return { headset, centre, can, aliceRound, bob }
 }
 

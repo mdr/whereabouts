@@ -5,7 +5,7 @@ import type { Quaternion, Vec3 } from "../../../src/vr/probe.ts"
 import type { Ms } from "@whereabouts/shared/units"
 
 /** How long to keep pressing for a click. */
-const PRESSING: Ms = 30_000
+const PRESSING: Ms = 90_000
 
 /** The emulated controllers: where they are and what they press. */
 export class Controllers extends PageObject {

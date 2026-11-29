@@ -21,7 +21,7 @@ export class ResultsPage extends Screen {
     return new FlagPicture(this.page, this.page.getByTestId(smallFlagButtonTestIds.flag))
   }
 
-  static async whenShown(tab: Tab, timeout: Ms = 10_000): Promise<ResultsPage> {
+  static async whenShown(tab: Tab, timeout?: Ms): Promise<ResultsPage> {
     await expect(tab.page.getByTestId(resultsTestIds.page), "the final standings are shown").toBeVisible({ timeout })
     return new ResultsPage(tab)
   }
@@ -81,9 +81,7 @@ export class ResultsPage extends Screen {
   }
 
   async expectPlayAgainAvailable(): Promise<void> {
-    await expect(this.page.getByTestId(resultsTestIds.playAgainButton), "Play again is available").toBeEnabled({
-      timeout: 20_000
-    })
+    await expect(this.page.getByTestId(resultsTestIds.playAgainButton), "Play again is available").toBeEnabled()
   }
 
   /** Where the table won't fit: a line per round with its winner and your score. */
@@ -109,16 +107,16 @@ export class ResultsPage extends Screen {
   /** Host: everyone back to the same lobby. */
   async playAgain(): Promise<LobbyPage> {
     await this.page.getByTestId(resultsTestIds.playAgainButton).click()
-    return LobbyPage.whenShown(this.tab, 10_000)
+    return LobbyPage.whenShown(this.tab)
   }
 
   /** Host: everyone back to the same lobby, by pressing Enter. */
   async playAgainWithKeyboard(): Promise<LobbyPage> {
     await this.page.keyboard.press("Enter")
-    return LobbyPage.whenShown(this.tab, 10_000)
+    return LobbyPage.whenShown(this.tab)
   }
 
   async waitForLobby(): Promise<LobbyPage> {
-    return LobbyPage.whenShown(this.tab, 10_000)
+    return LobbyPage.whenShown(this.tab)
   }
 }

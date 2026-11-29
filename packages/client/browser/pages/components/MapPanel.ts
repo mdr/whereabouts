@@ -231,12 +231,9 @@ export class MapPanel extends PageObject {
 
   /** Until more paint uploads than `after` have been `kind`. */
   async waitForPaintUpload(kind: "attempted" | "sent", after: number): Promise<void> {
-    await expectNumber(
-      `a paint upload is ${kind}`,
-      async () => (await this.paintUploads())[kind],
-      { greaterThan: after },
-      { timeout: 10_000 }
-    )
+    await expectNumber(`a paint upload is ${kind}`, async () => (await this.paintUploads())[kind], {
+      greaterThan: after
+    })
   }
 
   /** Runs `action` (a stroke, say) and waits for the paint upload it brings. */

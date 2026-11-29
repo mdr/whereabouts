@@ -14,9 +14,7 @@ export class RoundDonePage extends Screen {
   readonly playersPanel: PlayersPanel
 
   static async whenShown(tab: Tab): Promise<RoundDonePage> {
-    await expect(tab.page.getByTestId(inGameTestIds.doneNote), "the player is told they are done").toBeVisible({
-      timeout: 5_000
-    })
+    await expect(tab.page.getByTestId(inGameTestIds.doneNote), "the player is told they are done").toBeVisible()
     return new RoundDonePage(tab)
   }
 
@@ -29,10 +27,10 @@ export class RoundDonePage extends Screen {
   /** Take back Done, to change your guess. */
   async keepEditing(): Promise<RoundPage> {
     await this.page.getByTestId(inGameTestIds.keepEditingButton).click()
-    return RoundPage.whenShown(this.tab, 5_000)
+    return RoundPage.whenShown(this.tab)
   }
 
-  async waitForReveal(timeout: Ms = 20_000): Promise<RevealPage> {
+  async waitForReveal(timeout?: Ms): Promise<RevealPage> {
     return RevealPage.whenShown(this.tab, timeout)
   }
 }

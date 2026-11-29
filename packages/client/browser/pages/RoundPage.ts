@@ -27,7 +27,7 @@ export class RoundPage extends Screen {
   readonly devDrawer: DevDrawer
   readonly shortcuts: Shortcuts
 
-  static async whenShown(tab: Tab, timeout: Ms = 15_000): Promise<RoundPage> {
+  static async whenShown(tab: Tab, timeout?: Ms): Promise<RoundPage> {
     const round = new RoundPage(tab)
     await expect(tab.page.getByTestId(inGameTestIds.doneButton), "the round is shown").toBeVisible({ timeout })
     await round.paintTools.waitUntilEnabled(timeout)
@@ -146,14 +146,13 @@ export class RoundPage extends Screen {
   async waitForReconnect(): Promise<void> {
     await expect
       .poll(() => this.page.evaluate(() => window.testHooks.connection?.connected()), {
-        message: "the connection to the game comes back",
-        timeout: 20_000
+        message: "the connection to the game comes back"
       })
       .toBe(true)
   }
 
   /** Until the clock runs out. */
-  async waitForReveal(timeout: Ms = 20_000): Promise<RevealPage> {
+  async waitForReveal(timeout?: Ms): Promise<RevealPage> {
     return RevealPage.whenShown(this.tab, timeout)
   }
 

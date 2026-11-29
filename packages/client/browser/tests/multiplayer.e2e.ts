@@ -27,7 +27,7 @@ test("multiplayer", async ({ browser }) => {
     const bobHomePage = await (await newE2eTab(browser, "Bob", { dev: true })).openHome()
     await bobHomePage.enterName("Bobbington-Smythe")
     const bobLobbyPage = await bobHomePage.joinGame(code)
-    await aliceLobbyPage.players.waitForPlayer("Bobbington-Smythe", 5_000)
+    await aliceLobbyPage.players.waitForPlayer("Bobbington-Smythe")
     return bobLobbyPage
   })
 
@@ -71,7 +71,7 @@ test("multiplayer", async ({ browser }) => {
   // Once everyone is done the round ends without waiting for the clock.
   const { aliceRevealPage, bobRevealPage } = await test.step("the reveal comes once everyone is done", async () => {
     const aliceRevealPage = await aliceRoundPage.finishLast()
-    const bobRevealPage = await bobRoundDonePage.waitForReveal(10_000)
+    const bobRevealPage = await bobRoundDonePage.waitForReveal()
     await aliceRevealPage.expectFactLine()
     await bobRevealPage.expectFact(await aliceRevealPage.fact())
     await aliceRevealPage.screenshot(shot(`mp-3-reveal-alice.png`))

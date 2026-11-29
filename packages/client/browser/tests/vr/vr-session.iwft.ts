@@ -48,6 +48,6 @@ test("VR from the home screen stays on into practice", async ({ browser }) => {
   await headset.settle()
   await homePage.screenshot(shot(`vr-12-home.png`))
   await pressMenu(headset, (await poses(headset)).can, "act0")
-  await headset.panels.expectView(VrViewType.PAINT, { timeout: 30_000 })
+  await headset.panels.expectView(VrViewType.PAINT)
   await headset.expectInSession()
 })

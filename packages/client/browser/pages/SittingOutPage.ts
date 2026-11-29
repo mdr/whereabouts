@@ -11,11 +11,11 @@ export class SittingOutPage extends Screen {
     await expect(
       tab.page.getByTestId(inGameTestIds.sittingOutNote),
       "a late joiner is told they are sitting this round out"
-    ).toBeVisible({ timeout: 10_000 })
+    ).toBeVisible()
     return new SittingOutPage(tab)
   }
 
-  async waitForReveal(timeout: Ms = 20_000): Promise<RevealPage> {
+  async waitForReveal(timeout?: Ms): Promise<RevealPage> {
     return RevealPage.whenShown(this.tab, timeout)
   }
 }

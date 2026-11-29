@@ -53,7 +53,7 @@ export class LobbyPage extends Screen {
   /** The spectators' list under the players, once there are any. */
   readonly watchers: PlayerList
 
-  static async whenShown(tab: Tab, timeout: Ms = 15_000): Promise<LobbyPage> {
+  static async whenShown(tab: Tab, timeout?: Ms): Promise<LobbyPage> {
     await expect(tab.page.getByTestId(lobbyTestIds.page), "the lobby is shown").toBeVisible({ timeout })
     return new LobbyPage(tab)
   }

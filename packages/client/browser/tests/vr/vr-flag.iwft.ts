@@ -87,7 +87,7 @@ test("on a flag round's answer, Show all flags pins every flag, pointing at one 
 }) => {
   const { headset, round, hand } = await vrFlagAnswer(browser, "vr-flag-answer")
   await pressMenu(headset, hand, "flags")
-  await headset.scene.expectFlagPins({ greaterThan: 190 }, { timeout: 30_000 })
+  await headset.scene.expectFlagPins({ greaterThan: 190 })
   await headset.scene.expectBeamsShown(true)
   await headset.scene.expectFlagPinsOnPage({ greaterThan: 190 })
   await headset.settle()
