@@ -2,7 +2,7 @@
 // countries as places and their outlines, and borders.json, from Natural
 // Earth's 1:50m countries (public domain). See write-catalogue.ts.
 //
-// Usage: node --experimental-transform-types scripts/build-regions.ts [countries.geojson [breakaway_disputed_areas.geojson]]
+// Usage: node --import amaro/transform --enable-source-maps scripts/build-regions.ts [countries.geojson [breakaway_disputed_areas.geojson]]
 // Without paths it downloads the files from the Natural Earth repository.
 //
 // The countries are the answers for "Paint the whole of Germany": every

@@ -3,8 +3,8 @@
 // every kernel, and where the paint is relative to the answer.
 //
 // Usage, from packages/shared:
-//   node --experimental-transform-types scripts/score-case.ts case.txt
-//   pbpaste | node --experimental-transform-types scripts/score-case.ts
+//   node --import amaro/transform --enable-source-maps scripts/score-case.ts case.txt
+//   pbpaste | node --import amaro/transform --enable-source-maps scripts/score-case.ts
 import { readFileSync } from "node:fs"
 import { greatCircleDistance } from "../src/geo.ts"
 import { paintBlobs } from "../src/paint/blobs.ts"

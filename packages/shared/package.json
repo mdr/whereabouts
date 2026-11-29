@@ -16,7 +16,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit",
-    "calibrate": "node --experimental-transform-types --no-warnings=ExperimentalWarning scripts/calibrate-regions.ts"
+    "calibrate": "node --import amaro/transform --enable-source-maps scripts/calibrate-regions.ts"
   },
   "dependencies": {
     "h3-js": "^4.5.0",
@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "fast-check": "^4.11.0",
     "polygon-clipping": "^0.15.7"
   }

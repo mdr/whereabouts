@@ -2,7 +2,7 @@
 // page: the same frame (the northern Adriatic, Slovenia and Croatia) at each guessing level.
 // Captured at the size it is shown (180 x 120) at double density, so rivers and borders stay
 // a full pixel wide rather than thinning away when a larger capture is scaled down. Needs the
-// Vite dev server. Usage, from packages/client: node --experimental-transform-types scripts/map-detail-previews.ts
+// Vite dev server. Usage, from packages/client: node --import amaro/transform --enable-source-maps scripts/map-detail-previews.ts
 import { chromium } from "@playwright/test"
 import { MapDetail } from "@whereabouts/shared/protocol/config"
 

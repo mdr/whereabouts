@@ -2,7 +2,7 @@
 // questions, with their outlines, from Natural Earth (public domain). See
 // write-catalogue.ts.
 //
-// Usage: node --experimental-transform-types scripts/build-features.ts [dir with the geojson files in FILES]
+// Usage: node --import amaro/transform --enable-source-maps scripts/build-features.ts [dir with the geojson files in FILES]
 // Without a directory it downloads them from the Natural Earth repository.
 //
 // Each is painted whole, like a country (see build-regions.ts), with the same

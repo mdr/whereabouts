@@ -3,7 +3,7 @@
  * through: event-loop delay, memory and CPU while painting and at each
  * reveal, ping round trips, and how long each reveal took to arrive.
  *
- *   node --experimental-transform-types scripts/load/load-test.ts --players 16 --spectators 8
+ *   node --import amaro/transform --enable-source-maps scripts/load/load-test.ts --players 16 --spectators 8
  *
  * --paint typical (the default) paints as players do (typical-paint.ts);
  * --paint budget has every player upload a paint at the cell budget as often
@@ -79,7 +79,13 @@ const samples: ProbeSample[] = []
 
 const startServer = async (port: string): Promise<ChildProcess> => {
   const server = fork(fileURLToPath(new URL("../../src/main.ts", import.meta.url)), [], {
-    execArgv: ["--experimental-transform-types", "--import", new URL("./server-probe.ts", import.meta.url).href],
+    execArgv: [
+      "--import",
+      "amaro/transform",
+      "--enable-source-maps",
+      "--import",
+      new URL("./server-probe.ts", import.meta.url).href
+    ],
     env: { ...process.env, PORT: port, HOST: "127.0.0.1", STATIC_DIR: "", CONNECTIONS_PER_ADDRESS: "1000" },
     stdio: ["ignore", "ignore", "inherit", "ipc"]
   })

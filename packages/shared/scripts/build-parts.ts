@@ -1,7 +1,7 @@
 // Builds the catalogue's "Parts of countries" questions, with their places
 // and outlines, from Natural Earth (public domain). See write-catalogue.ts.
 //
-// Usage: node --experimental-transform-types scripts/build-parts.ts [dir with the geojson files in FILES]
+// Usage: node --import amaro/transform --enable-source-maps scripts/build-parts.ts [dir with the geojson files in FILES]
 // Without a directory it downloads them from the Natural Earth repository.
 //
 // Territories, outlying islands and the UK nations, from the 1:10m map

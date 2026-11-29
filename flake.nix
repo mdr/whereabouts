@@ -15,10 +15,10 @@
           config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [ "1password-cli" ];
         };
         lib = pkgs.lib;
-        nodejs = pkgs.nodejs_24;
+        nodejs = pkgs.nodejs_26;
         # nixpkgs' pnpm bundles its own Node runtime; build it on the shell's
         # Node major so there is one Node here.
-        pnpm = pkgs.pnpm_11.override { nodejs-slim = pkgs.nodejs-slim_24; };
+        pnpm = pkgs.pnpm_11.override { nodejs-slim = pkgs.nodejs-slim_26; };
 
         # The commit built from, in client error reports, every log line and
         # /api/health. CI builds a clean checkout, so this is its SHA; it
@@ -92,8 +92,9 @@
           runtimeInputs = [ nodejs ];
           text = ''
             export WHEREABOUTS_BUILD=${build}
-            exec node --experimental-transform-types --disable-warning=ExperimentalWarning \
-              ${whereabouts}/packages/server/src/main.ts "$@"
+            # `--import` resolves amaro from the working directory.
+            cd ${whereabouts}/packages/server
+            exec node --import amaro/transform --enable-source-maps src/main.ts "$@"
           '';
         };
 

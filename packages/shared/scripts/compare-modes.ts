@@ -4,8 +4,8 @@
 // tolerance. The real places in section 5 are round Paris and France.
 //
 // Usage, from packages/shared:
-//   node --experimental-transform-types scripts/compare-modes.ts                         Paris and France, Germany as the neighbour
-//   node --experimental-transform-types scripts/compare-modes.ts berlin Germany Poland   a place id, a country, a neighbour
+//   node --import amaro/transform --enable-source-maps scripts/compare-modes.ts                         Paris and France, Germany as the neighbour
+//   node --import amaro/transform --enable-source-maps scripts/compare-modes.ts berlin Germany Poland   a place id, a country, a neighbour
 import type { LatLon, LonLat } from "../src/geo.ts"
 import * as h3 from "../src/h3.ts"
 import { buildDistribution, scoreDistribution, type Distribution } from "../src/scoring/scoring.ts"

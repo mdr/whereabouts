@@ -8,7 +8,7 @@
 // lakes (public domain) and the lake and sea rounds' outlines: build those
 // first. The land mask (build-land.ts) cannot serve: lakes are land in it.
 //
-// Usage: node --experimental-transform-types scripts/build-water.ts [dir with ne_10m_land.geojson and ne_10m_lakes.geojson]
+// Usage: node --import amaro/transform --enable-source-maps scripts/build-water.ts [dir with ne_10m_land.geojson and ne_10m_lakes.geojson]
 // Without a directory it downloads both from the Natural Earth repository.
 // Takes about an hour.
 import { readFileSync, writeFileSync } from "node:fs"
