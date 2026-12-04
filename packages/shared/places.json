@@ -1316,6 +1316,12 @@
     "label": "Cyprus",
     "wiki": "Cyprus",
     "at": { "lat": 34.9133, "lon": 33.0842 },
+    "area": {
+      "outline": "cyprus-region",
+      "centre": { "lat": 34.9171, "lon": 33.0058 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "flag": { "code": "cy", "wiki": "Flag of Cyprus" }
   },
   {
@@ -1577,6 +1583,12 @@
     "label": "Brunei",
     "wiki": "Brunei",
     "at": { "lat": 4.4483, "lon": 114.5519 },
+    "area": {
+      "outline": "brunei-region",
+      "centre": { "lat": 4.5196, "lon": 114.7219 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "flag": { "code": "bn", "wiki": "Flag of Brunei" }
   },
   {
@@ -1690,6 +1702,12 @@
     "label": "Comoros",
     "wiki": "Comoros",
     "at": { "lat": -11.7277, "lon": 43.3181 },
+    "area": {
+      "outline": "comoros-region",
+      "centre": { "lat": -11.8778, "lon": 43.6816 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "flag": { "code": "km", "wiki": "Flag of the Comoros" }
   },
   {
@@ -1704,6 +1722,12 @@
     "label": "Cape Verde",
     "wiki": "Cape Verde",
     "at": { "lat": 15.0748, "lon": -23.6394 },
+    "area": {
+      "outline": "cape-verde-region",
+      "centre": { "lat": 15.9532, "lon": -23.9569 },
+      "tolerance": 20,
+      "surface": "LAND"
+    },
     "flag": { "code": "cv", "wiki": "Flag of Cape Verde" }
   },
   {
@@ -1711,6 +1735,12 @@
     "label": "São Tomé and Príncipe",
     "wiki": "São Tomé and Príncipe",
     "at": { "lat": 0.2382, "lon": 6.6066 },
+    "area": {
+      "outline": "sao-tome-and-principe-region",
+      "centre": { "lat": 0.4439, "lon": 6.7242 },
+      "tolerance": 15,
+      "surface": "LAND"
+    },
     "flag": { "code": "st", "wiki": "Flag of São Tomé and Príncipe" }
   },
   {
@@ -1725,6 +1755,12 @@
     "label": "Trinidad and Tobago",
     "wiki": "Trinidad and Tobago",
     "at": { "lat": 10.4209, "lon": -61.2931 },
+    "area": {
+      "outline": "trinidad-and-tobago-region",
+      "centre": { "lat": 10.4571, "lon": -61.2658 },
+      "tolerance": 15,
+      "surface": "LAND"
+    },
     "flag": { "code": "tt", "wiki": "Flag of Trinidad and Tobago" }
   },
   {
@@ -2034,6 +2070,12 @@
     "label": "Tonga",
     "wiki": "Tonga",
     "at": { "lat": -21.21, "lon": -175.163 },
+    "area": {
+      "outline": "tonga-region",
+      "centre": { "lat": -20.424, "lon": -174.8038 },
+      "tolerance": 20,
+      "surface": "LAND"
+    },
     "flag": { "code": "to", "wiki": "Flag of Tonga" }
   },
   {
@@ -2041,6 +2083,12 @@
     "label": "Samoa",
     "wiki": "Samoa",
     "at": { "lat": -13.6391, "lon": -172.4382 },
+    "area": {
+      "outline": "samoa-region",
+      "centre": { "lat": -13.7534, "lon": -172.1653 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "flag": { "code": "ws", "wiki": "Flag of Samoa" }
   },
   {
@@ -4707,7 +4755,12 @@
     "id": "saint-vincent-and-the-grenadines",
     "label": "Saint Vincent and the Grenadines",
     "wiki": "Saint Vincent and the Grenadines",
-    "at": { "lat": 13.2541, "lon": -61.1958 },
+    "area": {
+      "outline": "saint-vincent-and-the-grenadines-region",
+      "centre": { "lat": 13.2247, "lon": -61.2013 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "flag": { "code": "vc", "wiki": "Flag of Saint Vincent and the Grenadines" }
   },
   {
@@ -5130,12 +5183,7 @@
     "label": "Black Sea",
     "wiki": "Black Sea",
     "feature": "SEA",
-    "area": {
-      "outline": "sea-black-sea",
-      "centre": { "lat": 43.2872, "lon": 34.2 },
-      "tolerance": 75,
-      "surface": "SEA"
-    }
+    "area": { "outline": "sea-black-sea", "centre": { "lat": 43.2872, "lon": 34.2 }, "tolerance": 75, "surface": "SEA" }
   },
   {
     "id": "sea-caspian-sea",
@@ -5274,7 +5322,17 @@
       "surface": "LAND"
     }
   },
-  { "id": "state-delaware", "label": "Delaware", "wiki": "Delaware", "at": { "lat": 38.9952, "lon": -75.5052 } },
+  {
+    "id": "state-delaware",
+    "label": "Delaware",
+    "wiki": "Delaware",
+    "area": {
+      "outline": "state-delaware",
+      "centre": { "lat": 38.9952, "lon": -75.5052 },
+      "tolerance": 10,
+      "surface": "LAND"
+    }
+  },
   {
     "id": "state-florida",
     "label": "Florida",
@@ -5609,7 +5667,12 @@
     "id": "state-rhode-island",
     "label": "Rhode Island",
     "wiki": "Rhode Island",
-    "at": { "lat": 41.6763, "lon": -71.5593 }
+    "area": {
+      "outline": "state-rhode-island",
+      "centre": { "lat": 41.6763, "lon": -71.5593 },
+      "tolerance": 10,
+      "surface": "LAND"
+    }
   },
   {
     "id": "state-south-carolina",
@@ -5814,7 +5877,12 @@
     "id": "part-cayman-islands",
     "label": "Cayman Islands",
     "wiki": "Cayman Islands",
-    "at": { "lat": 19.3199, "lon": -81.2405 },
+    "area": {
+      "outline": "part-cayman-islands",
+      "centre": { "lat": 19.4273, "lon": -80.8776 },
+      "tolerance": 15,
+      "surface": "LAND"
+    },
     "partOf": { "status": "a British overseas territory", "flag": "gb" }
   },
   {
@@ -5845,7 +5913,12 @@
     "id": "part-faroe-islands",
     "label": "Faroe Islands",
     "wiki": "Faroe Islands",
-    "at": { "lat": 62.1856, "lon": -7.0584 },
+    "area": {
+      "outline": "part-faroe-islands",
+      "centre": { "lat": 62.0724, "lon": -6.8703 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "partOf": { "status": "part of the Kingdom of Denmark", "flag": "dk" }
   },
   {
@@ -5883,7 +5956,12 @@
     "id": "part-guadeloupe",
     "label": "Guadeloupe",
     "wiki": "Guadeloupe",
-    "at": { "lat": 16.2993, "lon": -61.4336 },
+    "area": {
+      "outline": "part-guadeloupe",
+      "centre": { "lat": 16.2083, "lon": -61.5296 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "partOf": { "status": "an overseas region of France", "flag": "fr" }
   },
   {
@@ -5897,7 +5975,12 @@
     "id": "part-french-polynesia",
     "label": "French Polynesia",
     "wiki": "French Polynesia",
-    "at": { "lat": -17.6281, "lon": -149.4616 },
+    "area": {
+      "outline": "part-french-polynesia",
+      "centre": { "lat": -15.1548, "lon": -144.9492 },
+      "tolerance": 140,
+      "surface": "LAND"
+    },
     "partOf": { "status": "an overseas collectivity of France", "flag": "fr" }
   },
   {
@@ -5918,7 +6001,7 @@
     "wiki": "Corsica",
     "area": {
       "outline": "part-corsica",
-      "centre": { "lat": 42.1591, "lon": 9.1069 },
+      "centre": { "lat": 42.1542, "lon": 9.1034 },
       "tolerance": 10,
       "surface": "LAND"
     },
@@ -5928,7 +6011,12 @@
     "id": "part-puerto-rico",
     "label": "Puerto Rico",
     "wiki": "Puerto Rico",
-    "at": { "lat": 18.2347, "lon": -66.4811 },
+    "area": {
+      "outline": "part-puerto-rico",
+      "centre": { "lat": 18.2242, "lon": -66.4676 },
+      "tolerance": 15,
+      "surface": "LAND"
+    },
     "partOf": { "status": "a US territory", "flag": "us" }
   },
   {
@@ -5977,28 +6065,48 @@
     "id": "part-canary-islands",
     "label": "Canary Islands",
     "wiki": "Canary Islands",
-    "at": { "lat": 28.2869, "lon": -16.5585 },
+    "area": {
+      "outline": "part-canary-islands",
+      "centre": { "lat": 28.345, "lon": -15.682 },
+      "tolerance": 25,
+      "surface": "LAND"
+    },
     "partOf": { "status": "an autonomous community of Spain", "flag": "es" }
   },
   {
     "id": "part-balearic-islands",
     "label": "Balearic Islands",
     "wiki": "Balearic Islands",
-    "at": { "lat": 39.5722, "lon": 2.8974 },
+    "area": {
+      "outline": "part-balearic-islands",
+      "centre": { "lat": 39.5722, "lon": 2.8974 },
+      "tolerance": 15,
+      "surface": "LAND"
+    },
     "partOf": { "status": "an autonomous community of Spain", "flag": "es" }
   },
   {
     "id": "part-azores",
     "label": "Azores",
     "wiki": "Azores",
-    "at": { "lat": 37.7786, "lon": -25.5108 },
+    "area": {
+      "outline": "part-azores",
+      "centre": { "lat": 38.3741, "lon": -27.3107 },
+      "tolerance": 35,
+      "surface": "LAND"
+    },
     "partOf": { "status": "an autonomous region of Portugal", "flag": "pt" }
   },
   {
     "id": "part-madeira",
     "label": "Madeira",
     "wiki": "Madeira",
-    "at": { "lat": 32.742, "lon": -16.9461 },
+    "area": {
+      "outline": "part-madeira",
+      "centre": { "lat": 32.7562, "lon": -16.944 },
+      "tolerance": 30,
+      "surface": "LAND"
+    },
     "partOf": { "status": "an autonomous region of Portugal", "flag": "pt" }
   },
   {
@@ -6031,8 +6139,8 @@
     "wiki": "Crete",
     "area": {
       "outline": "part-crete",
-      "centre": { "lat": 35.2342, "lon": 24.8449 },
-      "tolerance": 10,
+      "centre": { "lat": 35.2332, "lon": 24.8481 },
+      "tolerance": 15,
       "surface": "LAND"
     },
     "partOf": { "status": "a region of Greece", "flag": "gr" }
@@ -6041,7 +6149,12 @@
     "id": "part-galapagos-islands",
     "label": "Galápagos Islands",
     "wiki": "Galápagos Islands",
-    "at": { "lat": -0.7306, "lon": -90.8114 },
+    "area": {
+      "outline": "part-galapagos-islands",
+      "centre": { "lat": -0.5503, "lon": -90.9044 },
+      "tolerance": 30,
+      "surface": "LAND"
+    },
     "partOf": { "status": "a province of Ecuador", "flag": "ec" }
   },
   {
@@ -6055,7 +6168,12 @@
     "id": "part-zanzibar",
     "label": "Zanzibar",
     "wiki": "Zanzibar",
-    "at": { "lat": -6.1298, "lon": 39.319 },
+    "area": {
+      "outline": "part-zanzibar",
+      "centre": { "lat": -5.7827, "lon": 39.5029 },
+      "tolerance": 10,
+      "surface": "LAND"
+    },
     "partOf": { "status": "a semi-autonomous part of Tanzania", "flag": "tz" }
   },
   {

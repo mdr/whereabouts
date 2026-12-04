@@ -18,8 +18,9 @@
 // (Douglas-Peucker), far finer than any tolerance, and rounded to match.
 //
 // The flag rounds are one per country: those painted whole paint the
-// country's area, the rest are asked as a point, with a tolerance from
-// their size (pointToleranceKm).
+// country's area, and so do small ones spread over islands or long
+// (spreadLand); the rest are asked as a point, with a tolerance from their
+// size (pointToleranceKm).
 //
 // borders.json holds every flag country's land, coarser (BORDER_SIMPLIFY_DEG,
 // islands under BORDER_MIN_KM2 left out), for the reveal of a flag round:
@@ -60,7 +61,8 @@ import {
   ringAreaKm2,
   simplified,
   simplifyRing,
-  slug
+  slug,
+  spreadLand
 } from "./outline.ts"
 
 const NE_URL = `${NATURAL_EARTH_URL}/ne_50m_admin_0_countries.geojson`
@@ -347,7 +349,24 @@ for (const feature of countries.sort((a, b) => a.properties.ADMIN.localeCompare(
     })
   }
 
-  if (!why) {
+  // A small country spread over islands, or long, is painted on its flag round all the same.
+  const spread = why === PointReason.SMALL ? spreadLand(all) : undefined
+  if (spread) {
+    const id = names.id ?? `${slug(label)}-region`
+    outlines[id] = simplified(all)
+    place.area = { outline: id, centre: spread.centre, tolerance: spread.tolerance, surface: Surface.LAND }
+    border.near = spread.tolerance
+    flags.push({
+      id: `flag-${flag}`,
+      type: QuestionType.FLAG,
+      place: place.id,
+      clue: { type: ClueType.FLAG },
+      answer: { type: AnswerType.AREA }
+    })
+    console.log(
+      `${label}: painted (${why}), ${Math.round(area)} km², spread ${Math.round(spread.reach)} km, tolerance ${spread.tolerance} km`
+    )
+  } else if (!why) {
     flags.push({
       id: `flag-${flag}`,
       type: QuestionType.FLAG,

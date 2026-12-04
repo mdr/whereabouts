@@ -44,11 +44,9 @@ describe("islands, lakes, seas and US states", () => {
     for (const question of of(FeatureType.ISLAND)) expect(question.answer.surface, question.id).toBe(Surface.LAND)
   })
 
-  it("have all 50 states, the two smallest asked as a point, and Georgia not mistaken for the country", () => {
+  it("have all 50 states, painted whole, the smallest too, and Georgia not mistaken for the country", () => {
     expect(STATES).toHaveLength(50)
-    expect(
-      STATES.filter((question) => question.answer.type === AnswerType.POINT).map((question) => question.label)
-    ).toEqual(["Delaware", "Rhode Island"])
+    expect(STATES.filter((question) => question.answer.type === AnswerType.POINT)).toEqual([])
     const georgia = STATES.find((question) => question.label.startsWith("Georgia"))!
     expect(COUNTRIES.some((question) => question.label === georgia.label)).toBe(false)
     expect(promptOf(georgia)).toContain("US state")

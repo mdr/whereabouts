@@ -3,6 +3,7 @@
 import { cellArea, cellToLatLng, polygonToCells, UNITS } from "h3-js"
 import type { LatLon, LonLat, MultiPolygon, Polygon, Ring } from "../src/geo.ts"
 import type { Geometry } from "./natural-earth.ts"
+import { regionScoringResolution } from "../src/scoring/regions.ts"
 
 interface LabelProperties {
   LABEL_X: number
@@ -239,3 +240,44 @@ export const pointToleranceKm = (areaKm2: number, spreadKm: number, islands: boo
 /** A painted place's tolerance, km: TOLERANCE_FRACTION of its equivalent radius, rounded to 5 km. */
 export const regionToleranceKm = (areaKm2: number): number =>
   Math.max(5, Math.round((TOLERANCE_FRACTION * Math.sqrt(areaKm2 / Math.PI)) / 5) * 5)
+
+/** Land all within this of its centre is a blob a player clicks: asked as a point, however it is shaped. */
+const POINT_WITHIN_KM = 50
+/** A spread-out place's tolerance is at least this share of its reach, so covering all of it scores best. */
+const REACH_FRACTION = 0.1
+/** Any finer would mean zooming right in on small islands to paint them. */
+const MIN_SPREAD_TOLERANCE_KM = 10
+/** Less land than this, or more of it missed by the scoring cells (atolls smaller than a cell), is too fine to paint. */
+const MIN_SPREAD_LAND_KM2 = 200
+const MIN_SCORED_SHARE = 0.5
+
+export interface SpreadLand {
+  centre: LatLon
+  /** km: the furthest its land lies from its centre. */
+  reach: number
+  tolerance: number
+}
+
+/**
+ * Whether land too small to paint by its area alone (POINT_BELOW_KM2) is
+ * painted anyway: a group of islands or a long island, which a point on one
+ * part would score unfairly at the others. Undefined for a point: a compact
+ * blob, specks the scoring cells would miss, or land across the antimeridian.
+ */
+export const spreadLand = (polygons: MultiPolygon): SpreadLand | undefined => {
+  if (crossesAntimeridian(polygons)) return undefined
+  const centre = centroid(polygons.flatMap((polygon) => cellsOf(polygon, 9)))
+  const reach = Math.max(
+    ...polygons.flatMap((polygon) => polygon[0]!.map((point) => distanceKm([centre.lon, centre.lat], point)))
+  )
+  if (reach <= POINT_WITHIN_KM) return undefined
+  const land = polygons.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0)
+  if (land < MIN_SPREAD_LAND_KM2) return undefined
+  const tolerance = Math.max(
+    MIN_SPREAD_TOLERANCE_KM,
+    Math.round(Math.max(TOLERANCE_FRACTION * Math.sqrt(land / Math.PI), REACH_FRACTION * reach) / 5) * 5
+  )
+  const resolution = regionScoringResolution(tolerance)
+  const scored = areaOf(polygons.flatMap((polygon) => cellsOf(polygon, resolution)))
+  return scored >= MIN_SCORED_SHARE * land ? { centre, reach, tolerance } : undefined
+}

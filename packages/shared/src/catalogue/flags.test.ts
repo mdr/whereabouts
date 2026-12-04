@@ -23,10 +23,10 @@ describe("flag questions", () => {
     }
   })
 
-  it("paint big countries whole, disputed ones too, and ask small and far-flung ones as a point", () => {
-    for (const code of ["de", "br", "ca", "au", "ie", "lb", "bs", "vu", "in", "cn", "ua"])
+  it("paint big and spread-out countries whole, disputed ones too, and ask compact, speck and far-flung ones as a point", () => {
+    for (const code of ["de", "br", "ca", "au", "ie", "lb", "bs", "vu", "in", "cn", "ua", "cy", "cv", "tt"])
       expect(flag(code).answer.type, code).toBe(AnswerType.AREA)
-    for (const code of ["va", "mc", "sg", "lu", "mt", "ki", "ru", "us", "cy"])
+    for (const code of ["va", "mc", "sg", "lu", "mt", "mv", "fm", "ki", "ru", "us"])
       expect(flag(code).answer.type, code).toBe(AnswerType.POINT)
   })
 

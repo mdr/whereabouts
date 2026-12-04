@@ -66,12 +66,19 @@ const setOnly = <T extends object>(fields: T): Partial<T> =>
 const placesAsked = (catalogue: StoredQuestion[], places: StoredPlace[]): Map<string, StoredPlace> => {
   const allPlaces = new Map(read<StoredPlace[]>("places.json").map((place) => [place.id, place]))
   for (const place of places) allPlaces.set(place.id, { ...allPlaces.get(place.id), ...place })
+  // A point or an area only where a question asks for one, so a place now painted drops the point it was asked at.
+  const answerTypes = new Map<string, Set<AnswerType>>()
+  for (const question of catalogue)
+    answerTypes.set(question.place, (answerTypes.get(question.place) ?? new Set()).add(question.answer.type))
   const asked = new Map<string, StoredPlace>()
   for (const question of catalogue) {
     const place = allPlaces.get(question.place)
     if (!place) throw new Error(`${question.id}: no place ${question.place}`)
     if (asked.has(question.place)) continue
-    const { id, label, wiki, at, feature, area, flag, partOf, capital } = place
+    const { id, label, wiki, feature, flag, partOf, capital } = place
+    const types = answerTypes.get(id)!
+    const at = types.has(AnswerType.POINT) ? place.at : undefined
+    const area = types.has(AnswerType.AREA) ? place.area : undefined
     asked.set(id, { id, label, wiki, ...setOnly({ at, feature, area, flag, partOf, capital }) })
   }
   return asked

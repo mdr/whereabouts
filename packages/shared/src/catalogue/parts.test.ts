@@ -7,27 +7,27 @@ const PARTS = CATALOGUE.filter(
 )
 
 describe("parts of countries", () => {
-  it("paint the big ones whole and ask the rest as a point", () => {
+  it("paint them whole, groups of islands too, and ask compact ones as a point", () => {
     expect(PARTS).toHaveLength(39)
     expect(
-      PARTS.filter((question) => question.answer.type === AnswerType.AREA)
+      PARTS.filter((question) => question.answer.type === AnswerType.POINT)
         .map((question) => question.label)
         .sort()
     ).toEqual([
-      "Corsica",
-      "Crete",
-      "England",
-      "Falkland Islands",
-      "French Guiana",
-      "Greenland",
-      "New Caledonia",
-      "Northern Ireland",
-      "Sardinia",
-      "Scotland",
-      "Sicily",
-      "Svalbard",
-      "Tasmania",
-      "Wales"
+      "Aruba",
+      "Bermuda",
+      "Curaçao",
+      "Easter Island",
+      "Gibraltar",
+      "Guam",
+      "Guernsey",
+      "Hong Kong",
+      "Isle of Man",
+      "Jersey",
+      "Macau",
+      "Martinique",
+      "Réunion",
+      "US Virgin Islands"
     ])
   })
 
@@ -36,7 +36,7 @@ describe("parts of countries", () => {
       expect(promptOf(question), question.id).toMatch(
         question.answer.type === AnswerType.AREA ? /^Paint the whole of / : /^Where (is|are) .+\?$/
       )
-    expect(promptOf(PARTS.find((question) => question.label === "Azores")!)).toBe("Where are the Azores?")
+    expect(promptOf(PARTS.find((question) => question.label === "Azores")!)).toBe("Paint the whole of the Azores")
   })
 
   it("say whose they are with the flag of a country the game knows", () => {

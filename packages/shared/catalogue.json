@@ -5112,13 +5112,7 @@
   },
   { "id": "flag-bw", "type": "FLAG", "place": "botswana", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-br", "type": "FLAG", "place": "brazil", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
-  {
-    "id": "flag-bn",
-    "type": "FLAG",
-    "place": "brunei",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 20 }
-  },
+  { "id": "flag-bn", "type": "FLAG", "place": "brunei", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-bg", "type": "FLAG", "place": "bulgaria", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
     "id": "flag-bf",
@@ -5128,13 +5122,7 @@
     "answer": { "type": "AREA" }
   },
   { "id": "flag-bi", "type": "FLAG", "place": "burundi", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
-  {
-    "id": "flag-cv",
-    "type": "FLAG",
-    "place": "cape-verde",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 70 }
-  },
+  { "id": "flag-cv", "type": "FLAG", "place": "cape-verde", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-kh", "type": "FLAG", "place": "cambodia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-cm", "type": "FLAG", "place": "cameroon", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-ca", "type": "FLAG", "place": "canada", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5149,23 +5137,11 @@
   { "id": "flag-cl", "type": "FLAG", "place": "chile", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-cn", "type": "FLAG", "place": "china", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-co", "type": "FLAG", "place": "colombia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
-  {
-    "id": "flag-km",
-    "type": "FLAG",
-    "place": "comoros",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 35 }
-  },
+  { "id": "flag-km", "type": "FLAG", "place": "comoros", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-cr", "type": "FLAG", "place": "costa-rica", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-hr", "type": "FLAG", "place": "croatia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-cu", "type": "FLAG", "place": "cuba", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
-  {
-    "id": "flag-cy",
-    "type": "FLAG",
-    "place": "cyprus",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 20 }
-  },
+  { "id": "flag-cy", "type": "FLAG", "place": "cyprus", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
     "id": "flag-cz",
     "type": "FLAG",
@@ -5420,15 +5396,9 @@
     "type": "FLAG",
     "place": "saint-vincent-and-the-grenadines",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "AREA" }
   },
-  {
-    "id": "flag-ws",
-    "type": "FLAG",
-    "place": "samoa",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 30 }
-  },
+  { "id": "flag-ws", "type": "FLAG", "place": "samoa", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
     "id": "flag-sm",
     "type": "FLAG",
@@ -5441,7 +5411,7 @@
     "type": "FLAG",
     "place": "sao-tome-and-principe",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 45 }
+    "answer": { "type": "AREA" }
   },
   {
     "id": "flag-sa",
@@ -5502,19 +5472,13 @@
   { "id": "flag-th", "type": "FLAG", "place": "thailand", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-bs", "type": "FLAG", "place": "the-bahamas", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-tg", "type": "FLAG", "place": "togo", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
-  {
-    "id": "flag-to",
-    "type": "FLAG",
-    "place": "tonga",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 80 }
-  },
+  { "id": "flag-to", "type": "FLAG", "place": "tonga", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
     "id": "flag-tt",
     "type": "FLAG",
     "place": "trinidad-and-tobago",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 35 }
+    "answer": { "type": "AREA" }
   },
   { "id": "flag-tn", "type": "FLAG", "place": "tunisia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-tr", "type": "FLAG", "place": "turkey", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5904,8 +5868,8 @@
     "id": "state-delaware",
     "type": "STATE",
     "place": "state-delaware",
-    "clue": { "type": "NAME", "prompt": "Where is Delaware?" },
-    "answer": { "type": "POINT", "tolerance": 20 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Delaware" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "state-florida",
@@ -6121,8 +6085,8 @@
     "id": "state-rhode-island",
     "type": "STATE",
     "place": "state-rhode-island",
-    "clue": { "type": "NAME", "prompt": "Where is Rhode Island?" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Rhode Island" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "state-south-carolina",
@@ -6268,8 +6232,8 @@
     "id": "part-cayman-islands",
     "type": "PART_OF_COUNTRY",
     "place": "part-cayman-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Cayman Islands?" },
-    "answer": { "type": "POINT", "tolerance": 40 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Cayman Islands" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-falkland-islands",
@@ -6289,8 +6253,8 @@
     "id": "part-faroe-islands",
     "type": "PART_OF_COUNTRY",
     "place": "part-faroe-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Faroe Islands?" },
-    "answer": { "type": "POINT", "tolerance": 25 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Faroe Islands" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-svalbard",
@@ -6317,8 +6281,8 @@
     "id": "part-guadeloupe",
     "type": "PART_OF_COUNTRY",
     "place": "part-guadeloupe",
-    "clue": { "type": "NAME", "prompt": "Where is Guadeloupe?" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Guadeloupe" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-martinique",
@@ -6331,8 +6295,8 @@
     "id": "part-french-polynesia",
     "type": "PART_OF_COUNTRY",
     "place": "part-french-polynesia",
-    "clue": { "type": "NAME", "prompt": "Where is French Polynesia?" },
-    "answer": { "type": "POINT", "tolerance": 405 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of French Polynesia" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-new-caledonia",
@@ -6352,8 +6316,8 @@
     "id": "part-puerto-rico",
     "type": "PART_OF_COUNTRY",
     "place": "part-puerto-rico",
-    "clue": { "type": "NAME", "prompt": "Where is Puerto Rico?" },
-    "answer": { "type": "POINT", "tolerance": 40 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Puerto Rico" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-guam",
@@ -6401,29 +6365,29 @@
     "id": "part-canary-islands",
     "type": "PART_OF_COUNTRY",
     "place": "part-canary-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Canary Islands?" },
-    "answer": { "type": "POINT", "tolerance": 80 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Canary Islands" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-balearic-islands",
     "type": "PART_OF_COUNTRY",
     "place": "part-balearic-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Balearic Islands?" },
-    "answer": { "type": "POINT", "tolerance": 40 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Balearic Islands" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-azores",
     "type": "PART_OF_COUNTRY",
     "place": "part-azores",
-    "clue": { "type": "NAME", "prompt": "Where are the Azores?" },
-    "answer": { "type": "POINT", "tolerance": 135 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Azores" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-madeira",
     "type": "PART_OF_COUNTRY",
     "place": "part-madeira",
-    "clue": { "type": "NAME", "prompt": "Where is Madeira?" },
-    "answer": { "type": "POINT", "tolerance": 80 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Madeira" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-sicily",
@@ -6450,8 +6414,8 @@
     "id": "part-galapagos-islands",
     "type": "PART_OF_COUNTRY",
     "place": "part-galapagos-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Galápagos Islands?" },
-    "answer": { "type": "POINT", "tolerance": 75 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Galápagos Islands" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-easter-island",
@@ -6464,8 +6428,8 @@
     "id": "part-zanzibar",
     "type": "PART_OF_COUNTRY",
     "place": "part-zanzibar",
-    "clue": { "type": "NAME", "prompt": "Where is Zanzibar?" },
-    "answer": { "type": "POINT", "tolerance": 35 }
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Zanzibar" },
+    "answer": { "type": "AREA" }
   },
   {
     "id": "part-tasmania",

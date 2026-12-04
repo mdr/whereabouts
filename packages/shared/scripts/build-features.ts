@@ -6,7 +6,7 @@
 // Without a directory it downloads them from the Natural Earth repository.
 //
 // Each is painted whole, like a country (see build-regions.ts), with the same
-// rules: a state smaller than POINT_BELOW_KM2, or too scattered to outline, is
+// rules: a state smaller than POINT_BELOW_KM2 and compact (spreadLand) is
 // asked as a point instead.
 //
 // - Islands: the 1:50m land polygon holding a point on the island, so the
@@ -38,6 +38,8 @@ import {
   polygonAreaKm2,
   polygonsOf,
   regionToleranceKm,
+  spreadLand,
+  type SpreadLand,
   simplified,
   slug
 } from "./outline.ts"
@@ -134,13 +136,21 @@ const TOPICS: Record<Topic, { prefix: string; feature?: FeatureType; surface: Su
 }
 
 /** A place painted whole: an island, lake or sea (`feature`), or a state. */
-const region = (topic: Topic, label: string, name: string, wiki: string, polygons: MultiPolygon): StoredQuestion => {
+/** `spread` for land painted though small (spreadLand). */
+const region = (
+  topic: Topic,
+  label: string,
+  name: string,
+  wiki: string,
+  polygons: MultiPolygon,
+  spread?: SpreadLand
+): StoredQuestion => {
   const { prefix, feature, surface } = TOPICS[topic]
   const cells = polygons.flatMap((polygon) => cellsOf(polygon, 6))
   const area = areaOf(cells)
-  if (area < POINT_BELOW_KM2) throw new Error(`${label} is too small to paint: ${Math.round(area)} km²`)
+  if (area < POINT_BELOW_KM2 && !spread) throw new Error(`${label} is too small to paint: ${Math.round(area)} km²`)
   const id = `${prefix}-${slug(label)}`
-  const tolerance = regionToleranceKm(area)
+  const tolerance = spread?.tolerance ?? regionToleranceKm(area)
   outlines[id] = simplified(polygons)
   console.log(`${label}: ${prefix}, ${polygons.length} part(s), ${Math.round(area)} km², tolerance ${tolerance} km`)
   places.push({
@@ -148,7 +158,7 @@ const region = (topic: Topic, label: string, name: string, wiki: string, polygon
     label,
     wiki,
     ...(feature ? { feature } : {}),
-    area: { outline: id, centre: centroid(cells), tolerance, surface }
+    area: { outline: id, centre: spread?.centre ?? centroid(cells), tolerance, surface }
   })
   return {
     id,
@@ -206,6 +216,11 @@ for (const feature of states.sort((a, b) => a.properties.name.localeCompare(b.pr
   const keptShare = kept.length > 0 ? kept.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0) / area : 0
   if (kept.length > 0 && keptShare >= MIN_KEPT_SHARE && !crossesAntimeridian(kept)) {
     out.push(region(Topic.STATE, label, promptName, wiki, kept))
+    continue
+  }
+  const spreadOut = spreadLand(all)
+  if (spreadOut) {
+    out.push(region(Topic.STATE, label, promptName, wiki, all, spreadOut))
     continue
   }
   const answer = centroid(all.flatMap((polygon) => cellsOf(polygon, 9)))
