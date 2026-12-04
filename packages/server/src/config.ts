@@ -1,6 +1,7 @@
 /** Server settings from the environment, kept pure so they can be tested. */
 import { KernelIdSchema, type KernelId } from "@whereabouts/shared/scoring/scoring"
 import { evenMix, type GameConfig } from "@whereabouts/shared/protocol/config"
+import { DEV_BUILD } from "@whereabouts/shared/protocol/ticket"
 import type { AddressLimits } from "./address-limiter.ts"
 
 export interface ServerConfig {
@@ -40,7 +41,7 @@ export const configFromEnv = (env: Record<string, string | undefined>, defaultSt
     devTools: env["DEV_TOOLS"] === "1",
     metricsPort: positiveInt(env["METRICS_PORT"]),
     logLevel: env["LOG_LEVEL"] || "info",
-    build: env["WHEREABOUTS_BUILD"] || "dev"
+    build: env["WHEREABOUTS_BUILD"] || DEV_BUILD
   }
 }
 

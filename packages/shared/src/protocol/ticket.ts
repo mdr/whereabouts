@@ -10,7 +10,10 @@ import {
 } from "../ids.ts"
 import { Role } from "../roles.ts"
 
-export const PROTOCOL_VERSION = 19
+export const PROTOCOL_VERSION = 20
+
+/** What a client or server not built by Nix calls its build. */
+export const DEV_BUILD = "dev"
 
 export enum GameEntryType {
   HOST = "HOST",
@@ -43,12 +46,15 @@ export interface Ticket {
   token: PlayerToken
   name: PlayerName
   entry: GameEntry
+  /** The client's build, which must be the server's: an old page keeps an old catalogue. Left out by bots and tests. */
+  build?: string
 }
 const TicketSchema = z.object({
   v: z.literal(PROTOCOL_VERSION),
   token: PlayerTokenSchema,
   name: PlayerNameSchema,
-  entry: GameEntrySchema
+  entry: GameEntrySchema,
+  build: z.string().max(100).optional()
 }) satisfies z.ZodType<Ticket>
 
 // ---- tickets ---------------------------------------------------------------

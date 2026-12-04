@@ -55,6 +55,8 @@ export interface InProcessOptions {
   maxBufferedBytes?: number
   /** Serve metrics, on a port of its own. */
   metrics?: boolean
+  /** The commit the server says it was built from; "dev" by default, which lets any client in. */
+  build?: string
   /** Where room codes' letters come from; Math.random by default. */
   random?: () => number
   /** The server's clock stands at this time until advanced, rather than running. */
@@ -98,6 +100,7 @@ export class InProcessServer {
     metrics,
     environment,
     random,
+    build,
     frozenAt
   }: InProcessOptions = {}): Promise<InProcessServer> {
     const clock = new FakeClock({ frozenAt })
@@ -117,7 +120,8 @@ export class InProcessServer {
           devTools,
           heartbeatIntervalMs,
           maxBufferedBytes,
-          random
+          random,
+          build
         })
     return new InProcessServer(app, clock, await app.listen(0), logs)
   }

@@ -2,7 +2,7 @@ import { describe, expect } from "vite-plus/test"
 import { ClientTopic } from "@whereabouts/shared/protocol/client-messages"
 import { viewIn } from "@whereabouts/shared/game/view-in"
 import { PAINT_CELL_BUDGET } from "@whereabouts/shared/paint/compact"
-import { PROTOCOL_VERSION, encodeTicket, type Ticket } from "@whereabouts/shared/protocol/ticket"
+import { GameEntryType, PROTOCOL_VERSION, encodeTicket, type Ticket } from "@whereabouts/shared/protocol/ticket"
 import { SEAT_GRACE } from "@whereabouts/shared/protocol/config"
 import { Phase } from "@whereabouts/shared/protocol/views"
 import { encodePaint } from "@whereabouts/shared/paint/paint-wire"
@@ -12,6 +12,7 @@ import { roomCode } from "@whereabouts/shared/ids"
 import { MAX_PAYLOAD_BYTES } from "../app.ts"
 import { CloseReason } from "@whereabouts/shared/close-reason"
 import { useInProcessServer } from "../test-support/use-in-process-server.ts"
+import { eventually } from "../test-support/eventually.ts"
 
 describe("protocol", () => {
   const it = useInProcessServer()
@@ -151,5 +152,31 @@ describe("refused handshakes", () => {
 
     const bob = await alice.invite("Bob")
     bob.expectStillConnected()
+  })
+})
+
+describe("a server of a known build", () => {
+  const it = useInProcessServer({ build: "new" })
+  const host = { type: GameEntryType.HOST } as const
+
+  it("turns away a page of another build as outdated, so it reloads, and lets in its own and bots", async ({
+    server
+  }) => {
+    const old = server.player("Old")
+    old.wire.connectWith(
+      encodeTicket({ v: PROTOCOL_VERSION, token: old.token, name: old.name, entry: host, build: "old" })
+    )
+    await old.expectClosedFor(CloseReason.OUTDATED)
+
+    const current = server.player("Current")
+    current.wire.connectWith(
+      encodeTicket({ v: PROTOCOL_VERSION, token: current.token, name: current.name, entry: host, build: "new" })
+    )
+    await eventually(
+      () => current.wire.states.length > 0,
+      () => "Current to enter the game"
+    )
+
+    await server.host("Bot")
   })
 })

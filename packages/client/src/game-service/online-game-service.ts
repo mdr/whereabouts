@@ -23,6 +23,7 @@ import type { HintAxis } from "@whereabouts/shared/hints"
 import type { PlayerId, PlayerName } from "@whereabouts/shared/ids"
 import { describeDisconnect, type Rejection } from "../net/rejection"
 import { reloadForNewBuild } from "../net/stale-build"
+import { CLIENT_BUILD } from "../build"
 import { startHeartbeat, type Heartbeat } from "../net/heartbeat"
 import type { Instant, Ms } from "@whereabouts/shared/units"
 import { GameMode } from "./game-mode"
@@ -126,7 +127,7 @@ export class OnlineGameService implements GameService {
     const client = this.makeClient(wsUrl(), {
       ticketSource: "protocol",
       reconnect: { baseDelayMs: 500, maxDelayMs: 5000, maxAttempts: Infinity },
-      getTicket: () => encodeTicket({ v: PROTOCOL_VERSION, ...again() })
+      getTicket: () => encodeTicket({ v: PROTOCOL_VERSION, build: CLIENT_BUILD, ...again() })
     })
     client.on(SocketEvent.CONNECT, () => {
       // The server sends again whatever a fresh connection needs.
@@ -205,7 +206,7 @@ export class OnlineGameService implements GameService {
       this.lastError.value = message
     })
     this.client = client
-    client.connect(encodeTicket({ v: PROTOCOL_VERSION, ...ticket }))
+    client.connect(encodeTicket({ v: PROTOCOL_VERSION, build: CLIENT_BUILD, ...ticket }))
   }
 
   /** Try again after giving up: back into the game it was in, if any. */

@@ -23,6 +23,7 @@ import { serveMetrics, type MetricsServer } from "./telemetry/metrics-server.ts"
 import { pinoLoggingFactory } from "./telemetry/pino-reporter.ts"
 import { requestLogLevel } from "./telemetry/request-log-filter.ts"
 import { createLogger, createTelemetry, type Telemetry } from "./telemetry/telemetry.ts"
+import { DEV_BUILD } from "@whereabouts/shared/protocol/ticket"
 
 export interface AppOptions {
   /** Directory of built client files to serve, or undefined for API-only (dev, behind Vite). */
@@ -155,7 +156,7 @@ export const createApp = (options: AppOptions): App => {
     done()
   })
 
-  const build = options.build ?? "dev"
+  const build = options.build ?? DEV_BUILD
   telemetry.metrics.buildInfo.set({ build }, 1)
   fastify.get("/api/health", () => ({ ok: true, build }))
   registerClientErrors(fastify, telemetry, options.clientErrorLimits)
@@ -205,7 +206,7 @@ export const createApp = (options: AppOptions): App => {
   })
   rivalis = new Rivalis<ActorData>({
     transports: [transport],
-    authMiddleware: new GameAuth(rooms, telemetry, options.random),
+    authMiddleware: new GameAuth(rooms, telemetry, build, options.random),
     rateLimiter: new LoggedRateLimiter(telemetry, { capacity: 30, refillPerSecond: 5 }),
     logging: pinoLoggingFactory(logger),
     maxPayloadBytes: MAX_PAYLOAD_BYTES

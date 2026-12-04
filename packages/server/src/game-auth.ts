@@ -1,7 +1,7 @@
 import { AuthMiddleware, type AuthResult, type ConnectionContext, type RoomManager } from "@rivalis/core"
 import { CloseReason, isCloseReason } from "@whereabouts/shared/close-reason"
 import { generateCode } from "@whereabouts/shared/ids"
-import { decodeTicket, GameEntryType } from "@whereabouts/shared/protocol/ticket"
+import { DEV_BUILD, decodeTicket, GameEntryType, type Ticket } from "@whereabouts/shared/protocol/ticket"
 import { ROOM_TYPE, closeReason, type ActorData } from "./rooms.ts"
 import { logEvent } from "./telemetry/log-event.ts"
 import { LOG_CODES } from "./telemetry/log-codes.ts"
@@ -17,11 +17,19 @@ export class GameAuth extends AuthMiddleware<ActorData> {
   private rooms: () => RoomManager<ActorData>
   private telemetry: Telemetry
   private random: () => number
+  /** The server's build; "dev" lets any client in. */
+  private build: string
 
-  constructor(rooms: () => RoomManager<ActorData>, telemetry: Telemetry, random: () => number = Math.random) {
+  constructor(
+    rooms: () => RoomManager<ActorData>,
+    telemetry: Telemetry,
+    build: string,
+    random: () => number = Math.random
+  ) {
     super()
     this.rooms = rooms
     this.telemetry = telemetry
+    this.build = build
     this.random = random
   }
 
@@ -42,10 +50,19 @@ export class GameAuth extends AuthMiddleware<ActorData> {
     }
   }
 
-  private route(ticket: string, address: string): AuthResult<ActorData> {
+  /** The ticket, if this server takes it. */
+  private accepted(ticket: string): Ticket {
     const parsed = decodeTicket(ticket)
     if (parsed === CloseReason.OUTDATED) throw new TicketRefused(closeReason(CloseReason.OUTDATED))
     if (!parsed) throw new TicketRefused(closeReason(CloseReason.NO_SUCH_GAME))
+    // A page from another build reloads for this one; its catalogue may ask the same places differently.
+    if (this.build !== DEV_BUILD && parsed.build !== undefined && parsed.build !== this.build)
+      throw new TicketRefused(closeReason(CloseReason.OUTDATED))
+    return parsed
+  }
+
+  private route(ticket: string, address: string): AuthResult<ActorData> {
+    const parsed = this.accepted(ticket)
     const rooms = this.rooms()
     const { entry } = parsed
     let roomId: string
