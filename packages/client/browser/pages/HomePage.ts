@@ -22,6 +22,13 @@ export class HomePage extends Screen {
     return LobbyPage.whenShown(this.tab)
   }
 
+  /** Enter, away from the name field, hosts. */
+  async hostGameWithKeyboard(): Promise<LobbyPage> {
+    await this.page.getByTestId(homeTestIds.nameInput).blur()
+    await this.page.keyboard.press("Enter")
+    return LobbyPage.whenShown(this.tab)
+  }
+
   async joinGame(code: string): Promise<LobbyPage> {
     await this.#join(code)
     return LobbyPage.whenShown(this.tab)

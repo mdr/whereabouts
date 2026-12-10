@@ -2,6 +2,7 @@ import { useState } from "preact/hooks"
 import { MAP_DETAILS } from "@whereabouts/shared/protocol/config"
 import { nameHandoff, nameToJoin, savedName, soloMapDetail, soloTypes, watchHandoff } from "../../settings/settings"
 import { navigate } from "../../router"
+import { useEnterKey } from "../../keyboard/use-enter-key"
 import { Icon } from "../../ui/icons"
 import { MapDetailPicker } from "../../ui/setup/MapDetailPicker/MapDetailPicker"
 import { TogglePills } from "../../ui/setup/TogglePills/TogglePills"
@@ -34,6 +35,7 @@ export const Home = () => {
   // Says why Host and Join are disabled: a disabled button shows no tooltip.
   const needName = ready ? undefined : NEED_NAME_ID
   const types = soloTypes.value
+  useEnterKey(ready ? () => navigate("/game/new") : undefined)
   const vrView: VrView = {
     type: VrViewType.LOBBY,
     summary: {

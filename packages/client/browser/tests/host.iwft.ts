@@ -1,5 +1,5 @@
 // Host controls and the brush footprint, against the in-process server: Alice
-// hosts and Bob joins by link; the footprint shows under Alice's cursor;
+// hosts with Enter and Bob joins by link; the footprint shows under Alice's cursor;
 // Bob renames, goes offline and is handed the host role and hands it back;
 // Alice removes Bob, who can come back as a new player; Alice ends the game
 // early. Carol opens a link to a game that has gone and hosts one under its
@@ -14,10 +14,10 @@ test("host", async ({ browser, game }) => {
   const viewport = { viewport: { width: 1300, height: 850 } }
 
   const { aliceLobbyPage, bobLobbyPage, bobTab, code } =
-    await test.step("Alice hosts and Bob joins by link", async () => {
+    await test.step("Alice hosts with Enter and Bob joins by link", async () => {
       const aliceHomePage = await (await newTab(browser, "Alice", { context: viewport, game })).openHome()
       await aliceHomePage.enterName("Alice")
-      const aliceLobbyPage = await aliceHomePage.hostGame()
+      const aliceLobbyPage = await aliceHomePage.hostGameWithKeyboard()
       const code = await aliceLobbyPage.code()
 
       const bobTab = await newTab(browser, "Bob", { context: viewport, game })
