@@ -98,7 +98,9 @@
           '';
         };
 
-        deployTools = [ pkgs.flyctl pkgs.skopeo ];
+        # flyctl's tests fail on macOS (Hydra has built no Mac flyctl since 0.5.19).
+        flyctl = pkgs.flyctl.overrideAttrs { doCheck = !pkgs.stdenv.hostPlatform.isDarwin; };
+        deployTools = [ flyctl pkgs.skopeo ];
       in
       {
         packages = {
