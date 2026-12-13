@@ -100,7 +100,7 @@ describe("the question mix", () => {
     expect(question).toEqual({
       type: QuestionType.FLAG,
       clue: { type: ClueType.FLAG, flag: "mc" },
-      answer: { type: AnswerType.POINT, tolerance: 15 }
+      answer: { type: AnswerType.POINT, tolerance: 60 }
     })
     expect(promptOf(question)).toBe(FLAG_POINT_PROMPT)
     if (monaco.answer.type !== AnswerType.POINT) throw new Error("Monaco is asked as a point")

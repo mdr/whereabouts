@@ -10,7 +10,7 @@ import {
 } from "../ids.ts"
 import { Role } from "../roles.ts"
 
-export const PROTOCOL_VERSION = 20
+export const PROTOCOL_VERSION = 21
 
 /** What a client or server not built by Nix calls its build. */
 export const DEV_BUILD = "dev"

@@ -18644,30 +18644,6 @@
       }
     ]
   },
-  "contiguous-united-states": {
-    "about": [
-      {
-        "type": "FAME",
-        "text": "The 48 adjoining states plus Washington, D.C., leaving out Alaska and Hawaii.",
-        "source": "https://en.wikipedia.org/wiki/Contiguous_United_States"
-      },
-      {
-        "type": "FAME",
-        "text": "Were it a country, it would rank fifth in the world by area, behind Russia, Canada, China and Brazil.",
-        "source": "https://en.wikipedia.org/wiki/Contiguous_United_States"
-      },
-      {
-        "type": "TRIVIA",
-        "text": "Alaskans have long called it the \"Lower 48\", and some simply call it \"Outside\".",
-        "source": "https://en.wikipedia.org/wiki/Contiguous_United_States"
-      },
-      {
-        "type": "TRIVIA",
-        "text": "Point Roberts, Washington, is cut off from the rest of the country: you can only drive there through Canada.",
-        "source": "https://en.wikipedia.org/wiki/Contiguous_United_States"
-      }
-    ]
-  },
   "uruguay": {
     "about": [
       {
@@ -19002,6 +18978,18 @@
         "text": "The big V shape holding its stripes and sun is a symbol of victory.",
         "source": "https://en.wikipedia.org/wiki/Flag_of_Antigua_and_Barbuda"
       }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Nelson's Dockyard at English Harbour, a Georgian naval base where Horatio Nelson served in the 1780s, became a UNESCO World Heritage Site in 2016.",
+        "source": "https://en.wikipedia.org/wiki/Antigua_and_Barbuda"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "In 2017 Hurricane Irma destroyed over 90 per cent of Barbuda's buildings, and the whole island's population was evacuated to Antigua.",
+        "source": "https://en.wikipedia.org/wiki/Barbuda"
+      }
     ]
   },
   "china": {
@@ -19072,6 +19060,23 @@
         "text": "A playwright, Alwin Bully, designed it in 1978 as the island prepared for independence.",
         "source": "https://en.wikipedia.org/wiki/Flag_of_Dominica"
       }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Boiling Lake, a flooded volcanic vent deep in the rainforest, is the world's second-largest hot lake after New Zealand's Frying Pan Lake.",
+        "source": "https://en.wikipedia.org/wiki/Boiling_Lake"
+      },
+      {
+        "type": "FAME",
+        "text": "Nicknamed the Nature Island of the Caribbean, it has a volcanic rainforest park, Morne Trois Pitons, that is a UNESCO World Heritage Site.",
+        "source": "https://en.wikipedia.org/wiki/Dominica"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Much of the film Pirates of the Caribbean: Dead Man's Chest was shot on Dominica, which played the island of Pelegosto.",
+        "source": "https://en.wikipedia.org/wiki/Dominica"
+      }
     ]
   },
   "grenada": {
@@ -19095,6 +19100,23 @@
         "type": "TRIVIA",
         "text": "Nutmeg and mace are so important here that Grenada is nicknamed the \"Isle of Spice\".",
         "source": "https://en.wikipedia.org/wiki/Flag_of_Grenada"
+      }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Known as the Spice Isle for its nutmeg and mace, Grenada ranks second only to Indonesia in world nutmeg production.",
+        "source": "https://en.wikipedia.org/wiki/Grenada"
+      },
+      {
+        "type": "FAME",
+        "text": "Molinière Bay holds the world's first underwater sculpture park, opened in 2006 with dozens of concrete figures that now serve as an artificial reef.",
+        "source": "https://en.wikipedia.org/wiki/Molinere_Underwater_Sculpture_Park"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Hurricane Ivan in 2004 damaged or destroyed about 90 per cent of the island's homes.",
+        "source": "https://en.wikipedia.org/wiki/Grenada"
       }
     ]
   },
@@ -19396,6 +19418,28 @@
         "text": "The yellow stripes represent the sunshine the islands enjoy all year round.",
         "source": "https://en.wikipedia.org/wiki/Flag_of_Saint_Kitts_and_Nevis"
       }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the smallest sovereign state in the Western Hemisphere, in both area and population.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+      },
+      {
+        "type": "FAME",
+        "text": "Brimstone Hill Fortress, a hilltop stronghold once regarded as unconquerable, has been a UNESCO World Heritage Site since 1999.",
+        "source": "https://en.wikipedia.org/wiki/Brimstone_Hill_Fortress_National_Park"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Alexander Hamilton, the first US Treasury secretary, was born in Charlestown on Nevis, in 1755 or 1757.",
+        "source": "https://en.wikipedia.org/wiki/Alexander_Hamilton"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The government closed the sugar industry after the 2005 harvest, ending the crop that had long been the mainstay of St Kitts.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+      }
     ]
   },
   "saint-lucia": {
@@ -19420,6 +19464,28 @@
         "text": "At independence in 1979 the design stayed, though the blue's shade and the triangles' sizes were nudged slightly.",
         "source": "https://en.wikipedia.org/wiki/Flag_of_Saint_Lucia"
       }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "The Pitons, two forest-clad volcanic spires rising straight from the sea, are the island's best-known landmark and a UNESCO World Heritage Site since 2004.",
+        "source": "https://en.wikipedia.org/wiki/Pitons_Management_Area"
+      },
+      {
+        "type": "FAME",
+        "text": "It has two Nobel laureates, Arthur Lewis (Economics, 1979) and Derek Walcott (Literature, 1992): the most per head of any sovereign country.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Lucia"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "England and France fought 14 times for control of the island, which changed hands between them throughout the 17th and 18th centuries.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Lucia"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Sulphur Springs, beside the town of Soufrière, is marketed as the world's only drive-in volcano.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Lucia"
+      }
     ]
   },
   "saint-vincent-and-the-grenadines": {
@@ -19443,6 +19509,28 @@
         "type": "FLAG",
         "text": "Gold stands for the islands' sand and sunshine; green for their plentiful vegetation.",
         "source": "https://en.wikipedia.org/wiki/Flag_of_Saint_Vincent_and_the_Grenadines"
+      }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "La Soufrière, the volcano on the main island, erupted in 1812, 1902, 1979 and 2021.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+      },
+      {
+        "type": "FAME",
+        "text": "Its botanic gardens, founded in 1765, are the oldest in the Western Hemisphere.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines_Botanic_Gardens"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "In 1793 Captain Bligh delivered breadfruit plants from the South Pacific to Saint Vincent's botanic gardens, and a descendant tree still grows there.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines_Botanic_Gardens"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The Grenadines are shared between two countries: Bequia, Mustique, Canouan and Union Island belong to Saint Vincent, the southern islands to Grenada.",
+        "source": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
       }
     ]
   },
@@ -19554,6 +19642,28 @@
         "type": "FLAG",
         "text": "When it first reached China in 1784, people called it the \"Flower Flag\", a name still heard in some words today.",
         "source": "https://en.wikipedia.org/wiki/Flag_of_the_United_States"
+      }
+    ],
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It bought Alaska, now its largest state, from Russia in 1867 for $7.2 million.",
+        "source": "https://history.state.gov/milestones/1866-1898/alaska-purchase"
+      },
+      {
+        "type": "FAME",
+        "text": "North America's highest peak, 6,190 m, is in Alaska: Denali, whose official federal name has been Mount McKinley again since 2025.",
+        "source": "https://en.wikipedia.org/wiki/Denali"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Hawaii is the only state made up wholly of islands, and the only one outside North America.",
+        "source": "https://en.wikipedia.org/wiki/Hawaii"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Point Roberts, Washington, is cut off from the rest of the country: you can only drive there through Canada.",
+        "source": "https://en.wikipedia.org/wiki/Point_Roberts,_Washington"
       }
     ]
   },

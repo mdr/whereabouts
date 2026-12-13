@@ -277,9 +277,11 @@ before: the cap's sort cost more than three more Gaussians.
 
 ## Flag rounds
 
-A flag round shows a country's flag instead of its name. A country is painted
-whole, by the rule above, unless no outline would be fair to paint, in which
-case it is asked as a point and scored by the point rule, like a place.
+A flag round shows a country's flag instead of its name; otherwise it is the
+country round, with the same answer. A country is painted whole, by the rule
+above, unless no outline would be fair to paint, in which case both its rounds
+ask it as a point ("Where is Monaco?") and score it by the point rule, like a
+place.
 (A country with a disputed border, such as India, is painted: the disputed
 land is cut out of its outline, and paint there is left out of the score.)
 
@@ -288,13 +290,13 @@ land is cut out of its outline, and paint there is left out of the score.)
 - a scattered archipelago, whose kept islands hold less than 75% of its land
   (the Bahamas, Vanuatu).
 
-The question says which, with a badge ("Paint the whole country" or "Paint
+Both round types say which, with a badge ("Paint the whole country" or "Paint
 where it is"), since the two are painted so differently. That gives a clue
 for a few look-alike pairs (Indonesia is painted, Monaco is a point), which
 was accepted for the clarity.
 
 Practice has a Flags mode. In a game the host sets how many flag rounds to
-ask, alongside landmarks, place names and whole countries (the question mix),
+ask, alongside landmarks, place names and countries (the question mix),
 and no country is asked twice, whether by name, whole or by flag. Players are
 sent the flag's code, never the name, until the reveal.
 
@@ -312,15 +314,14 @@ Morocco includes the part Morocco controls) and in Crimea, no country is
 named. Elsewhere Natural Earth's lines of control stand (Kashmir, the Golan
 Heights).
 
-A point's answer is Natural Earth's label point for small countries and the
-area centroid for large ones. Its tolerance is half the country's equivalent
-radius, at least 15 km; for small and scattered island states, at least a
-quarter of the greatest distance from the answer to any of their land
-(Kiribati 925 km, the Bahamas 180 km). At half the radius, painting the
-country evenly scores about 890, a tight blob at its centre about 990, and a
-neighbour's area two radii away about 640 (India, Pakistan, Serbia, Somalia,
-Ukraine). A full radius scored the country about 950 and the neighbour about
-725, too generous next to the region rule's 435 for Poland against Germany.
+A point's answer is Natural Earth's label point. Its tolerance is set by hand
+(`POINT_TOLERANCE_KM`), as the place names' are: how hard the country is to
+find for a UK player, from 60 km (Monaco, the Vatican) to 1,000 km (the
+Marshall Islands). It is never less than the country's size gives: half its
+equivalent radius, at least 15 km, or for scattered island states a quarter of
+the greatest distance from the answer to any of their land (Kiribati 1,035 km).
+That size tolerance is also how near its answer a flag round's reveal counts
+paint as the country.
 
 ## Islands, lakes, seas, US states and parts of countries
 
@@ -357,17 +358,16 @@ The Fill tool is off for these rounds, since it fills countries.
 
 ## Data
 
-The catalogue holds 161 countries from Natural Earth's 1:50m
+The catalogue holds 194 countries from Natural Earth's 1:50m
 admin-0 outlines (public domain), built by
-`packages/shared/scripts/build-regions.ts`: every sovereign country but
-those asked only as a point in flag rounds (above), with the contiguous
-United States in place of the whole (its flag round paints the whole: the
-contiguous states, Alaska and Hawaii). Each keeps its largest landmass and
+`packages/shared/scripts/build-regions.ts`: every sovereign country, each
+with a country round and a flag round sharing one answer, 170 painted and 24
+asked as a point (above). Each painted country keeps its largest landmass and
 islands of at least 1,500 km² within 500 km of what is kept, chained (so
 Sicily and Crete stay; the Canaries, Svalbard and Alaska go; Malaysia chains
-to 800 km to keep Borneo), simplified to about 1.5 km. The tolerance and
-these limits are set in `scripts/outline.ts`, shared with the features. The flag rounds, built alongside, have one per
-country, 194 in all: the country's outline, or a point and tolerance. Northern
+to 800 km to keep Borneo; the United States keeps all its land, Alaska and
+Hawaii too), simplified to about 1.5 km. The tolerance and
+these limits are set in `scripts/outline.ts`, shared with the features. Northern
 Cyprus, Somaliland, Taiwan and Kosovo are left out. `borders.json`, also
 built alongside, has every flag country's land for the reveal, coarser
 (simplified to about 5 km, islands under 50 km² left out) and delta-encoded:

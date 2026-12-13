@@ -27,7 +27,7 @@ export interface StoredQuestion {
   answer: { type: AnswerType; tolerance?: number }
 }
 
-export interface StoredArea {
+interface StoredArea {
   outline: string
   disputed?: string
   centre: LatLon

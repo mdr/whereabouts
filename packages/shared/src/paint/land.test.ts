@@ -28,11 +28,13 @@ describe("land mask", () => {
     // Every cell whose centre is in the outline, at the scoring resolution (the
     // region's own answer point is only for framing: Indonesia's is at sea).
     const outlines = outlinesFrom(outlinesJson)
-    for (const question of CATALOGUE.filter((question) => question.type === QuestionType.COUNTRY)) {
+    for (const question of CATALOGUE.filter(
+      (question) => question.type === QuestionType.COUNTRY && question.answer.type === AnswerType.AREA
+    )) {
       const a = scoredAnswer(question.answer, outlines)
       if (a.type !== AnswerType.AREA) throw new Error(`${question.id} is not painted whole`)
       const lost = regionCells(a, regionScoringResolution(a.tolerance)).filter((cell) => !mask.nearLand(cell))
-      expect(lost, question.label).toEqual([])
+      expect(lost, `${question.label}: run scripts/land-answers.ts`).toEqual([])
     }
   })
 

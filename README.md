@@ -9,7 +9,7 @@ partial credit.
 Play at https://whereabouts-game.fly.dev: host a game and share its
 four-letter code (up to 24 players and 24 spectators), or practise solo. On
 a Quest headset, practice and games can be played in VR, spraying paint
-onto a globe. Rounds mix landmark photos, place names, whole countries,
+onto a globe. Rounds mix landmark photos, place names, countries,
 flags, islands, lakes and seas, and US states.
 
 ## Run
@@ -210,7 +210,7 @@ changes: [docs/code-map.md](docs/code-map.md)):
 - `packages/shared`: geo, scoring, H3 paint model, question pool, the wire
   protocol (zod schemas + view types), and the pure `Game` state machine. No
   I/O anywhere; the same code runs in the browser and on the server.
-- `packages/client`: Vite + Preact. Screens: home, solo practice (places, whole countries, flags, islands, lakes and seas, or US states), and the
+- `packages/client`: Vite + Preact. Screens: home, solo practice (places, countries, flags, islands, lakes and seas, or US states), and the
   online game (lobby, timed guessing, reveal, results). The map fills the
   screen with HUD cards over it; `PaintController` wraps the MapLibre map and
   brush input. Add `?dev` to the URL for the developer drawer.
@@ -240,10 +240,10 @@ changes: [docs/code-map.md](docs/code-map.md)):
   told the game is full, and a player the host removes frees their seat and colour.
   In the lobby the host picks the question mix: how many rounds of each kind
   of question, with a − / + per kind, and the rounds are their total (1 to
-  15). The kinds are landmarks (photos), place names (cities, capitals and
-  small countries), whole countries ("Paint the whole of …") and flags (a
-  country's flag in place of its name, painted whole or, for a small country,
-  asked as a point; see docs/country-scoring.md), islands, lakes and seas,
+  15). The kinds are landmarks (photos), place names (cities and capitals),
+  countries (by name) and flags (by flag): the same 194 countries with the
+  same answer either way, painted whole or, for a small country, asked as a
+  point (see docs/country-scoring.md), islands, lakes and seas,
   and US states (painted whole like countries; lakes only on a map that
   shows them). A flag round's reveal
   shows the flag of the country under the pointer (tapped, on a phone), and
@@ -345,18 +345,14 @@ changes: [docs/code-map.md](docs/code-map.md)):
   question has a clue (a Wikimedia Commons photo, a name, or the place's
   flag) and an answer: the place's point with a tolerance in km, or its area
   painted whole, whose outline is in `outlines.json`. Landmarks are asked by photo ("Where is this?"), places by
-  name ("Where is Nauru?"). The place set is capital cities, major world
-  and UK cities, and small countries, with tolerances calibrated for a UK
+  name ("Where is Yaren?"). The place set is capital cities and major world
+  and UK cities, with tolerances calibrated for a UK
   player: tens of km for the British Isles and near neighbours, around
-  100 km for European cities and micro-states, 200 km for the most famous
+  100 km for European cities, 200 km for the most famous
   cities elsewhere (New York, Tokyo, Sydney), a few hundred for other
-  cities and small countries further afield, up to 1,000 km for Pacific
-  micro-states. A prompt never names the country or region: a name shared by
+  cities further afield, up to 1,000 km for Pacific capitals. A prompt never names the country or region: a name shared by
   two well-known places is told apart some other way ("Where is Tripoli,
-  the capital city?"). A country is placed at the point Wikipedia uses for
-  the country itself (roughly its centre, or the main island of an
-  archipelago), not at its capital; a small one whose flag is asked as a
-  point takes the flag build's point, on land near Natural Earth's label. Every text answer was checked against
+  the capital city?"). Countries are asked by name in country rounds, not here. Every text answer was checked against
   the coordinates on its English Wikipedia article, and `questions.test.ts` guards ids,
   ranges and near-duplicate spots. Photo questions are famous landmarks,
   natural and built; each image is the lead picture of the landmark's
@@ -426,7 +422,7 @@ changes: [docs/code-map.md](docs/code-map.md)):
   again for the next round, since they are hints while guessing.
   In dev mode it also shows `A` and `B` and a live "score if the answer were
   here" readout on hover.
-- **Whole countries** (design notes and the decisions behind the scoring: [docs/country-scoring.md](docs/country-scoring.md)): in practice, the Practise panel on the front page
+- **Countries** (design notes and the decisions behind the scoring: [docs/country-scoring.md](docs/country-scoring.md)): in practice, the Practise panel on the front page
   chooses any of the question types; in a game, the host's mix sets how many
   rounds of each. The server holds `outlines.json` and scores country
   rounds with `scoreArea`, each guess as it is locked in; a round
@@ -446,7 +442,7 @@ changes: [docs/code-map.md](docs/code-map.md)):
   of the country's equivalent radius, sqrt(area / π). A country with
   disputed borders has the disputed land (Natural Earth's breakaway and
   disputed areas) cut out of its outline; paint there is left out of the
-  score, and the reveal shows it greyed. The United States' flag round paints
+  score, and the reveal shows it greyed. The United States is painted
   all of it, Alaska and Hawaii too. The outlines load on demand, in their own
   chunk. Scoring (`scoreArea`) is `0.4 x shape + 0.6 x nearness`, a sum like
   the point rule's mixture of kernels, so credit for covering the country and

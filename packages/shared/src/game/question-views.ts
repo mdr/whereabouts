@@ -53,7 +53,7 @@ export const questionView = (question: Question): QuestionView => {
       return {
         type: question.type,
         clue: question.clue,
-        answer: areaAnswerView(question.answer),
+        answer: answerView(question.answer),
         ...(question.countryFlag ? { countryFlag: question.countryFlag } : {})
       }
     case QuestionType.FLAG:
@@ -148,7 +148,7 @@ export const playedRound = (question: Question): PlayedRound => {
       return {
         type: question.type,
         label,
-        picture: shapePicture(question.answer),
+        picture: question.answer.type === AnswerType.AREA ? shapePicture(question.answer) : NO_PICTURE,
         ...(question.countryFlag ? { countryFlag: question.countryFlag } : {})
       }
     case QuestionType.FEATURE:

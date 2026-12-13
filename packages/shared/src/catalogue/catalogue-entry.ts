@@ -32,7 +32,7 @@ export type CatalogueEntry = EntryBase &
   (
     | { type: QuestionType.LANDMARK; clue: PhotoClue; answer: StoredPoint }
     | { type: QuestionType.PLACE; clue: NameClue; answer: StoredPoint }
-    | { type: QuestionType.COUNTRY; clue: NameClue; answer: { type: AnswerType.AREA } }
+    | { type: QuestionType.COUNTRY; clue: NameClue; answer: StoredAnswer }
     | { type: QuestionType.FLAG; clue: { type: ClueType.FLAG }; answer: StoredAnswer }
     | { type: QuestionType.FEATURE; clue: NameClue; answer: { type: AnswerType.AREA } }
     | { type: QuestionType.STATE; clue: NameClue; answer: StoredAnswer }
@@ -47,7 +47,7 @@ const base = { id: QuestionIdSchema, place: PlaceIdSchema }
 export const CatalogueEntrySchema: z.ZodType<CatalogueEntry> = z.discriminatedUnion("type", [
   z.strictObject({ ...base, type: z.literal(QuestionType.LANDMARK), clue: PhotoClueSchema, answer: PointSchema }),
   z.strictObject({ ...base, type: z.literal(QuestionType.PLACE), clue: NameClueSchema, answer: PointSchema }),
-  z.strictObject({ ...base, type: z.literal(QuestionType.COUNTRY), clue: NameClueSchema, answer: AreaSchema }),
+  z.strictObject({ ...base, type: z.literal(QuestionType.COUNTRY), clue: NameClueSchema, answer: AnyAnswerSchema }),
   z.strictObject({
     ...base,
     type: z.literal(QuestionType.FLAG),
@@ -89,7 +89,7 @@ export const joinQuestion = (entry: CatalogueEntry, places: ReadonlyMap<PlaceId,
         ...common,
         type: entry.type,
         clue: entry.clue,
-        answer: area(),
+        answer: answer(entry.answer),
         ...(place.flag ? { countryFlag: place.flag.code } : {})
       }
     case QuestionType.FLAG: {

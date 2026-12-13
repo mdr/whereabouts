@@ -5,7 +5,7 @@
 //
 // Usage: node scripts/build-land.ts [dir with ne_10m_land.geojson and ne_10m_minor_islands.geojson]
 // Without a directory it downloads both from the Natural Earth repository.
-// Takes about an hour and a half.
+// Takes about an hour and a half. Then run land-answers.ts.
 //
 // A painted cell is trimmed when its LAND_RESOLUTION cell is not in the mask. A
 // cell touching land by a sliver is kept whole, so with cells about 7 km

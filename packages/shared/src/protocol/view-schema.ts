@@ -49,7 +49,7 @@ const QuestionViewSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal(QuestionType.COUNTRY),
     clue: NameClueViewSchema,
-    answer: AreaAnswerViewSchema,
+    answer: AnswerViewSchema,
     countryFlag: FlagCodeSchema.optional()
   }),
   z.strictObject({ type: z.literal(QuestionType.FLAG), clue: FlagClueViewSchema, answer: AnswerViewSchema }),
@@ -71,11 +71,12 @@ const ShapePictureSchema = z.strictObject({
   outline: OutlineIdSchema,
   centre: LatLonSchema
 })
+const NoPictureSchema = z.strictObject({ type: z.literal(PictureType.NONE) })
 const PlayedRoundPictureSchema = z.discriminatedUnion("type", [
   PhotoPictureSchema,
   FlagPictureSchema,
   ShapePictureSchema,
-  z.strictObject({ type: z.literal(PictureType.NONE) })
+  NoPictureSchema
 ])
 
 const SeatViewShape = {
@@ -192,7 +193,7 @@ const PlayedRoundSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal(QuestionType.COUNTRY),
     label: z.string(),
-    picture: ShapePictureSchema,
+    picture: z.discriminatedUnion("type", [ShapePictureSchema, NoPictureSchema]),
     countryFlag: FlagCodeSchema.optional()
   }),
   z.strictObject({

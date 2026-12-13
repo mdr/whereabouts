@@ -5,7 +5,15 @@ import outlinesJson from "../../outlines.json" with { type: "json" }
 import { CATALOGUE, isFlagQuestion, outlinesFrom } from "./catalogue.ts"
 import { resolutionForTolerance } from "../paint/paint.ts"
 import { buildDistribution, scoreDistribution, type Distribution } from "../scoring/scoring.ts"
-import { AnswerType, FLAG_AREA_PROMPT, FLAG_POINT_PROMPT, promptOf, type FlagQuestion } from "../questions.ts"
+import {
+  AnswerType,
+  FLAG_AREA_PROMPT,
+  FLAG_POINT_PROMPT,
+  QuestionType,
+  promptOf,
+  type Answer,
+  type FlagQuestion
+} from "../questions.ts"
 
 const FLAGS = CATALOGUE.filter(isFlagQuestion)
 const OUTLINES = outlinesFrom(outlinesJson)
@@ -31,7 +39,7 @@ describe("flag questions", () => {
       expect(flag(code).answer.type, code).toBe(AnswerType.POINT)
   })
 
-  it("paint all of the United States, Alaska and Hawaii too, not only the contiguous states of its own round", () => {
+  it("paint all of the United States, Alaska and Hawaii too", () => {
     const us = flag("us")
     if (us.answer.type !== AnswerType.AREA) throw new Error("the United States is asked as a point")
     const outline = OUTLINES.get(us.answer.outline)!
@@ -42,17 +50,19 @@ describe("flag questions", () => {
       expect(outline.some((polygon) => insidePolygon(polygon, place))).toBe(true)
   })
 
-  it("paint a country with the same outline as its own round", () => {
-    const de = flag("de")
-    const germany = CATALOGUE.find((question) => question.id === "germany-region")!
-    expect(de.answer).toEqual(germany.answer)
+  it("are the country rounds' countries, each with the same answer", () => {
+    const answers = (type: QuestionType): Map<string, Answer> =>
+      new Map(
+        CATALOGUE.filter((question) => question.type === type).map((question) => [question.place, question.answer])
+      )
+    expect(answers(QuestionType.FLAG)).toEqual(answers(QuestionType.COUNTRY))
   })
 
   it("ask with the flag in place of the name", () => {
     expect(promptOf(flag("de"))).toBe(FLAG_AREA_PROMPT)
     expect(promptOf(flag("mc"))).toBe(FLAG_POINT_PROMPT)
     expect(flag("mc").label).toBe("Monaco")
-    expect(flag("mc").answer.tolerance).toBe(15)
+    expect(flag("mc").answer.tolerance).toBe(60)
   })
 
   it("score a tight paint on a point country's answer highly, and a far one low", () => {

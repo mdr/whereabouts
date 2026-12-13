@@ -35,7 +35,9 @@ import {
 import type { Points } from "../units.ts"
 
 const OUTLINES = outlinesFrom(outlinesJson)
-const COUNTRIES = CATALOGUE.filter((question) => question.type === QuestionType.COUNTRY)
+const COUNTRIES = CATALOGUE.filter(
+  (question) => question.type === QuestionType.COUNTRY && question.answer.type === AnswerType.AREA
+)
 
 /** A question's area, its outline looked up. */
 const byId = (id: string): Area => {
@@ -78,7 +80,10 @@ describe("region questions", () => {
           expect(ring[0]).toEqual(ring.at(-1))
         }
       }
-      expect(regionCells(answer, regionScoringResolution(answer.tolerance)).length, country.id).toBeGreaterThan(10)
+      const cells = regionCells(answer, regionScoringResolution(answer.tolerance))
+      // A small country spread over islands is a few cells, as its flag round is.
+      const km2 = cells.reduce((sum, cell) => sum + cellArea(cell), 0)
+      expect(cells.length, country.id).toBeGreaterThan(km2 < 10_000 ? 0 : 10)
     }
   })
 

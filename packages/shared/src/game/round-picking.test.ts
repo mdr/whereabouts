@@ -84,10 +84,8 @@ describe("pickRounds", () => {
   })
 
   it("does not ask a place again another way", () => {
-    const monaco = CATALOGUE.find(
-      (question) => question.type === QuestionType.PLACE && question.place === byId("flag-mc").place
-    )!
-    const mix = mixOf({ [QuestionType.PLACE]: 1, [QuestionType.FLAG]: 1 })
+    const monaco = byId("monaco-region")
+    const mix = mixOf({ [QuestionType.COUNTRY]: 1, [QuestionType.FLAG]: 1 })
     expect(pick({ catalogue: [monaco, byId("flag-mc")], mix }).map((question) => question.id)).toEqual([monaco.id])
   })
 

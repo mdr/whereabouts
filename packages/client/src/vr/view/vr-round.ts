@@ -26,7 +26,7 @@ export interface VrRoundShown {
 /** AnswerMode and AreaInstruction in a line; undefined for a place. */
 export const answerModeText = (question: QuestionView): string | undefined => {
   const area = outlineOf(question.answer) !== undefined
-  if (question.type === QuestionType.FLAG)
+  if (question.type === QuestionType.FLAG || question.type === QuestionType.COUNTRY)
     return area ? "Paint the whole country: its shape counts." : "Paint where it is: a place, not a shape."
   return area ? `Cover the whole ${areaNoun(question)}: its shape counts.` : undefined
 }

@@ -12,7 +12,7 @@ export const RoundPrompt = ({ question }: { question: QuestionView }) => {
   const area = outlineOf(question.answer) !== undefined
   return (
     <QuestionCard question={question} hud={CardPlace.PAINTING} foldable>
-      {question.type === QuestionType.FLAG ? (
+      {question.type === QuestionType.FLAG || question.type === QuestionType.COUNTRY ? (
         <AnswerMode area={area} />
       ) : (
         area && <AreaInstruction noun={areaNoun(question)} />
@@ -27,7 +27,7 @@ const AreaInstruction = ({ noun }: { noun: string }) => (
 )
 
 /**
- * How to answer a flag round, big and plain, since the two are painted so
+ * How to answer a country or flag round, big and plain, since the two are painted so
  * differently: cover the whole country, or mark where a small one is.
  */
 const AnswerMode = ({ area }: { area: boolean }) =>

@@ -1,25 +1,25 @@
-// Builds the catalogue's whole-country and flag questions, with the
-// countries as places and their outlines, and borders.json, from Natural
-// Earth's 1:50m countries (public domain). See write-catalogue.ts.
+// Builds the catalogue's country and flag questions, with the countries as
+// places and their outlines, and borders.json, from Natural Earth's 1:50m
+// countries (public domain). See write-catalogue.ts.
 //
 // Usage: node --import amaro/transform --enable-source-maps scripts/build-regions.ts [countries.geojson [breakaway_disputed_areas.geojson]]
 // Without paths it downloads the files from the Natural Earth repository.
 //
-// The countries are the answers for "Paint the whole of Germany": every
-// sovereign country of at least POINT_BELOW_KM2, as an outline. A country
-// with disputed borders has the disputed land cut out of its outline and kept
-// as its own, which scoring ignores (see DISPUTED). Each keeps
-// its largest landmass, the islands of at least MIN_PART_KM2 chained to it
-// within CHAIN_KM, and every smaller island within CHAIN_KM of those (so
-// Sicily, Crete and the Aegean stay; the Canaries, Svalbard and Alaska go). The tolerance is a fifth of the country's
-// equivalent radius, sqrt(area / pi): the scale the region kernel was
-// calibrated at. Outlines are simplified to about SIMPLIFY_DEG
-// (Douglas-Peucker), far finer than any tolerance, and rounded to match.
-//
-// The flag rounds are one per country: those painted whole paint the
-// country's area, the United States all of its land (Alaska and Hawaii too),
-// and so do small ones spread over islands or long (spreadLand); the rest are
-// asked as a point, with a tolerance from their size (pointToleranceKm).
+// Each sovereign country has a country round (its name) and a flag round,
+// with one answer for both. A country of at least POINT_BELOW_KM2 is painted
+// whole, as an outline. A country with disputed borders has the disputed
+// land cut out of its outline and kept as its own, which scoring ignores
+// (see DISPUTED). Each keeps its largest landmass, the islands of at least
+// MIN_PART_KM2 chained to it within CHAIN_KM, and every smaller island within
+// CHAIN_KM of those (so Sicily, Crete and the Aegean stay; the Canaries and
+// Svalbard go), except the PAINTED_WHOLE, which keep all their land. The
+// tolerance is a fifth of the country's equivalent radius, sqrt(area / pi):
+// the scale the region kernel was calibrated at. Outlines are simplified to
+// about SIMPLIFY_DEG (Douglas-Peucker), far finer than any tolerance, and
+// rounded to match. A smaller country is painted too when spread over islands
+// or long (spreadLand); the rest are asked as a point, with a tolerance from
+// POINT_TOLERANCE_KM, as is a country whose land the scoring cells mostly
+// miss (SCATTERED).
 //
 // borders.json holds every flag country's land, coarser (BORDER_SIMPLIFY_DEG,
 // islands under BORDER_MIN_KM2 left out), for the reveal of a flag round:
@@ -29,20 +29,14 @@
 // Glacier), the rest of Western Sahara, and Crimea. Each ring is a flat list of [lon, lat] steps in hundredths of a degree
 // (the first step from 0, 0), which gzips to about a third of plain
 // coordinates. A small or scattered country (asked as a point, on land)
-// also has near: its tolerance, the distance from its answer that counts as
-// the country too, since its islands are too small to hit.
+// also has near: the distance from its answer that counts as the country
+// too, since its islands are too small to hit (pointToleranceKm, from its size).
 import { readFileSync, writeFileSync } from "node:fs"
 import polygonClipping from "polygon-clipping"
 import type { Box, LatLon, MultiPolygon, Polygon, Ring } from "../src/geo.ts"
 import { AnswerType, ClueType, QuestionType, Surface } from "../src/questions.ts"
 import { NATURAL_EARTH_URL, parseFeatures, type Feature } from "./natural-earth.ts"
-import {
-  writeQuestions,
-  type Outlines,
-  type StoredArea,
-  type StoredPlace,
-  type StoredQuestion
-} from "./write-catalogue.ts"
+import { writeQuestions, type Outlines, type StoredPlace, type StoredQuestion } from "./write-catalogue.ts"
 import {
   POINT_BELOW_KM2,
   MIN_KEPT_SHARE,
@@ -89,6 +83,8 @@ interface CountryProperties {
 interface NameOverride {
   label?: string
   the?: boolean
+  /** Asked as "Where are …?". */
+  plural?: boolean
   name?: string
   wiki?: string
   flagWiki?: string
@@ -96,11 +92,10 @@ interface NameOverride {
   at?: LatLon
 }
 
-/** Why a country's flag round does not paint its outline: it is asked as a point, or (FAR_FLUNG) painted all of its land. */
+/** Why a country is asked as a point rather than painted. */
 enum PointReason {
   SMALL = "SMALL",
-  SCATTERED = "SCATTERED",
-  FAR_FLUNG = "FAR_FLUNG"
+  SCATTERED = "SCATTERED"
 }
 
 interface Border {
@@ -110,6 +105,9 @@ interface Border {
 }
 /** Wider island chaining for a country in two halves: East Malaysia is 600 km from the peninsula. */
 const CHAIN_KM_FOR: Record<string, number> = { Malaysia: 800 }
+
+/** Painted with all of its land, however far-flung: Alaska and Hawaii are as much the country as the rest. */
+const PAINTED_WHOLE = new Set(["United States of America"])
 
 // Not UN members, and each wholly inside a disputed area: left out.
 const LEFT_OUT = new Set(["Northern Cyprus", "Somaliland", "Taiwan", "Kosovo"])
@@ -143,7 +141,7 @@ const DISPUTED: Record<string, Disputes> = {
 }
 
 // Overrides by Natural Earth ADMIN name. label: shown after the reveal
-// (default NAME_EN); the: prompts say "the Netherlands"; name: what the
+// (default NAME_EN); the: prompts say "the Netherlands"; plural: "Where are"; name: what the
 // prompt calls it, where the outline is only part of the country; wiki:
 // English Wikipedia title (default the label); flagWiki: the title of the
 // article on its flag, linked from a flag round (default "Flag of" the
@@ -152,7 +150,7 @@ const NAMES: Record<string, NameOverride> = {
   "United Kingdom": { the: true, id: "uk-region" },
   "Democratic Republic of the Congo": { the: true, id: "drc-region" },
   "Republic of the Congo": { the: true },
-  "United States of America": { label: "United States", the: true, wiki: "United States" },
+  "United States of America": { label: "United States", the: true, wiki: "United States", id: "usa-region" },
   Ireland: { wiki: "Republic of Ireland" },
   Georgia: { wiki: "Georgia (country)", flagWiki: "Flag of Georgia (country)" },
   China: { label: "China", wiki: "China" },
@@ -169,13 +167,45 @@ const NAMES: Record<string, NameOverride> = {
   "Dominican Republic": { the: true },
   "United Arab Emirates": { the: true },
   Maldives: { the: true },
-  "Marshall Islands": { the: true },
+  "Marshall Islands": { the: true, plural: true },
   "Solomon Islands": { the: true },
   Comoros: { the: true },
-  Seychelles: { the: true },
+  Seychelles: { the: true, plural: true },
   "Federated States of Micronesia": { the: true },
   // The outline leaves out the overseas regions (French Guiana, Réunion and the rest).
   France: { name: "European France" }
+}
+
+/**
+ * A point country's tolerance, km, by place id: how hard it is to find, set
+ * by hand for a UK player as the place names are (tens of km near home, up to
+ * 1,000 in the Pacific). Never under the tolerance its size gives.
+ */
+const POINT_TOLERANCE_KM: Record<string, number> = {
+  "vatican-city": 60,
+  monaco: 60,
+  luxembourg: 60,
+  andorra: 80,
+  liechtenstein: 80,
+  "san-marino": 80,
+  malta: 100,
+  bahrain: 200,
+  singapore: 250,
+  barbados: 300,
+  "antigua-and-barbuda": 300,
+  dominica: 300,
+  grenada: 300,
+  "saint-kitts-and-nevis": 300,
+  "saint-lucia": 300,
+  maldives: 400,
+  mauritius: 500,
+  seychelles: 500,
+  nauru: 800,
+  palau: 800,
+  tuvalu: 800,
+  "federated-states-of-micronesia": 1000,
+  kiribati: 1000,
+  "marshall-islands": 1000
 }
 
 const BORDER_SIMPLIFY_DEG = 0.05
@@ -261,7 +291,7 @@ const countries = features.filter((feature) => {
   )
 })
 
-const regions: StoredQuestion[] = []
+const countryRounds: StoredQuestion[] = []
 const flags: StoredQuestion[] = []
 const places: StoredPlace[] = []
 const outlines: Outlines = {}
@@ -298,125 +328,67 @@ for (const feature of countries.sort((a, b) => a.properties.ADMIN.localeCompare(
   const kept = area >= POINT_BELOW_KM2 ? keptParts(feature.geometry, CHAIN_KM_FOR[properties.ADMIN]) : []
   const keptShare = kept.length > 0 ? kept.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0) / area : 0
   const why: PointReason | undefined =
-    area < POINT_BELOW_KM2
-      ? PointReason.SMALL
-      : keptShare < MIN_KEPT_SHARE
-        ? PointReason.SCATTERED
-        : properties.ADMIN === "United States of America"
-          ? PointReason.FAR_FLUNG // Alaska and Hawaii; the outline below keeps the contiguous states
-          : undefined
+    area < POINT_BELOW_KM2 ? PointReason.SMALL : keptShare < MIN_KEPT_SHARE ? PointReason.SCATTERED : undefined
+  // A small country spread over islands, or long, is painted all the same.
+  const spread = why === PointReason.SMALL ? spreadLand(all) : undefined
 
   const place: StoredPlace = { id: slug(label), label, wiki, flag: { code: flag, wiki: flagWiki } }
   places.push(place)
+  const id = names.id ?? `${slug(label)}-region`
 
-  if (!why || why === PointReason.FAR_FLUNG) {
+  let answer: StoredQuestion["answer"]
+  if (!why) {
     const disputes = DISPUTED[properties.ADMIN]
     const disputed = disputes ? disputedLand(disputes) : undefined
-    const undisputed = disputed ? polygonClipping.difference(kept, disputed) : kept
+    const land = PAINTED_WHOLE.has(properties.ADMIN) ? all : kept
+    const undisputed = disputed ? polygonClipping.difference(land, disputed) : land
     const cells = undisputed.flatMap((polygon) => cellsOf(polygon, 6))
-    const keptArea = areaOf(cells)
-    const tolerance = regionToleranceKm(keptArea)
-    const contiguous = properties.ADMIN === "United States of America"
-    const id = names.id ?? (contiguous ? "usa-region" : `${slug(label)}-region`)
     outlines[id] = simplified(undisputed)
-    const area: StoredArea = { outline: id, centre: centroid(cells), tolerance, surface: Surface.LAND }
-    if (disputed) {
-      area.disputed = `${id}-disputed`
-      outlines[area.disputed] = simplified(disputed)
-    }
-    // The contiguous states are a place of their own, not the country its flag stands for.
-    const painted: StoredPlace = contiguous
-      ? {
-          id: "contiguous-united-states",
-          label: "Contiguous United States",
-          wiki: "Contiguous United States",
-          area,
-          flag: place.flag
-        }
-      : Object.assign(place, { area })
-    if (contiguous) places.push(painted)
-    regions.push({
-      id,
-      type: QuestionType.COUNTRY,
-      place: painted.id,
-      clue: { type: ClueType.NAME, prompt: `Paint the whole of ${contiguous ? "the contiguous United States" : name}` },
-      answer: { type: AnswerType.AREA }
-    })
-  }
-
-  // A small country spread over islands, or long, is painted on its flag round all the same.
-  const spread = why === PointReason.SMALL ? spreadLand(all) : undefined
-  if (why === PointReason.FAR_FLUNG) {
-    // Its flag stands for all of it, so the flag round paints every part.
-    const cells = all.flatMap((polygon) => cellsOf(polygon, 6))
-    outlines[place.id] = simplified(all)
     place.area = {
-      outline: place.id,
+      outline: id,
       centre: centroid(cells),
       tolerance: regionToleranceKm(areaOf(cells)),
       surface: Surface.LAND
     }
-    flags.push({
-      id: `flag-${flag}`,
-      type: QuestionType.FLAG,
-      place: place.id,
-      clue: { type: ClueType.FLAG },
-      answer: { type: AnswerType.AREA }
-    })
-    console.log(`${label}: painted (${why}), ${all.length} part(s), tolerance ${place.area.tolerance} km`)
+    if (disputed) {
+      place.area.disputed = `${id}-disputed`
+      outlines[place.area.disputed] = simplified(disputed)
+    }
+    answer = { type: AnswerType.AREA }
+    console.log(
+      `${label}: painted, ${land.length} part(s), ${Math.round(100 * keptShare)}% of its land kept, tolerance ${place.area.tolerance} km`
+    )
   } else if (spread) {
-    const id = names.id ?? `${slug(label)}-region`
     outlines[id] = simplified(all)
     place.area = { outline: id, centre: spread.centre, tolerance: spread.tolerance, surface: Surface.LAND }
     border.near = spread.tolerance
-    flags.push({
-      id: `flag-${flag}`,
-      type: QuestionType.FLAG,
-      place: place.id,
-      clue: { type: ClueType.FLAG },
-      answer: { type: AnswerType.AREA }
-    })
+    answer = { type: AnswerType.AREA }
     console.log(
       `${label}: painted (${why}), ${Math.round(area)} km², spread ${Math.round(spread.reach)} km, tolerance ${spread.tolerance} km`
     )
-  } else if (!why) {
-    flags.push({
-      id: `flag-${flag}`,
-      type: QuestionType.FLAG,
-      place: place.id,
-      clue: { type: ClueType.FLAG },
-      answer: { type: AnswerType.AREA }
-    })
-    console.log(
-      `${label}: painted, ${kept.length} part(s), ${Math.round(100 * keptShare)}% of its land, tolerance ${place.area!.tolerance} km`
-    )
   } else {
-    // Small and scattered countries are asked on land near their label
-    // point (a centroid could fall in the sea between islands); larger ones
-    // at their centre.
-    const island = why === PointReason.SMALL || why === PointReason.SCATTERED
-    const answer =
-      names.at ?? (island ? islandAnswer(properties, all) : centroid(all.flatMap((polygon) => cellsOf(polygon, 4))))
-    const spread = Math.max(
-      ...all.flatMap((polygon) => polygon[0]!.map((point) => distanceKm([answer.lon, answer.lat], point)))
-    )
-    const tolerance = pointToleranceKm(area, spread, island)
-    flags.push({
-      id: `flag-${flag}`,
-      type: QuestionType.FLAG,
-      place: place.id,
-      clue: { type: ClueType.FLAG },
-      answer: { type: AnswerType.POINT, tolerance }
-    })
-    place.at = answer
-    if (island) border.near = tolerance
+    // Asked on land near the label point: a centroid could fall in the sea between islands.
+    const at = names.at ?? islandAnswer(properties, all)
+    const reach = Math.max(...all.flatMap((polygon) => polygon[0]!.map((point) => distanceKm([at.lon, at.lat], point))))
+    const near = pointToleranceKm(area, reach, true)
+    const handSet = POINT_TOLERANCE_KM[place.id]
+    if (handSet === undefined) throw new Error(`${label} is asked as a point: give it a POINT_TOLERANCE_KM`)
+    const tolerance = Math.max(handSet, near)
+    place.at = at
+    border.near = near
+    answer = { type: AnswerType.POINT, tolerance }
     console.log(
-      `${label}: point (${why}), ${Math.round(area)} km², spread ${Math.round(spread)} km, tolerance ${tolerance} km`
+      `${label}: point (${why}), ${Math.round(area)} km², spread ${Math.round(reach)} km, tolerance ${tolerance} km (near ${near} km)`
     )
   }
+
+  const prompt =
+    answer.type === AnswerType.AREA ? `Paint the whole of ${name}` : `Where ${names.plural ? "are" : "is"} ${name}?`
+  countryRounds.push({ id, type: QuestionType.COUNTRY, place: place.id, clue: { type: ClueType.NAME, prompt }, answer })
+  flags.push({ id: `flag-${flag}`, type: QuestionType.FLAG, place: place.id, clue: { type: ClueType.FLAG }, answer })
 }
 
-writeQuestions([QuestionType.COUNTRY, QuestionType.FLAG], [...regions, ...flags], places, outlines)
+writeQuestions([QuestionType.COUNTRY, QuestionType.FLAG], [...countryRounds, ...flags], places, outlines)
 const bordersJson = JSON.stringify({ countries: borders, none })
 writeFileSync(new URL("../borders.json", import.meta.url), bordersJson + "\n")
 console.log(`wrote ${borders.length} to borders.json, ${Math.round(bordersJson.length / 1024)} KB`)

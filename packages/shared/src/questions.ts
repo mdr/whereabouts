@@ -119,10 +119,11 @@ export interface PlaceQuestion extends QuestionBase {
   answer: PointAnswer
 }
 
+/** A country found from its name: painted whole, or marked as a point, as its flag round is. */
 interface CountryQuestion extends QuestionBase {
   type: QuestionType.COUNTRY
   clue: NameClue
-  answer: AreaAnswer
+  answer: PointAnswer | AreaAnswer
   /** Shown beside the country's name to help players learn it. */
   countryFlag?: FlagCode
 }

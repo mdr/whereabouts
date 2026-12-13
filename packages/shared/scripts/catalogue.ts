@@ -25,9 +25,9 @@ export const areaOf = (question: Question): ScoredQuestion => {
   return { id: question.id, label: question.label, ...answer }
 }
 
-export const COUNTRIES: ScoredQuestion[] = CATALOGUE.filter((question) => question.type === QuestionType.COUNTRY).map(
-  areaOf
-)
+export const COUNTRIES: ScoredQuestion[] = CATALOGUE.filter(
+  (question) => question.type === QuestionType.COUNTRY && question.answer.type === AnswerType.AREA
+).map(areaOf)
 
 export const PLACES: PointPlace[] = CATALOGUE.flatMap((question) =>
   question.answer.type === AnswerType.POINT

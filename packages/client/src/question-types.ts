@@ -27,18 +27,18 @@ export const QUESTION_TYPE_DISPLAY_INFO: Record<QuestionType, QuestionTypeDispla
   },
   [QuestionType.PLACE]: {
     heading: "Place names",
-    description: "Cities, capitals and small countries",
+    description: "Cities and capitals",
     roundName: "Place name",
     singularForm: "place name",
     pluralForm: "place names",
     colour: "#4fc3f7"
   },
   [QuestionType.COUNTRY]: {
-    heading: "Whole countries",
-    description: "Paint a country's shape",
-    roundName: "Whole country",
-    singularForm: "whole country",
-    pluralForm: "whole countries",
+    heading: "Countries",
+    description: "Find a country from its name",
+    roundName: "Country",
+    singularForm: "country",
+    pluralForm: "countries",
     colour: "#81c784"
   },
   [QuestionType.FLAG]: {

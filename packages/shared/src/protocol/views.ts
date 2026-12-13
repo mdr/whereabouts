@@ -72,7 +72,7 @@ interface PlaceQuestionView {
 interface CountryQuestionView {
   type: QuestionType.COUNTRY
   clue: NameClue
-  answer: AreaAnswerView
+  answer: AnswerView
   /** Shown beside the country's name. */
   countryFlag?: FlagCode
 }
@@ -218,11 +218,11 @@ interface NoPicture {
 
 type PlayedRoundPicture = Picture | ShapePicture | NoPicture
 
-/** A country round: its shape, with its flag beside its name where it has one. */
+/** A country round: its shape where it was painted whole, with its flag beside its name where it has one. */
 interface CountryPlayedRound {
   type: QuestionType.COUNTRY
   label: string
-  picture: ShapePicture
+  picture: ShapePicture | NoPicture
   countryFlag?: FlagCode
 }
 

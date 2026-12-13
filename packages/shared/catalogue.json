@@ -1581,13 +1581,6 @@
     "answer": { "type": "POINT", "tolerance": 50 }
   },
   {
-    "id": "luxembourg",
-    "type": "PLACE",
-    "place": "luxembourg",
-    "clue": { "type": "NAME", "prompt": "Where is Luxembourg?" },
-    "answer": { "type": "POINT", "tolerance": 60 }
-  },
-  {
     "id": "berlin",
     "type": "PLACE",
     "place": "berlin",
@@ -1614,48 +1607,6 @@
     "place": "rome",
     "clue": { "type": "NAME", "prompt": "Where is Rome?" },
     "answer": { "type": "POINT", "tolerance": 80 }
-  },
-  {
-    "id": "vatican",
-    "type": "PLACE",
-    "place": "vatican-city",
-    "clue": { "type": "NAME", "prompt": "Where is Vatican City?" },
-    "answer": { "type": "POINT", "tolerance": 60 }
-  },
-  {
-    "id": "monaco",
-    "type": "PLACE",
-    "place": "monaco",
-    "clue": { "type": "NAME", "prompt": "Where is Monaco?" },
-    "answer": { "type": "POINT", "tolerance": 60 }
-  },
-  {
-    "id": "san-marino",
-    "type": "PLACE",
-    "place": "san-marino",
-    "clue": { "type": "NAME", "prompt": "Where is San Marino?" },
-    "answer": { "type": "POINT", "tolerance": 80 }
-  },
-  {
-    "id": "liechtenstein",
-    "type": "PLACE",
-    "place": "liechtenstein",
-    "clue": { "type": "NAME", "prompt": "Where is Liechtenstein?" },
-    "answer": { "type": "POINT", "tolerance": 80 }
-  },
-  {
-    "id": "andorra",
-    "type": "PLACE",
-    "place": "andorra",
-    "clue": { "type": "NAME", "prompt": "Where is Andorra?" },
-    "answer": { "type": "POINT", "tolerance": 80 }
-  },
-  {
-    "id": "malta",
-    "type": "PLACE",
-    "place": "malta",
-    "clue": { "type": "NAME", "prompt": "Where is Malta?" },
-    "answer": { "type": "POINT", "tolerance": 100 }
   },
   {
     "id": "vienna",
@@ -1742,39 +1693,11 @@
     "answer": { "type": "POINT", "tolerance": 100 }
   },
   {
-    "id": "montenegro",
-    "type": "PLACE",
-    "place": "montenegro",
-    "clue": { "type": "NAME", "prompt": "Where is Montenegro?" },
-    "answer": { "type": "POINT", "tolerance": 100 }
-  },
-  {
-    "id": "north-macedonia",
-    "type": "PLACE",
-    "place": "north-macedonia",
-    "clue": { "type": "NAME", "prompt": "Where is North Macedonia?" },
-    "answer": { "type": "POINT", "tolerance": 100 }
-  },
-  {
-    "id": "albania",
-    "type": "PLACE",
-    "place": "albania",
-    "clue": { "type": "NAME", "prompt": "Where is Albania?" },
-    "answer": { "type": "POINT", "tolerance": 100 }
-  },
-  {
     "id": "kosovo",
     "type": "PLACE",
     "place": "kosovo",
     "clue": { "type": "NAME", "prompt": "Where is Kosovo?" },
     "answer": { "type": "POINT", "tolerance": 100 }
-  },
-  {
-    "id": "moldova",
-    "type": "PLACE",
-    "place": "moldova",
-    "clue": { "type": "NAME", "prompt": "Where is Moldova?" },
-    "answer": { "type": "POINT", "tolerance": 120 }
   },
   {
     "id": "vilnius",
@@ -1830,13 +1753,6 @@
     "type": "PLACE",
     "place": "sofia",
     "clue": { "type": "NAME", "prompt": "Where is Sofia?" },
-    "answer": { "type": "POINT", "tolerance": 120 }
-  },
-  {
-    "id": "cyprus",
-    "type": "PLACE",
-    "place": "cyprus",
-    "clue": { "type": "NAME", "prompt": "Where is Cyprus?" },
     "answer": { "type": "POINT", "tolerance": 120 }
   },
   {
@@ -2027,377 +1943,6 @@
     "place": "buenos-aires",
     "clue": { "type": "NAME", "prompt": "Where is Buenos Aires?" },
     "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "eswatini",
-    "type": "PLACE",
-    "place": "eswatini",
-    "clue": { "type": "NAME", "prompt": "Where is Eswatini?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "lesotho",
-    "type": "PLACE",
-    "place": "lesotho",
-    "clue": { "type": "NAME", "prompt": "Where is Lesotho?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "bhutan",
-    "type": "PLACE",
-    "place": "bhutan",
-    "clue": { "type": "NAME", "prompt": "Where is Bhutan?" },
-    "answer": { "type": "POINT", "tolerance": 350 }
-  },
-  {
-    "id": "djibouti",
-    "type": "PLACE",
-    "place": "djibouti",
-    "clue": { "type": "NAME", "prompt": "Where is Djibouti?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "belize",
-    "type": "PLACE",
-    "place": "belize",
-    "clue": { "type": "NAME", "prompt": "Where is Belize?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "brunei",
-    "type": "PLACE",
-    "place": "brunei",
-    "clue": { "type": "NAME", "prompt": "Where is Brunei?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "gambia",
-    "type": "PLACE",
-    "place": "the-gambia",
-    "clue": { "type": "NAME", "prompt": "Where is The Gambia?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "burundi",
-    "type": "PLACE",
-    "place": "burundi",
-    "clue": { "type": "NAME", "prompt": "Where is Burundi?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "rwanda",
-    "type": "PLACE",
-    "place": "rwanda",
-    "clue": { "type": "NAME", "prompt": "Where is Rwanda?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "qatar",
-    "type": "PLACE",
-    "place": "qatar",
-    "clue": { "type": "NAME", "prompt": "Where is Qatar?" },
-    "answer": { "type": "POINT", "tolerance": 200 }
-  },
-  {
-    "id": "bahrain",
-    "type": "PLACE",
-    "place": "bahrain",
-    "clue": { "type": "NAME", "prompt": "Where is Bahrain?" },
-    "answer": { "type": "POINT", "tolerance": 200 }
-  },
-  {
-    "id": "kuwait",
-    "type": "PLACE",
-    "place": "kuwait",
-    "clue": { "type": "NAME", "prompt": "Where is Kuwait?" },
-    "answer": { "type": "POINT", "tolerance": 200 }
-  },
-  {
-    "id": "singapore",
-    "type": "PLACE",
-    "place": "singapore",
-    "clue": { "type": "NAME", "prompt": "Where is Singapore?" },
-    "answer": { "type": "POINT", "tolerance": 250 }
-  },
-  {
-    "id": "timor-leste",
-    "type": "PLACE",
-    "place": "timor-leste",
-    "clue": { "type": "NAME", "prompt": "Where is Timor-Leste (East Timor)?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "maldives",
-    "type": "PLACE",
-    "place": "maldives",
-    "clue": { "type": "NAME", "prompt": "Where is the Maldives?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "seychelles",
-    "type": "PLACE",
-    "place": "seychelles",
-    "clue": { "type": "NAME", "prompt": "Where are the Seychelles?" },
-    "answer": { "type": "POINT", "tolerance": 500 }
-  },
-  {
-    "id": "comoros",
-    "type": "PLACE",
-    "place": "comoros",
-    "clue": { "type": "NAME", "prompt": "Where are the Comoros?" },
-    "answer": { "type": "POINT", "tolerance": 500 }
-  },
-  {
-    "id": "mauritius",
-    "type": "PLACE",
-    "place": "mauritius",
-    "clue": { "type": "NAME", "prompt": "Where is Mauritius?" },
-    "answer": { "type": "POINT", "tolerance": 500 }
-  },
-  {
-    "id": "cabo-verde",
-    "type": "PLACE",
-    "place": "cape-verde",
-    "clue": { "type": "NAME", "prompt": "Where is Cape Verde?" },
-    "answer": { "type": "POINT", "tolerance": 500 }
-  },
-  {
-    "id": "sao-tome",
-    "type": "PLACE",
-    "place": "sao-tome-and-principe",
-    "clue": { "type": "NAME", "prompt": "Where is São Tomé and Príncipe?" },
-    "answer": { "type": "POINT", "tolerance": 500 }
-  },
-  {
-    "id": "barbados",
-    "type": "PLACE",
-    "place": "barbados",
-    "clue": { "type": "NAME", "prompt": "Where is Barbados?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "trinidad",
-    "type": "PLACE",
-    "place": "trinidad-and-tobago",
-    "clue": { "type": "NAME", "prompt": "Where is Trinidad and Tobago?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "jamaica",
-    "type": "PLACE",
-    "place": "jamaica",
-    "clue": { "type": "NAME", "prompt": "Where is Jamaica?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "paraguay",
-    "type": "PLACE",
-    "place": "paraguay",
-    "clue": { "type": "NAME", "prompt": "Where is Paraguay?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "suriname",
-    "type": "PLACE",
-    "place": "suriname",
-    "clue": { "type": "NAME", "prompt": "Where is Suriname?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "guyana",
-    "type": "PLACE",
-    "place": "guyana",
-    "clue": { "type": "NAME", "prompt": "Where is Guyana?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "armenia",
-    "type": "PLACE",
-    "place": "armenia",
-    "clue": { "type": "NAME", "prompt": "Where is Armenia?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "georgia",
-    "type": "PLACE",
-    "place": "georgia",
-    "clue": { "type": "NAME", "prompt": "Where is Georgia, the country?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "kyrgyzstan",
-    "type": "PLACE",
-    "place": "kyrgyzstan",
-    "clue": { "type": "NAME", "prompt": "Where is Kyrgyzstan?" },
-    "answer": { "type": "POINT", "tolerance": 500 }
-  },
-  {
-    "id": "laos",
-    "type": "PLACE",
-    "place": "laos",
-    "clue": { "type": "NAME", "prompt": "Where is Laos?" },
-    "answer": { "type": "POINT", "tolerance": 400 }
-  },
-  {
-    "id": "cambodia",
-    "type": "PLACE",
-    "place": "cambodia",
-    "clue": { "type": "NAME", "prompt": "Where is Cambodia?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "sri-lanka",
-    "type": "PLACE",
-    "place": "sri-lanka",
-    "clue": { "type": "NAME", "prompt": "Where is Sri Lanka?" },
-    "answer": { "type": "POINT", "tolerance": 250 }
-  },
-  {
-    "id": "oman",
-    "type": "PLACE",
-    "place": "oman",
-    "clue": { "type": "NAME", "prompt": "Where is Oman?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "jordan",
-    "type": "PLACE",
-    "place": "jordan",
-    "clue": { "type": "NAME", "prompt": "Where is Jordan?" },
-    "answer": { "type": "POINT", "tolerance": 150 }
-  },
-  {
-    "id": "lebanon",
-    "type": "PLACE",
-    "place": "lebanon",
-    "clue": { "type": "NAME", "prompt": "Where is Lebanon?" },
-    "answer": { "type": "POINT", "tolerance": 120 }
-  },
-  {
-    "id": "malawi",
-    "type": "PLACE",
-    "place": "malawi",
-    "clue": { "type": "NAME", "prompt": "Where is Malawi?" },
-    "answer": { "type": "POINT", "tolerance": 350 }
-  },
-  {
-    "id": "togo",
-    "type": "PLACE",
-    "place": "togo",
-    "clue": { "type": "NAME", "prompt": "Where is Togo?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "benin",
-    "type": "PLACE",
-    "place": "benin",
-    "clue": { "type": "NAME", "prompt": "Where is Benin?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "liberia",
-    "type": "PLACE",
-    "place": "liberia",
-    "clue": { "type": "NAME", "prompt": "Where is Liberia?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "sierra-leone",
-    "type": "PLACE",
-    "place": "sierra-leone",
-    "clue": { "type": "NAME", "prompt": "Where is Sierra Leone?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "eritrea",
-    "type": "PLACE",
-    "place": "eritrea",
-    "clue": { "type": "NAME", "prompt": "Where is Eritrea?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "madagascar",
-    "type": "PLACE",
-    "place": "madagascar",
-    "clue": { "type": "NAME", "prompt": "Where is Madagascar?" },
-    "answer": { "type": "POINT", "tolerance": 300 }
-  },
-  {
-    "id": "nauru",
-    "type": "PLACE",
-    "place": "nauru",
-    "clue": { "type": "NAME", "prompt": "Where is Nauru?" },
-    "answer": { "type": "POINT", "tolerance": 800 }
-  },
-  {
-    "id": "tuvalu",
-    "type": "PLACE",
-    "place": "tuvalu",
-    "clue": { "type": "NAME", "prompt": "Where is Tuvalu?" },
-    "answer": { "type": "POINT", "tolerance": 800 }
-  },
-  {
-    "id": "kiribati",
-    "type": "PLACE",
-    "place": "kiribati",
-    "clue": { "type": "NAME", "prompt": "Where is Kiribati?" },
-    "answer": { "type": "POINT", "tolerance": 1000 }
-  },
-  {
-    "id": "palau",
-    "type": "PLACE",
-    "place": "palau",
-    "clue": { "type": "NAME", "prompt": "Where is Palau?" },
-    "answer": { "type": "POINT", "tolerance": 800 }
-  },
-  {
-    "id": "marshall-islands",
-    "type": "PLACE",
-    "place": "marshall-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Marshall Islands?" },
-    "answer": { "type": "POINT", "tolerance": 1000 }
-  },
-  {
-    "id": "micronesia",
-    "type": "PLACE",
-    "place": "federated-states-of-micronesia",
-    "clue": { "type": "NAME", "prompt": "Where is the Federated States of Micronesia?" },
-    "answer": { "type": "POINT", "tolerance": 1000 }
-  },
-  {
-    "id": "tonga",
-    "type": "PLACE",
-    "place": "tonga",
-    "clue": { "type": "NAME", "prompt": "Where is Tonga?" },
-    "answer": { "type": "POINT", "tolerance": 800 }
-  },
-  {
-    "id": "samoa",
-    "type": "PLACE",
-    "place": "samoa",
-    "clue": { "type": "NAME", "prompt": "Where is Samoa?" },
-    "answer": { "type": "POINT", "tolerance": 800 }
-  },
-  {
-    "id": "vanuatu",
-    "type": "PLACE",
-    "place": "vanuatu",
-    "clue": { "type": "NAME", "prompt": "Where is Vanuatu?" },
-    "answer": { "type": "POINT", "tolerance": 700 }
-  },
-  {
-    "id": "fiji",
-    "type": "PLACE",
-    "place": "fiji",
-    "clue": { "type": "NAME", "prompt": "Where is Fiji?" },
-    "answer": { "type": "POINT", "tolerance": 700 }
-  },
-  {
-    "id": "solomon-islands",
-    "type": "PLACE",
-    "place": "solomon-islands",
-    "clue": { "type": "NAME", "prompt": "Where are the Solomon Islands?" },
-    "answer": { "type": "POINT", "tolerance": 800 }
   },
   {
     "id": "tokyo",
@@ -3961,11 +3506,25 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "andorra-region",
+    "type": "COUNTRY",
+    "place": "andorra",
+    "clue": { "type": "NAME", "prompt": "Where is Andorra?" },
+    "answer": { "type": "POINT", "tolerance": 80 }
+  },
+  {
     "id": "angola-region",
     "type": "COUNTRY",
     "place": "angola",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Angola" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "antigua-and-barbuda-region",
+    "type": "COUNTRY",
+    "place": "antigua-and-barbuda",
+    "clue": { "type": "NAME", "prompt": "Where is Antigua and Barbuda?" },
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "argentina-region",
@@ -4003,11 +3562,25 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "bahrain-region",
+    "type": "COUNTRY",
+    "place": "bahrain",
+    "clue": { "type": "NAME", "prompt": "Where is Bahrain?" },
+    "answer": { "type": "POINT", "tolerance": 200 }
+  },
+  {
     "id": "bangladesh-region",
     "type": "COUNTRY",
     "place": "bangladesh",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Bangladesh" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "barbados-region",
+    "type": "COUNTRY",
+    "place": "barbados",
+    "clue": { "type": "NAME", "prompt": "Where is Barbados?" },
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "belarus-region",
@@ -4073,6 +3646,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "brunei-region",
+    "type": "COUNTRY",
+    "place": "brunei",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Brunei" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "bulgaria-region",
     "type": "COUNTRY",
     "place": "bulgaria",
@@ -4091,6 +3671,13 @@
     "type": "COUNTRY",
     "place": "burundi",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Burundi" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "cape-verde-region",
+    "type": "COUNTRY",
+    "place": "cape-verde",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Cape Verde" },
     "answer": { "type": "AREA" }
   },
   {
@@ -4150,6 +3737,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "comoros-region",
+    "type": "COUNTRY",
+    "place": "comoros",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Comoros" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "costa-rica-region",
     "type": "COUNTRY",
     "place": "costa-rica",
@@ -4168,6 +3762,13 @@
     "type": "COUNTRY",
     "place": "cuba",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Cuba" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "cyprus-region",
+    "type": "COUNTRY",
+    "place": "cyprus",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Cyprus" },
     "answer": { "type": "AREA" }
   },
   {
@@ -4197,6 +3798,13 @@
     "place": "djibouti",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Djibouti" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "dominica-region",
+    "type": "COUNTRY",
+    "place": "dominica",
+    "clue": { "type": "NAME", "prompt": "Where is Dominica?" },
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "dominican-republic-region",
@@ -4269,6 +3877,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "federated-states-of-micronesia-region",
+    "type": "COUNTRY",
+    "place": "federated-states-of-micronesia",
+    "clue": { "type": "NAME", "prompt": "Where is the Federated States of Micronesia?" },
+    "answer": { "type": "POINT", "tolerance": 1000 }
+  },
+  {
     "id": "fiji-region",
     "type": "COUNTRY",
     "place": "fiji",
@@ -4330,6 +3945,13 @@
     "place": "greece",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Greece" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "grenada-region",
+    "type": "COUNTRY",
+    "place": "grenada",
+    "clue": { "type": "NAME", "prompt": "Where is Grenada?" },
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "guatemala-region",
@@ -4479,6 +4101,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "kiribati-region",
+    "type": "COUNTRY",
+    "place": "kiribati",
+    "clue": { "type": "NAME", "prompt": "Where is Kiribati?" },
+    "answer": { "type": "POINT", "tolerance": 1035 }
+  },
+  {
     "id": "kuwait-region",
     "type": "COUNTRY",
     "place": "kuwait",
@@ -4535,11 +4164,25 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "liechtenstein-region",
+    "type": "COUNTRY",
+    "place": "liechtenstein",
+    "clue": { "type": "NAME", "prompt": "Where is Liechtenstein?" },
+    "answer": { "type": "POINT", "tolerance": 80 }
+  },
+  {
     "id": "lithuania-region",
     "type": "COUNTRY",
     "place": "lithuania",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Lithuania" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "luxembourg-region",
+    "type": "COUNTRY",
+    "place": "luxembourg",
+    "clue": { "type": "NAME", "prompt": "Where is Luxembourg?" },
+    "answer": { "type": "POINT", "tolerance": 60 }
   },
   {
     "id": "madagascar-region",
@@ -4563,6 +4206,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "maldives-region",
+    "type": "COUNTRY",
+    "place": "maldives",
+    "clue": { "type": "NAME", "prompt": "Where is the Maldives?" },
+    "answer": { "type": "POINT", "tolerance": 400 }
+  },
+  {
     "id": "mali-region",
     "type": "COUNTRY",
     "place": "mali",
@@ -4570,11 +4220,32 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "malta-region",
+    "type": "COUNTRY",
+    "place": "malta",
+    "clue": { "type": "NAME", "prompt": "Where is Malta?" },
+    "answer": { "type": "POINT", "tolerance": 100 }
+  },
+  {
+    "id": "marshall-islands-region",
+    "type": "COUNTRY",
+    "place": "marshall-islands",
+    "clue": { "type": "NAME", "prompt": "Where are the Marshall Islands?" },
+    "answer": { "type": "POINT", "tolerance": 1000 }
+  },
+  {
     "id": "mauritania-region",
     "type": "COUNTRY",
     "place": "mauritania",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Mauritania" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "mauritius-region",
+    "type": "COUNTRY",
+    "place": "mauritius",
+    "clue": { "type": "NAME", "prompt": "Where is Mauritius?" },
+    "answer": { "type": "POINT", "tolerance": 500 }
   },
   {
     "id": "mexico-region",
@@ -4589,6 +4260,13 @@
     "place": "moldova",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Moldova" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "monaco-region",
+    "type": "COUNTRY",
+    "place": "monaco",
+    "clue": { "type": "NAME", "prompt": "Where is Monaco?" },
+    "answer": { "type": "POINT", "tolerance": 60 }
   },
   {
     "id": "mongolia-region",
@@ -4631,6 +4309,13 @@
     "place": "namibia",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Namibia" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "nauru-region",
+    "type": "COUNTRY",
+    "place": "nauru",
+    "clue": { "type": "NAME", "prompt": "Where is Nauru?" },
+    "answer": { "type": "POINT", "tolerance": 800 }
   },
   {
     "id": "nepal-region",
@@ -4708,6 +4393,13 @@
     "place": "pakistan",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Pakistan" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "palau-region",
+    "type": "COUNTRY",
+    "place": "palau",
+    "clue": { "type": "NAME", "prompt": "Where is Palau?" },
+    "answer": { "type": "POINT", "tolerance": 800 }
   },
   {
     "id": "panama-region",
@@ -4801,6 +4493,48 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "saint-kitts-and-nevis-region",
+    "type": "COUNTRY",
+    "place": "saint-kitts-and-nevis",
+    "clue": { "type": "NAME", "prompt": "Where is Saint Kitts and Nevis?" },
+    "answer": { "type": "POINT", "tolerance": 300 }
+  },
+  {
+    "id": "saint-lucia-region",
+    "type": "COUNTRY",
+    "place": "saint-lucia",
+    "clue": { "type": "NAME", "prompt": "Where is Saint Lucia?" },
+    "answer": { "type": "POINT", "tolerance": 300 }
+  },
+  {
+    "id": "saint-vincent-and-the-grenadines-region",
+    "type": "COUNTRY",
+    "place": "saint-vincent-and-the-grenadines",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Saint Vincent and the Grenadines" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "samoa-region",
+    "type": "COUNTRY",
+    "place": "samoa",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Samoa" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "san-marino-region",
+    "type": "COUNTRY",
+    "place": "san-marino",
+    "clue": { "type": "NAME", "prompt": "Where is San Marino?" },
+    "answer": { "type": "POINT", "tolerance": 80 }
+  },
+  {
+    "id": "sao-tome-and-principe-region",
+    "type": "COUNTRY",
+    "place": "sao-tome-and-principe",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of São Tomé and Príncipe" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "saudi-arabia-region",
     "type": "COUNTRY",
     "place": "saudi-arabia",
@@ -4815,11 +4549,25 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "seychelles-region",
+    "type": "COUNTRY",
+    "place": "seychelles",
+    "clue": { "type": "NAME", "prompt": "Where are the Seychelles?" },
+    "answer": { "type": "POINT", "tolerance": 500 }
+  },
+  {
     "id": "sierra-leone-region",
     "type": "COUNTRY",
     "place": "sierra-leone",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Sierra Leone" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "singapore-region",
+    "type": "COUNTRY",
+    "place": "singapore",
+    "clue": { "type": "NAME", "prompt": "Where is Singapore?" },
+    "answer": { "type": "POINT", "tolerance": 250 }
   },
   {
     "id": "slovakia-region",
@@ -4948,6 +4696,20 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "tonga-region",
+    "type": "COUNTRY",
+    "place": "tonga",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Tonga" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "trinidad-and-tobago-region",
+    "type": "COUNTRY",
+    "place": "trinidad-and-tobago",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Trinidad and Tobago" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "tunisia-region",
     "type": "COUNTRY",
     "place": "tunisia",
@@ -4967,6 +4729,13 @@
     "place": "turkmenistan",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Turkmenistan" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "tuvalu-region",
+    "type": "COUNTRY",
+    "place": "tuvalu",
+    "clue": { "type": "NAME", "prompt": "Where is Tuvalu?" },
+    "answer": { "type": "POINT", "tolerance": 800 }
   },
   {
     "id": "uganda-region",
@@ -5006,8 +4775,8 @@
   {
     "id": "usa-region",
     "type": "COUNTRY",
-    "place": "contiguous-united-states",
-    "clue": { "type": "NAME", "prompt": "Paint the whole of the contiguous United States" },
+    "place": "united-states",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the United States" },
     "answer": { "type": "AREA" }
   },
   {
@@ -5030,6 +4799,13 @@
     "place": "vanuatu",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Vanuatu" },
     "answer": { "type": "AREA" }
+  },
+  {
+    "id": "vatican-city-region",
+    "type": "COUNTRY",
+    "place": "vatican-city",
+    "clue": { "type": "NAME", "prompt": "Where is Vatican City?" },
+    "answer": { "type": "POINT", "tolerance": 60 }
   },
   {
     "id": "venezuela-region",
@@ -5074,7 +4850,7 @@
     "type": "FLAG",
     "place": "andorra",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 80 }
   },
   { "id": "flag-ao", "type": "FLAG", "place": "angola", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
@@ -5082,7 +4858,7 @@
     "type": "FLAG",
     "place": "antigua-and-barbuda",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 20 }
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   { "id": "flag-ar", "type": "FLAG", "place": "argentina", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-am", "type": "FLAG", "place": "armenia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5094,7 +4870,7 @@
     "type": "FLAG",
     "place": "bahrain",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 200 }
   },
   { "id": "flag-bd", "type": "FLAG", "place": "bangladesh", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
@@ -5102,7 +4878,7 @@
     "type": "FLAG",
     "place": "barbados",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   { "id": "flag-by", "type": "FLAG", "place": "belarus", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-be", "type": "FLAG", "place": "belgium", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5170,7 +4946,7 @@
     "type": "FLAG",
     "place": "dominica",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "flag-do",
@@ -5199,7 +4975,7 @@
     "type": "FLAG",
     "place": "federated-states-of-micronesia",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 560 }
+    "answer": { "type": "POINT", "tolerance": 1000 }
   },
   { "id": "flag-fj", "type": "FLAG", "place": "fiji", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-fi", "type": "FLAG", "place": "finland", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5215,7 +4991,7 @@
     "type": "FLAG",
     "place": "grenada",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   { "id": "flag-gt", "type": "FLAG", "place": "guatemala", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-gn", "type": "FLAG", "place": "guinea", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5264,7 +5040,7 @@
     "type": "FLAG",
     "place": "liechtenstein",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 80 }
   },
   { "id": "flag-lt", "type": "FLAG", "place": "lithuania", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
@@ -5272,7 +5048,7 @@
     "type": "FLAG",
     "place": "luxembourg",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 60 }
   },
   { "id": "flag-mg", "type": "FLAG", "place": "madagascar", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-mw", "type": "FLAG", "place": "malawi", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5282,7 +5058,7 @@
     "type": "FLAG",
     "place": "maldives",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 25 }
+    "answer": { "type": "POINT", "tolerance": 400 }
   },
   { "id": "flag-ml", "type": "FLAG", "place": "mali", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
@@ -5290,14 +5066,14 @@
     "type": "FLAG",
     "place": "malta",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 100 }
   },
   {
     "id": "flag-mh",
     "type": "FLAG",
     "place": "marshall-islands",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 165 }
+    "answer": { "type": "POINT", "tolerance": 1000 }
   },
   { "id": "flag-mr", "type": "FLAG", "place": "mauritania", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
@@ -5305,7 +5081,7 @@
     "type": "FLAG",
     "place": "mauritius",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 500 }
   },
   { "id": "flag-mx", "type": "FLAG", "place": "mexico", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-md", "type": "FLAG", "place": "moldova", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5314,7 +5090,7 @@
     "type": "FLAG",
     "place": "monaco",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 60 }
   },
   { "id": "flag-mn", "type": "FLAG", "place": "mongolia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-me", "type": "FLAG", "place": "montenegro", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5327,7 +5103,7 @@
     "type": "FLAG",
     "place": "nauru",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 800 }
   },
   { "id": "flag-np", "type": "FLAG", "place": "nepal", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-nl", "type": "FLAG", "place": "netherlands", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5351,7 +5127,7 @@
     "type": "FLAG",
     "place": "palau",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 155 }
+    "answer": { "type": "POINT", "tolerance": 800 }
   },
   { "id": "flag-pa", "type": "FLAG", "place": "panama", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
@@ -5383,14 +5159,14 @@
     "type": "FLAG",
     "place": "saint-kitts-and-nevis",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "flag-lc",
     "type": "FLAG",
     "place": "saint-lucia",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 300 }
   },
   {
     "id": "flag-vc",
@@ -5405,7 +5181,7 @@
     "type": "FLAG",
     "place": "san-marino",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 80 }
   },
   {
     "id": "flag-st",
@@ -5427,7 +5203,7 @@
     "type": "FLAG",
     "place": "seychelles",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 500 }
   },
   {
     "id": "flag-sl",
@@ -5441,7 +5217,7 @@
     "type": "FLAG",
     "place": "singapore",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 250 }
   },
   { "id": "flag-sk", "type": "FLAG", "place": "slovakia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-si", "type": "FLAG", "place": "slovenia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5495,7 +5271,7 @@
     "type": "FLAG",
     "place": "tuvalu",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 800 }
   },
   { "id": "flag-ug", "type": "FLAG", "place": "uganda", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-ua", "type": "FLAG", "place": "ukraine", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
@@ -5529,7 +5305,7 @@
     "type": "FLAG",
     "place": "vatican-city",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 15 }
+    "answer": { "type": "POINT", "tolerance": 60 }
   },
   { "id": "flag-ve", "type": "FLAG", "place": "venezuela", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-vn", "type": "FLAG", "place": "vietnam", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
