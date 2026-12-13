@@ -30,7 +30,6 @@ import {
   areaOf,
   cellsOf,
   centroid,
-  crossesAntimeridian,
   keptParts,
   distanceKm,
   onLand,
@@ -214,7 +213,7 @@ for (const feature of states.sort((a, b) => a.properties.name.localeCompare(b.pr
   const area = all.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0)
   const kept = area >= POINT_BELOW_KM2 ? keptParts(feature.geometry) : []
   const keptShare = kept.length > 0 ? kept.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0) / area : 0
-  if (kept.length > 0 && keptShare >= MIN_KEPT_SHARE && !crossesAntimeridian(kept)) {
+  if (kept.length > 0 && keptShare >= MIN_KEPT_SHARE) {
     out.push(region(Topic.STATE, label, promptName, wiki, kept))
     continue
   }

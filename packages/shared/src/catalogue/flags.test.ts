@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
+import { insidePolygon } from "../geo.ts"
 import { cellArea, cellToLatLng, gridDisk, latLngToCell } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 import { CATALOGUE, isFlagQuestion, outlinesFrom } from "./catalogue.ts"
@@ -23,11 +24,22 @@ describe("flag questions", () => {
     }
   })
 
-  it("paint big and spread-out countries whole, disputed ones too, and ask compact, speck and far-flung ones as a point", () => {
-    for (const code of ["de", "br", "ca", "au", "ie", "lb", "bs", "vu", "in", "cn", "ua", "cy", "cv", "tt"])
+  it("paint big and spread-out countries whole, disputed ones and those across 180° too, and ask compact and speck ones as a point", () => {
+    for (const code of ["de", "br", "ca", "au", "ie", "lb", "bs", "vu", "in", "cn", "ua", "cy", "cv", "tt", "ru", "fj"])
       expect(flag(code).answer.type, code).toBe(AnswerType.AREA)
-    for (const code of ["va", "mc", "sg", "lu", "mt", "mv", "fm", "ki", "ru", "us"])
+    for (const code of ["va", "mc", "sg", "lu", "mt", "mv", "fm", "ki"])
       expect(flag(code).answer.type, code).toBe(AnswerType.POINT)
+  })
+
+  it("paint all of the United States, Alaska and Hawaii too, not only the contiguous states of its own round", () => {
+    const us = flag("us")
+    if (us.answer.type !== AnswerType.AREA) throw new Error("the United States is asked as a point")
+    const outline = OUTLINES.get(us.answer.outline)!
+    const anchorage = { lat: 61.22, lon: -149.9 }
+    const attu = { lat: 52.9, lon: 173.1 }
+    const honolulu = { lat: 21.4, lon: -157.9 }
+    for (const place of [anchorage, attu, honolulu])
+      expect(outline.some((polygon) => insidePolygon(polygon, place))).toBe(true)
   })
 
   it("paint a country with the same outline as its own round", () => {
@@ -44,7 +56,7 @@ describe("flag questions", () => {
   })
 
   it("score a tight paint on a point country's answer highly, and a far one low", () => {
-    for (const code of ["lu", "sg", "va", "ru"]) {
+    for (const code of ["lu", "sg", "va", "ki"]) {
       const { answer } = flag(code)
       if (answer.type !== AnswerType.POINT) throw new Error(`${code} is painted whole`)
       const { at, tolerance } = answer

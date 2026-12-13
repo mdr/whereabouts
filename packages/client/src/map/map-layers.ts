@@ -201,12 +201,17 @@ const addPaintLayers = (map: MapLibreMap): void => {
   })
 }
 
+const IS_POLYGON: FilterSpecification = ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]]
+// Shapes' outlines are drawn from lines of their own (shapeFeatures), leaving out seams along 180°.
+const IS_LINE: FilterSpecification = ["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]]
+
 const addRevealLayers = (map: MapLibreMap): void => {
   map.addSource(REVEAL_SOURCE, { type: "geojson", data: emptyCollection() })
   // A region answer: the country filled faintly and outlined; its disputed land fainter, dashed.
-  const isPolygon: FilterSpecification = ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]]
-  const isArea: FilterSpecification = ["all", isPolygon, ["!", ["has", "disputed"]]]
-  const isDisputed: FilterSpecification = ["all", isPolygon, ["has", "disputed"]]
+  const isArea: FilterSpecification = ["all", IS_POLYGON, ["!", ["has", "disputed"]]]
+  const isDisputed: FilterSpecification = ["all", IS_POLYGON, ["has", "disputed"]]
+  const isAreaLine: FilterSpecification = ["all", IS_LINE, ["!", ["has", "disputed"]]]
+  const isDisputedLine: FilterSpecification = ["all", IS_LINE, ["has", "disputed"]]
   map.addLayer({
     id: REVEAL_REGION_FILL,
     type: "fill",
@@ -218,7 +223,7 @@ const addRevealLayers = (map: MapLibreMap): void => {
     id: REVEAL_REGION_LINE,
     type: "line",
     source: REVEAL_SOURCE,
-    filter: isArea,
+    filter: isAreaLine,
     paint: { "line-color": "#fbbf24", "line-width": 2 }
   })
   map.addLayer({
@@ -232,7 +237,7 @@ const addRevealLayers = (map: MapLibreMap): void => {
     id: REVEAL_DISPUTED_LINE,
     type: "line",
     source: REVEAL_SOURCE,
-    filter: isDisputed,
+    filter: isDisputedLine,
     paint: { "line-color": "#9aa4b2", "line-width": 1.5, "line-dasharray": [2, 2] }
   })
   map.addLayer({
@@ -256,12 +261,14 @@ const addCursorLayers = (map: MapLibreMap): void => {
     id: CURSOR_FILL,
     type: "fill",
     source: CURSOR_SOURCE,
+    filter: IS_POLYGON,
     paint: { "fill-color": "#ffffff", "fill-opacity": 0.08 }
   })
   map.addLayer({
     id: CURSOR_OUTLINE,
     type: "line",
     source: CURSOR_SOURCE,
+    filter: IS_LINE,
     paint: {
       "line-color": "#ffffff",
       "line-width": 1.5,

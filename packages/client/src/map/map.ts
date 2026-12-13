@@ -21,7 +21,7 @@ import { overlayPaint, paintRamp } from "./map-theme"
 import { PLAYER_OPACITY, RAMP_FILL_PER_FEATURE, playerRamp, rampFill } from "./player-ramp"
 import { FOCUS_ALL, type PaintFocus } from "./paint-focus"
 import { paintFocusStyle } from "./paint-focus-style"
-import { drawable, hintFeatures } from "./map-geometry"
+import { drawable, hintFeatures, shapeFeatures } from "./map-geometry"
 
 setWorkerUrl(mapWorkerUrl)
 
@@ -134,15 +134,13 @@ export class GameMap {
   /** Outline the cells the next stamp would touch; undefined hides it. Dotted when erasing. */
   setCursorFootprint(cells: H3Cell[] | undefined, erase = false): void {
     const shown = cells?.filter((cell) => cellBoundaryLatLng(cell).every(([lat]) => drawable(lat)))
-    const features: GeoJSON.Feature[] = shown?.length
-      ? [{ type: "Feature", properties: { erase }, geometry: cellsOutline(shown) }]
-      : []
+    const features: GeoJSON.Feature[] = shown?.length ? shapeFeatures(cellsOutline(shown).coordinates, { erase }) : []
     void this.source(CURSOR_SOURCE)?.setData({ type: "FeatureCollection", features })
   }
 
   /** Outline a shape as the cursor instead (the country the Fill tool would fill); dotted when it would unfill. */
   setCursorShape(shape: GeoJSON.MultiPolygon | undefined, erase = false): void {
-    const features: GeoJSON.Feature[] = shape ? [{ type: "Feature", properties: { erase }, geometry: shape }] : []
+    const features = shape ? shapeFeatures(shape.coordinates, { erase }) : []
     void this.source(CURSOR_SOURCE)?.setData({ type: "FeatureCollection", features })
   }
 
@@ -203,15 +201,8 @@ export class GameMap {
 
   /** A region answer: the outline (GeoJSON MultiPolygon coordinates), filled faintly, and any disputed land, which is not scored. */
   showRegionReveal(outline: Outline, disputed?: Outline): void {
-    const features: GeoJSON.Feature[] = [
-      { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: outline } }
-    ]
-    if (disputed)
-      features.push({
-        type: "Feature",
-        properties: { disputed: true },
-        geometry: { type: "MultiPolygon", coordinates: disputed }
-      })
+    const features = shapeFeatures(outline)
+    if (disputed) features.push(...shapeFeatures(disputed, { disputed: true }))
     void this.source(REVEAL_SOURCE)?.setData({ type: "FeatureCollection", features })
   }
 

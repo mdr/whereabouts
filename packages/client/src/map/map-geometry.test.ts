@@ -55,6 +55,14 @@ describe("boxAround", () => {
   it("folds longitudes unwrapped past 180 back, growing west", () => {
     expect(boxAround([polygon([[190, 5]])], START)).toEqual([-170, 0, 10, 10])
   })
+
+  it("runs past 180 for an outline across it, rather than spanning the world", () => {
+    const eastOfTheLine = polygon([
+      [-175, 60],
+      [-170, 65]
+    ])
+    expect(boxAround([eastOfTheLine], [160, 50, 170, 70])).toEqual([160, 50, 190, 70])
+  })
 })
 
 describe("hintFeatures", () => {

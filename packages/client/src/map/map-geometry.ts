@@ -1,6 +1,14 @@
 import type { LngLatBoundsLike, PaddingOptions } from "maplibre-gl"
 import { HintAxis, type HintBand } from "@whereabouts/shared/hints"
-import { kmToDegrees, toRadians, type Box, type LatLon, type Ring } from "@whereabouts/shared/geo"
+import {
+  kmToDegrees,
+  outlineLines,
+  toRadians,
+  wrapLongitude,
+  type Box,
+  type LatLon,
+  type Ring
+} from "@whereabouts/shared/geo"
 import type { Degrees, Km, Metres, Px, Zoom } from "@whereabouts/shared/units"
 
 /** MapLibre's Web Mercator world width (the WGS84 equator), for metres-per-pixel maths. */
@@ -59,17 +67,29 @@ export const hintFeatures = (band: HintBand): GeoJSON.Feature[] => {
   return [box(band.from, 180, MIN_LAT, MAX_LAT), box(-180, band.to, MIN_LAT, MAX_LAT)]
 }
 
+/** A shape to fill, and its outline to draw apart, without seams along 180°. */
+export const shapeFeatures = (
+  shape: GeoJSON.Position[][][],
+  properties: GeoJSON.GeoJsonProperties = {}
+): GeoJSON.Feature[] => [
+  { type: "Feature", properties, geometry: { type: "MultiPolygon", coordinates: shape } },
+  { type: "Feature", properties, geometry: { type: "MultiLineString", coordinates: outlineLines(shape) } }
+]
+
 const outerRingPoints = (features: GeoJSON.Feature[]): Ring =>
   features.flatMap((feature) => (feature.geometry.type === "Polygon" ? (feature.geometry.coordinates[0] as Ring) : []))
 
-/** `box` grown to take in the polygons' outer rings. */
+/**
+ * `box` grown to take in the polygons' outer rings. Longitudes are taken the
+ * nearer way round from the box's middle, so a box across 180° may run past it.
+ */
 export const boxAround = (features: GeoJSON.Feature[], box: Box): Box => {
   let [minLon, minLat, maxLon, maxLat] = box
+  const middle = (minLon + maxLon) / 2
   for (const [lon, lat] of outerRingPoints(features)) {
-    // Cells that were unwrapped past 180 are folded back for the bbox.
-    const folded = lon > 180 ? lon - 360 : lon
-    if (folded < minLon) minLon = folded
-    if (folded > maxLon) maxLon = folded
+    const near = middle + wrapLongitude(lon - middle)
+    if (near < minLon) minLon = near
+    if (near > maxLon) maxLon = near
     if (lat < minLat) minLat = lat
     if (lat > maxLat) maxLat = lat
   }

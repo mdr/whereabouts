@@ -21,7 +21,6 @@ import {
   areaOf,
   cellsOf,
   centroid,
-  crossesAntimeridian,
   distanceKm,
   islandAnswer,
   keptParts,
@@ -244,7 +243,7 @@ const build = ({ label, source, name = label, plural = false, wiki = label, stat
   const area = polygons.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0)
   const kept = area >= POINT_BELOW_KM2 ? keptParts({ type: "MultiPolygon", coordinates: polygons }) : []
   const keptShare = kept.length > 0 ? kept.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0) / area : 0
-  const whole = kept.length > 0 && keptShare >= MIN_KEPT_SHARE && !crossesAntimeridian(kept)
+  const whole = kept.length > 0 && keptShare >= MIN_KEPT_SHARE
   const spread = whole ? undefined : spreadLand(polygons)
   if (whole || spread) {
     const shown = whole ? kept : polygons

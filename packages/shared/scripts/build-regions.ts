@@ -6,10 +6,9 @@
 // Without paths it downloads the files from the Natural Earth repository.
 //
 // The countries are the answers for "Paint the whole of Germany": every
-// sovereign country of at least POINT_BELOW_KM2 which does not cross the
-// antimeridian, as an outline. A country with disputed borders has the
-// disputed land cut out of its outline and kept as its own, which scoring
-// ignores (see DISPUTED). Each keeps
+// sovereign country of at least POINT_BELOW_KM2, as an outline. A country
+// with disputed borders has the disputed land cut out of its outline and kept
+// as its own, which scoring ignores (see DISPUTED). Each keeps
 // its largest landmass, the islands of at least MIN_PART_KM2 chained to it
 // within CHAIN_KM, and every smaller island within CHAIN_KM of those (so
 // Sicily, Crete and the Aegean stay; the Canaries, Svalbard and Alaska go). The tolerance is a fifth of the country's
@@ -18,9 +17,9 @@
 // (Douglas-Peucker), far finer than any tolerance, and rounded to match.
 //
 // The flag rounds are one per country: those painted whole paint the
-// country's area, and so do small ones spread over islands or long
-// (spreadLand); the rest are asked as a point, with a tolerance from their
-// size (pointToleranceKm).
+// country's area, the United States all of its land (Alaska and Hawaii too),
+// and so do small ones spread over islands or long (spreadLand); the rest are
+// asked as a point, with a tolerance from their size (pointToleranceKm).
 //
 // borders.json holds every flag country's land, coarser (BORDER_SIMPLIFY_DEG,
 // islands under BORDER_MIN_KM2 left out), for the reveal of a flag round:
@@ -50,7 +49,6 @@ import {
   areaOf,
   cellsOf,
   centroid,
-  crossesAntimeridian,
   islandAnswer,
   keptParts,
   distanceKm,
@@ -98,10 +96,9 @@ interface NameOverride {
   at?: LatLon
 }
 
-/** Why a country is asked as a point, not painted whole. */
+/** Why a country's flag round does not paint its outline: it is asked as a point, or (FAR_FLUNG) painted all of its land. */
 enum PointReason {
   SMALL = "SMALL",
-  ANTIMERIDIAN = "ANTIMERIDIAN",
   SCATTERED = "SCATTERED",
   FAR_FLUNG = "FAR_FLUNG"
 }
@@ -303,13 +300,11 @@ for (const feature of countries.sort((a, b) => a.properties.ADMIN.localeCompare(
   const why: PointReason | undefined =
     area < POINT_BELOW_KM2
       ? PointReason.SMALL
-      : crossesAntimeridian(kept)
-        ? PointReason.ANTIMERIDIAN
-        : keptShare < MIN_KEPT_SHARE
-          ? PointReason.SCATTERED
-          : properties.ADMIN === "United States of America"
-            ? PointReason.FAR_FLUNG // Alaska and Hawaii; the outline below keeps the contiguous states
-            : undefined
+      : keptShare < MIN_KEPT_SHARE
+        ? PointReason.SCATTERED
+        : properties.ADMIN === "United States of America"
+          ? PointReason.FAR_FLUNG // Alaska and Hawaii; the outline below keeps the contiguous states
+          : undefined
 
   const place: StoredPlace = { id: slug(label), label, wiki, flag: { code: flag, wiki: flagWiki } }
   places.push(place)
@@ -351,7 +346,25 @@ for (const feature of countries.sort((a, b) => a.properties.ADMIN.localeCompare(
 
   // A small country spread over islands, or long, is painted on its flag round all the same.
   const spread = why === PointReason.SMALL ? spreadLand(all) : undefined
-  if (spread) {
+  if (why === PointReason.FAR_FLUNG) {
+    // Its flag stands for all of it, so the flag round paints every part.
+    const cells = all.flatMap((polygon) => cellsOf(polygon, 6))
+    outlines[place.id] = simplified(all)
+    place.area = {
+      outline: place.id,
+      centre: centroid(cells),
+      tolerance: regionToleranceKm(areaOf(cells)),
+      surface: Surface.LAND
+    }
+    flags.push({
+      id: `flag-${flag}`,
+      type: QuestionType.FLAG,
+      place: place.id,
+      clue: { type: ClueType.FLAG },
+      answer: { type: AnswerType.AREA }
+    })
+    console.log(`${label}: painted (${why}), ${all.length} part(s), tolerance ${place.area.tolerance} km`)
+  } else if (spread) {
     const id = names.id ?? `${slug(label)}-region`
     outlines[id] = simplified(all)
     place.area = { outline: id, centre: spread.centre, tolerance: spread.tolerance, surface: Surface.LAND }

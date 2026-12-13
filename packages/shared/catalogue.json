@@ -4787,6 +4787,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "russia-region",
+    "type": "COUNTRY",
+    "place": "russia",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Russia" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "rwanda-region",
     "type": "COUNTRY",
     "place": "rwanda",
@@ -5369,13 +5376,7 @@
     "answer": { "type": "AREA" }
   },
   { "id": "flag-ro", "type": "FLAG", "place": "romania", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
-  {
-    "id": "flag-ru",
-    "type": "FLAG",
-    "place": "russia",
-    "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 1160 }
-  },
+  { "id": "flag-ru", "type": "FLAG", "place": "russia", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-rw", "type": "FLAG", "place": "rwanda", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   {
     "id": "flag-kn",
@@ -5518,7 +5519,7 @@
     "type": "FLAG",
     "place": "united-states",
     "clue": { "type": "FLAG" },
-    "answer": { "type": "POINT", "tolerance": 865 }
+    "answer": { "type": "AREA" }
   },
   { "id": "flag-uy", "type": "FLAG", "place": "uruguay", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },
   { "id": "flag-uz", "type": "FLAG", "place": "uzbekistan", "clue": { "type": "FLAG" }, "answer": { "type": "AREA" } },

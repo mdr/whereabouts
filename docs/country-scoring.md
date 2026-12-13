@@ -285,8 +285,6 @@ land is cut out of its outline, and paint there is left out of the score.)
 
 - under 10,000 km² (Luxembourg, Singapore, the Caribbean and Pacific island
   states): too small to paint the shape of;
-- crossing the antimeridian (Russia), or with Alaska and Hawaii (the United
-  States);
 - a scattered archipelago, whose kept islands hold less than 75% of its land
   (the Bahamas, Vanuatu).
 
@@ -359,11 +357,12 @@ The Fill tool is off for these rounds, since it fills countries.
 
 ## Data
 
-The catalogue holds 150 countries from Natural Earth's 1:50m
+The catalogue holds 161 countries from Natural Earth's 1:50m
 admin-0 outlines (public domain), built by
 `packages/shared/scripts/build-regions.ts`: every sovereign country but
 those asked only as a point in flag rounds (above), with the contiguous
-United States in place of the whole. Each keeps its largest landmass and
+United States in place of the whole (its flag round paints the whole: the
+contiguous states, Alaska and Hawaii). Each keeps its largest landmass and
 islands of at least 1,500 km² within 500 km of what is kept, chained (so
 Sicily and Crete stay; the Canaries, Svalbard and Alaska go; Malaysia chains
 to 800 km to keep Borneo), simplified to about 1.5 km. The tolerance and

@@ -19,6 +19,7 @@ import type { Theme } from "../../map/themes"
 import { latLonToLocal } from "./sphere"
 import type { Metres } from "@whereabouts/shared/units"
 import type { Outline } from "@whereabouts/shared/questions"
+import { outlineLines } from "@whereabouts/shared/geo"
 import { VrAnswerType, type VrAnswer } from "../view/view"
 
 const PIN_LENGTH: Metres = 0.035
@@ -63,11 +64,10 @@ export class AnswerMarker {
   private draw(lines: LineSegments, outline: Outline): void {
     const points: number[] = []
     const p = new Vector3()
-    for (const polygon of outline)
-      for (const ring of polygon)
-        for (let i = 0; i < ring.length - 1; i++)
-          for (const [lon, lat] of [ring[i]!, ring[i + 1]!])
-            latLonToLocal({ lat: lat, lon: lon }, p).multiplyScalar(this.radius).toArray(points, points.length)
+    for (const line of outlineLines(outline))
+      for (let i = 0; i < line.length - 1; i++)
+        for (const [lon, lat] of [line[i]!, line[i + 1]!])
+          latLonToLocal({ lat: lat, lon: lon }, p).multiplyScalar(this.radius).toArray(points, points.length)
     lines.geometry.dispose()
     lines.geometry = new BufferGeometry().setAttribute("position", new Float32BufferAttribute(points, 3))
   }

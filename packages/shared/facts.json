@@ -19329,6 +19329,28 @@
     ]
   },
   "russia": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "The largest country in the world, spanning eleven time zones.",
+        "source": "https://en.wikipedia.org/wiki/Russia"
+      },
+      {
+        "type": "FAME",
+        "text": "Its Lake Baikal is the deepest and oldest lake in the world, holding over a fifth of the world's fresh surface water.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Baikal"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The Trans-Siberian Railway runs 9,289 km from Moscow to Vladivostok, the longest railway line in the world.",
+        "source": "https://en.wikipedia.org/wiki/Trans-Siberian_Railway"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "It has more forest than any other country, about a fifth of all the world's forests.",
+        "source": "https://www.fao.org/forest-resources-assessment/2020"
+      }
+    ],
     "flag": [
       {
         "type": "FLAG",

@@ -4,7 +4,7 @@
  * An area's band holds the whole area, so trimming to it keeps every part.
  */
 import { z } from "zod"
-import { kmToDegrees, toRadians, type LatLon, type MultiPolygon } from "./geo.ts"
+import { kmToDegrees, toRadians, wrapLongitude, type LatLon, type MultiPolygon } from "./geo.ts"
 import { cellBoundaryLatLng, cellToLatLng, type H3Cell, type H3Resolution } from "./h3.ts"
 import { keepCells } from "./paint/land.ts"
 import type { Degrees, Km } from "./units.ts"
@@ -58,7 +58,7 @@ export const stretchOf = (outline: MultiPolygon, axis: HintAxis): Stretch => {
     return { from: Math.min(...lats), to: Math.max(...lats) }
   }
   // The stretch is the circle less its widest gap between neighbouring longitudes.
-  const lons = [...new Set(points.map(([lon]) => wrap(lon)))].sort((a, b) => a - b)
+  const lons = [...new Set(points.map(([lon]) => wrapLongitude(lon)))].sort((a, b) => a - b)
   let gapAfter = lons.length - 1
   let widest = lons[0]! + 360 - lons.at(-1)!
   for (let i = 0; i < lons.length - 1; i++) {
@@ -111,7 +111,7 @@ export const hintBand = (
   const base = Math.min(span / Math.cos(toRadians(answer.lat)), MAX_LONGITUDE_SPAN)
   const [width, from] = place(longitudes, stretch.from, base, 359, unit)
   const step = width < 5 ? 0.1 : 1
-  return { axis, from: wrap(floorTo(from, step)), to: wrap(ceilTo(from + width, step)) }
+  return { axis, from: wrapLongitude(floorTo(from, step)), to: wrapLongitude(ceilTo(from + width, step)) }
 }
 
 /** Whether a point lies in the band. */
@@ -137,7 +137,7 @@ const cellMeetsBand = (cell: H3Cell, band: HintBand): boolean => {
   }
   // Corner longitudes taken around the centre, so a cell across 180° stays one span.
   const [, centre] = cellToLatLng(cell)
-  const lons = corners.map(([, lon]) => centre + wrap(lon - centre))
+  const lons = corners.map(([, lon]) => centre + wrapLongitude(lon - centre))
   const lowest = Math.min(...lons)
   const highest = Math.max(...lons)
   const to = band.to < band.from ? band.to + 360 : band.to
@@ -168,4 +168,3 @@ const floorTo = (value: Degrees, step: Degrees): Degrees =>
   Math.round(Math.floor(value / step - ROUNDING_SLACK) * step * 10) / 10
 const ceilTo = (value: Degrees, step: Degrees): Degrees =>
   Math.round(Math.ceil(value / step + ROUNDING_SLACK) * step * 10) / 10
-const wrap = (lon: Degrees): Degrees => ((((lon + 180) % 360) + 360) % 360) - 180

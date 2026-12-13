@@ -446,8 +446,8 @@ changes: [docs/code-map.md](docs/code-map.md)):
   of the country's equivalent radius, sqrt(area / π). A country with
   disputed borders has the disputed land (Natural Earth's breakaway and
   disputed areas) cut out of its outline; paint there is left out of the
-  score, and the reveal shows it greyed. Countries crossing the antimeridian
-  are not painted: their flag round asks for a point. The outlines load on demand, in their own
+  score, and the reveal shows it greyed. The United States' flag round paints
+  all of it, Alaska and Hawaii too. The outlines load on demand, in their own
   chunk. Scoring (`scoreArea`) is `0.4 x shape + 0.6 x nearness`, a sum like
   the point rule's mixture of kernels, so credit for covering the country and
   for being near it add up:

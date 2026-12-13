@@ -49,6 +49,30 @@ export const toRadians = (degrees: Degrees): Radians => (degrees * Math.PI) / 18
 
 export const toDegrees = (radians: Radians): Degrees => (radians * 180) / Math.PI
 
+/** Natural Earth splits land at 180°, so an outline's edge along it is a seam, not a coast. */
+const onAntimeridian = (lon: Degrees): boolean => Math.abs(lon) >= 180 - 1e-9
+
+/** A shape's rings as lines to draw, broken where they run along 180°. */
+export const outlineLines = <Position extends readonly number[]>(polygons: Position[][][]): Position[][] => {
+  const lines: Position[][] = []
+  for (const ring of polygons.flat()) {
+    let line: Position[] = []
+    for (const point of ring) {
+      const previous = line.at(-1)
+      if (previous && onAntimeridian(previous[0]!) && onAntimeridian(point[0]!)) {
+        if (line.length > 1) lines.push(line)
+        line = []
+      }
+      line.push(point)
+    }
+    if (line.length > 1) lines.push(line)
+  }
+  return lines
+}
+
+/** A longitude in [-180, 180). */
+export const wrapLongitude = (lon: Degrees): Degrees => ((((lon + 180) % 360) + 360) % 360) - 180
+
 /** Degrees of arc along a great circle that span `km` on the ground. */
 export const kmToDegrees = (km: Km): Degrees => km / ((EARTH_RADIUS * Math.PI) / 180)
 

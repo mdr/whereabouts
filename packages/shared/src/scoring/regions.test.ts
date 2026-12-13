@@ -70,7 +70,7 @@ describe("region questions", () => {
       const answer = byId(country.id)
       expect(promptOf(country)).toMatch(/^Paint the whole of /)
       expect(answer.tolerance).toBeGreaterThanOrEqual(10)
-      expect(answer.tolerance).toBeLessThanOrEqual(400)
+      expect(answer.tolerance).toBeLessThanOrEqual(500)
       expect(answer.polygons.length).toBeGreaterThan(0)
       for (const polygon of answer.polygons) {
         for (const ring of polygon) {

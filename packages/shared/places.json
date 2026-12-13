@@ -2111,7 +2111,7 @@
     "at": { "lat": -18, "lon": 179 },
     "area": {
       "outline": "fiji-region",
-      "centre": { "lat": -17.4401, "lon": 178.4743 },
+      "centre": { "lat": -17.4284, "lon": 178.5117 },
       "tolerance": 15,
       "surface": "LAND"
     },
@@ -4324,6 +4324,18 @@
     "flag": { "code": "ro", "wiki": "Flag of Romania" }
   },
   {
+    "id": "russia",
+    "label": "Russia",
+    "wiki": "Russia",
+    "area": {
+      "outline": "russia-region",
+      "centre": { "lat": 66.0311, "lon": 95.6349 },
+      "tolerance": 465,
+      "surface": "LAND"
+    },
+    "flag": { "code": "ru", "wiki": "Flag of Russia" }
+  },
+  {
     "id": "saudi-arabia",
     "label": "Saudi Arabia",
     "wiki": "Saudi Arabia",
@@ -4731,13 +4743,6 @@
     "flag": { "code": "gd", "wiki": "Flag of Grenada" }
   },
   {
-    "id": "russia",
-    "label": "Russia",
-    "wiki": "Russia",
-    "at": { "lat": 66.0151, "lon": 95.5106 },
-    "flag": { "code": "ru", "wiki": "Flag of Russia" }
-  },
-  {
     "id": "saint-kitts-and-nevis",
     "label": "Saint Kitts and Nevis",
     "wiki": "Saint Kitts and Nevis",
@@ -4767,7 +4772,12 @@
     "id": "united-states",
     "label": "United States",
     "wiki": "United States",
-    "at": { "lat": 44.6931, "lon": -103.6061 },
+    "area": {
+      "outline": "united-states",
+      "centre": { "lat": 44.7477, "lon": -103.6381 },
+      "tolerance": 345,
+      "surface": "LAND"
+    },
     "flag": { "code": "us", "wiki": "Flag of the United States" }
   },
   {
