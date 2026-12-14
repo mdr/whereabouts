@@ -9,6 +9,9 @@ import { useInProcessServer } from "../test-support/use-in-process-server.ts"
 
 describe("game flow", () => {
   const it = useInProcessServer()
+  const france = useInProcessServer({
+    questions: (question) => question.type === QuestionType.PLACE || question.place === "france"
+  })
 
   it("host creates a game, a friend joins by code, both see the lobby", async ({ server }) => {
     const alice = await server.host("Alice")
@@ -56,7 +59,7 @@ describe("game flow", () => {
     expect(results.results[0]!.playerId).toBe(alice.id)
   })
 
-  it("plays a country round: scored against the outline, against the area rule", async ({ server }) => {
+  france("plays a country round: scored against the outline, against the area rule", async ({ server }) => {
     const alice = await server.host("Alice")
     const bob = await alice.invite("Bob")
     await alice.setMix(mixOf({ [QuestionType.COUNTRY]: 1 }))
@@ -82,7 +85,7 @@ describe("game flow", () => {
     expect(reveal.scoreOf(bob)).toBe(250)
   })
 
-  it("plays a flag round: the flag is shown, the name only at the reveal", async ({ server }) => {
+  france("plays a flag round: the flag is shown, the name only at the reveal", async ({ server }) => {
     const alice = await server.host("Alice")
     await alice.setMix(mixOf({ [QuestionType.FLAG]: 1 }))
 
