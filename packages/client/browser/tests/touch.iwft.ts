@@ -10,6 +10,8 @@ test("touch", async ({ browser }) => {
   })
 
   const practiceRoundPage = await tab.openPractice()
+  // Else a stroke also pans a pinch-zoomed page.
+  await practiceRoundPage.map.expectTouchAction("none")
   await practiceRoundPage.map.fingerDrag({ across: 0.49, down: 0.52 })
   await practiceRoundPage.map.expectYourPaintCells({ greaterThan: 0 })
   await practiceRoundPage.screenshot(shot(`touch-1-painted.png`))

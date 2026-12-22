@@ -190,6 +190,11 @@ export class MapPanel extends PageObject {
       .toBe(shown)
   }
 
+  /** Whether a finger on the map is the page's to pan or zoom ("auto", "pan-x pan-y"…) or the map's alone ("none"). */
+  async expectTouchAction(touchAction: string): Promise<void> {
+    await expect(this.#page.getByTestId(mapViewTestIds.map).locator("canvas")).toHaveCSS("touch-action", touchAction)
+  }
+
   /** Cells in your own paint this round. */
   async yourPaintCells(): Promise<number> {
     return this.#page.evaluate(() => window.testHooks.map!.paint.layer.size)

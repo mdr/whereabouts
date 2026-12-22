@@ -7,6 +7,8 @@ export const logAppStarted = ({ logger }: Pick<Telemetry, "logger">): void => {
     touch: matchMedia("(pointer: coarse)").matches,
     viewportWidthPx: innerWidth,
     viewportHeightPx: innerHeight,
-    pixelRatio: devicePixelRatio
+    pixelRatio: devicePixelRatio,
+    // Above 1 when the page is pinch-zoomed, which can carry over from an earlier visit.
+    pageZoom: visualViewport?.scale
   })
 }

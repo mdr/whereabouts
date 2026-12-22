@@ -37,6 +37,14 @@
 .map[data-panning] canvas {
   cursor: grabbing;
 }
+/*
+ * A finger on a paint tool paints, and must not also pan a pinch-zoomed page.
+ * With drag-pan off, MapLibre leaves the canvas at pan-x pan-y; three classes
+ * to win over its own.
+ */
+.stage .map[data-tool] canvas {
+  touch-action: none;
+}
 
 /* Pinch zoom covers the +/- buttons; the globe and attribution buttons rise above the toolbar. */
 @media (--phone) {
