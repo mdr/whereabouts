@@ -336,10 +336,13 @@ same limits: under 10,000 km², or too scattered, a place is asked as a point.
   land as the country outlines.
 - **Lakes:** the 15 of 10,000 km² or more. A lake is asked only on a map
   detail that draws lakes (Water and up): on Minimal they are drawn as land.
-- **Seas:** the nearly closed ones (Mediterranean, Black, Caspian, Red,
-  Baltic, Persian Gulf, Hudson Bay), each the union of Natural Earth's 1:10m
-  marine areas, since it splits off the Adriatic, the Gulf of Bothnia and
-  the like. Under 1% of each falls on land. Lake and sea rounds have Trim land in place
+- **Seas:** 23 mostly closed by land, from the Mediterranean and Hudson Bay to
+  the Sea of Marmara, each the union of Natural Earth's 1:10m marine areas,
+  since it splits off the Gulf of Bothnia and the like. Open water still
+  closes some, such as the Gulf of Oman, along a line no map shows. The
+  Adriatic and the Aegean are rounds of their own and part of the
+  Mediterranean's. Under 1% of most falls on land, and at most about 2%
+  (the Aegean, the Irish Sea). Lake and sea rounds have Trim land in place
   of Trim sea.
 - **US states:** all 50 from the 1:50m admin-1 outlines with the Great Lakes
   cut out. Rhode Island and Delaware are points; Hawaii keeps its three

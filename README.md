@@ -498,7 +498,7 @@ about 85 points in testing), while island answers often gain.
 
 In a lake or sea round the button is Trim land instead: it removes paint
 more than about 20 km from water, using a water mask
-(`packages/shared/water.json`, built by `scripts/build-water.ts`): the
+(`packages/shared/water.json`, built by `scripts/build-water.ts`, or `scripts/water-seas.ts` after adding seas): the
 same-sized cells wholly on land, about 150 KB gzipped, fetched on the
 first press. In a lake round a cell a quarter or more lake counts as
 water too; a sea round ignores lakes, so a Baltic blob over Finland's

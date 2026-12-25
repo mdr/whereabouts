@@ -5593,6 +5593,118 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "sea-gulf-of-mexico",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-mexico",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of Mexico" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-sea-of-japan",
+    "type": "FEATURE",
+    "place": "sea-sea-of-japan",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Sea of Japan" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-north-sea",
+    "type": "FEATURE",
+    "place": "sea-north-sea",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the North Sea" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-gulf-of-california",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-california",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of California" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-adriatic-sea",
+    "type": "FEATURE",
+    "place": "sea-adriatic-sea",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Adriatic Sea" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-aegean-sea",
+    "type": "FEATURE",
+    "place": "sea-aegean-sea",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Aegean Sea" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-sea-of-azov",
+    "type": "FEATURE",
+    "place": "sea-sea-of-azov",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Sea of Azov" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-sea-of-marmara",
+    "type": "FEATURE",
+    "place": "sea-sea-of-marmara",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Sea of Marmara" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-white-sea",
+    "type": "FEATURE",
+    "place": "sea-white-sea",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the White Sea" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-yellow-sea",
+    "type": "FEATURE",
+    "place": "sea-yellow-sea",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Yellow Sea" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-gulf-of-thailand",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-thailand",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of Thailand" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-gulf-of-carpentaria",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-carpentaria",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of Carpentaria" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-gulf-of-saint-lawrence",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-saint-lawrence",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of Saint Lawrence" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-irish-sea",
+    "type": "FEATURE",
+    "place": "sea-irish-sea",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Irish Sea" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-gulf-of-aden",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-aden",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of Aden" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "sea-gulf-of-oman",
+    "type": "FEATURE",
+    "place": "sea-gulf-of-oman",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Gulf of Oman" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "state-alabama",
     "type": "STATE",
     "place": "state-alabama",

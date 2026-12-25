@@ -5198,6 +5198,198 @@
     }
   },
   {
+    "id": "sea-gulf-of-mexico",
+    "label": "Gulf of Mexico",
+    "wiki": "Gulf of Mexico",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-mexico",
+      "centre": { "lat": 24.9329, "lon": -90.3285 },
+      "tolerance": 140,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-sea-of-japan",
+    "label": "Sea of Japan",
+    "wiki": "Sea of Japan",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-sea-of-japan",
+      "centre": { "lat": 41.1057, "lon": 135.3878 },
+      "tolerance": 110,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-north-sea",
+    "label": "North Sea",
+    "wiki": "North Sea",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-north-sea",
+      "centre": { "lat": 56.2746, "lon": 2.8429 },
+      "tolerance": 80,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-gulf-of-california",
+    "label": "Gulf of California",
+    "wiki": "Gulf of California",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-california",
+      "centre": { "lat": 27.0175, "lon": -111.0319 },
+      "tolerance": 45,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-adriatic-sea",
+    "label": "Adriatic Sea",
+    "wiki": "Adriatic Sea",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-adriatic-sea",
+      "centre": { "lat": 42.7176, "lon": 16.1331 },
+      "tolerance": 40,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-aegean-sea",
+    "label": "Aegean Sea",
+    "wiki": "Aegean Sea",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-aegean-sea",
+      "centre": { "lat": 37.833, "lon": 25.1776 },
+      "tolerance": 50,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-sea-of-azov",
+    "label": "Sea of Azov",
+    "wiki": "Sea of Azov",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-sea-of-azov",
+      "centre": { "lat": 46.1814, "lon": 36.8089 },
+      "tolerance": 20,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-sea-of-marmara",
+    "label": "Sea of Marmara",
+    "wiki": "Sea of Marmara",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-sea-of-marmara",
+      "centre": { "lat": 40.6901, "lon": 28.1697 },
+      "tolerance": 10,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-white-sea",
+    "label": "White Sea",
+    "wiki": "White Sea",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-white-sea",
+      "centre": { "lat": 66.2891, "lon": 39.1142 },
+      "tolerance": 35,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-yellow-sea",
+    "label": "Yellow Sea",
+    "wiki": "Yellow Sea",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-yellow-sea",
+      "centre": { "lat": 36.3011, "lon": 122.8014 },
+      "tolerance": 75,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-gulf-of-thailand",
+    "label": "Gulf of Thailand",
+    "wiki": "Gulf of Thailand",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-thailand",
+      "centre": { "lat": 9.6954, "lon": 101.8755 },
+      "tolerance": 60,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-gulf-of-carpentaria",
+    "label": "Gulf of Carpentaria",
+    "wiki": "Gulf of Carpentaria",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-carpentaria",
+      "centre": { "lat": -14.5378, "lon": 139.008 },
+      "tolerance": 60,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-gulf-of-saint-lawrence",
+    "label": "Gulf of Saint Lawrence",
+    "wiki": "Gulf of St. Lawrence",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-saint-lawrence",
+      "centre": { "lat": 48.2782, "lon": -60.9024 },
+      "tolerance": 55,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-irish-sea",
+    "label": "Irish Sea",
+    "wiki": "Irish Sea",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-irish-sea",
+      "centre": { "lat": 53.3621, "lon": -4.8894 },
+      "tolerance": 25,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-gulf-of-aden",
+    "label": "Gulf of Aden",
+    "wiki": "Gulf of Aden",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-aden",
+      "centre": { "lat": 12.529, "lon": 47.6355 },
+      "tolerance": 55,
+      "surface": "SEA"
+    }
+  },
+  {
+    "id": "sea-gulf-of-oman",
+    "label": "Gulf of Oman",
+    "wiki": "Gulf of Oman",
+    "feature": "SEA",
+    "area": {
+      "outline": "sea-gulf-of-oman",
+      "centre": { "lat": 24.5438, "lon": 58.773 },
+      "tolerance": 35,
+      "surface": "SEA"
+    }
+  },
+  {
     "id": "state-alabama",
     "label": "Alabama",
     "wiki": "Alabama",

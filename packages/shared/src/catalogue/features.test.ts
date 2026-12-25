@@ -29,13 +29,13 @@ describe("islands, lakes, seas and US states", () => {
       ).toBe(false)
   })
 
-  it("have the lakes big enough to paint, and the nearly closed seas", () => {
+  it("have the lakes big enough to paint, and the seas mostly closed by land", () => {
     expect(of(FeatureType.LAKE).map((question) => question.label)).toContain("Lake Baikal")
     expect(of(FeatureType.LAKE)).toHaveLength(15)
     expect(of(FeatureType.SEA).map((question) => question.label)).toEqual(
-      expect.arrayContaining(["Mediterranean Sea", "Black Sea", "Caspian Sea", "Red Sea", "Baltic Sea"])
+      expect.arrayContaining(["Mediterranean Sea", "Black Sea", "Caspian Sea", "Red Sea", "Baltic Sea", "North Sea"])
     )
-    expect(of(FeatureType.SEA)).toHaveLength(7)
+    expect(of(FeatureType.SEA)).toHaveLength(23)
   })
 
   it("paint lakes on lakes, seas on the sea, islands on land", () => {

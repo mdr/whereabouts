@@ -20670,6 +20670,390 @@
       }
     ]
   },
+  "sea-gulf-of-mexico": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Each summer a vast low-oxygen \"dead zone\" forms off Louisiana and Texas, fed by nutrients washing down the Mississippi.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Mexico"
+      },
+      {
+        "type": "FAME",
+        "text": "Its offshore wells are a major source of oil, pumping around one in seven barrels of US crude.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Mexico"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its floor holds brine pools, underwater \"lakes\" of extremely salty water, complete with their own shorelines.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Mexico"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The huge buried crater from the asteroid linked to the dinosaurs' demise lies on its southern edge, at Mexico's Yucatán Peninsula.",
+        "source": "https://en.wikipedia.org/wiki/Chicxulub_crater"
+      }
+    ]
+  },
+  "sea-sea-of-japan": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Its oxygen-rich waters teem with life, including thousands of animal species, so fishing is big business.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Japan"
+      },
+      {
+        "type": "FAME",
+        "text": "It is almost completely enclosed by land, so its tides are very small.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Japan"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Giant Nomura's jellyfish sometimes swarm here, growing up to 2 metres across and weighing as much as 200 kg.",
+        "source": "https://en.wikipedia.org/wiki/Nomura%27s_jellyfish"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Each spring, glowing firefly squid crowd into Japan's Toyama Bay to spawn, lighting the water blue.",
+        "source": "https://en.wikipedia.org/wiki/Firefly_squid"
+      }
+    ]
+  },
+  "sea-north-sea": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Brent Crude, a leading world benchmark for oil prices, takes its name from one of its oilfields.",
+        "source": "https://en.wikipedia.org/wiki/Brent_Crude"
+      },
+      {
+        "type": "FAME",
+        "text": "Its windy shallows host giant offshore wind farms, including Dogger Bank off the east coast of England.",
+        "source": "https://en.wikipedia.org/wiki/Dogger_Bank_Wind_Farm"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Britain was once joined to mainland Europe by Doggerland, a low land now drowned beneath its southern waves.",
+        "source": "https://en.wikipedia.org/wiki/Doggerland"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Fishing trawlers have hauled up mammoth remains from its bed, relics of the days when parts were dry land.",
+        "source": "https://en.wikipedia.org/wiki/Doggerland"
+      }
+    ]
+  },
+  "sea-gulf-of-california": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "The tiny, critically endangered vaquita porpoise lives nowhere on Earth but its northern end.",
+        "source": "https://en.wikipedia.org/wiki/Vaquita"
+      },
+      {
+        "type": "FAME",
+        "text": "Its hundreds of islands and rich waters are celebrated for wildlife, and many are protected as a World Heritage Site.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_California"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Early Spanish explorers gave it a colourful name: the Vermilion Sea.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_California"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Without the Colorado River's enormous delta in the way, it would stretch as far north as Indio, California.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_California"
+      }
+    ]
+  },
+  "sea-adriatic-sea": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is strewn with more than 1,300 islands, most of them along its rugged eastern coast.",
+        "source": "https://en.wikipedia.org/wiki/Adriatic_Sea"
+      },
+      {
+        "type": "FAME",
+        "text": "Its shores are home to Venice, the celebrated city built on small islands in a lagoon.",
+        "source": "https://en.wikipedia.org/wiki/Adriatic_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Venice's doges \"married\" it every year by dropping a ring into the water, a ceremony the city still re-enacts.",
+        "source": "https://en.wikipedia.org/wiki/Marriage_of_the_Sea_ceremony"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its name is linked to Adria, an ancient Etruscan port that now lies well away from the shore.",
+        "source": "https://en.wikipedia.org/wiki/Adriatic_Sea"
+      }
+    ]
+  },
+  "sea-aegean-sea": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "The Minoans, often called Europe's first advanced civilisation, flourished on Crete and other islands here.",
+        "source": "https://en.wikipedia.org/wiki/Aegean_Sea"
+      },
+      {
+        "type": "FAME",
+        "text": "Santorini's dramatic sea-filled crater is the legacy of a colossal volcanic eruption about 3,600 years ago.",
+        "source": "https://en.wikipedia.org/wiki/Santorini"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The word \"archipelago\" first referred to this very sea, before coming to mean any cluster of islands.",
+        "source": "https://en.wikipedia.org/wiki/Aegean_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Legend says King Aegeus leapt into it, wrongly believing that the Minotaur had killed his son Theseus.",
+        "source": "https://en.wikipedia.org/wiki/Aegean_Sea"
+      }
+    ]
+  },
+  "sea-sea-of-azov": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the shallowest sea in the world, no more than about 14 metres at its deepest.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Azov"
+      },
+      {
+        "type": "FAME",
+        "text": "River-borne nutrients and warm shallows make it remarkably productive, with fish such as anchovy and bream.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Azov"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The Arabat Spit, a ribbon of sand more than 110 km long, walls off a maze of salty lagoons.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Azov"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The ancient Greeks and Romans knew it as the Maeotian Swamp, after the marshes to its northeast.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Azov"
+      }
+    ]
+  },
+  "sea-sea-of-marmara": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It separates European and Asian Turkey, linking the Black Sea and the Aegean through two famous straits.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Marmara"
+      },
+      {
+        "type": "FAME",
+        "text": "It flows in two layers, with fresher Black Sea water on top and saltier Mediterranean water below.",
+        "source": "https://os.copernicus.org/articles/14/999/2018/"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its name comes from Marmara Island, long famous for its marble; mármaron is Greek for marble.",
+        "source": "https://en.wikipedia.org/wiki/Sea_of_Marmara"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Byzantine royals who fell from favour were packed off into exile on its Princes' Islands.",
+        "source": "https://en.wikipedia.org/wiki/Princes%27_Islands"
+      }
+    ]
+  },
+  "sea-white-sea": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is one of four seas named after everyday colours, alongside the Black, Red and Yellow seas.",
+        "source": "https://en.wikipedia.org/wiki/White_Sea"
+      },
+      {
+        "type": "FAME",
+        "text": "A canal about 227 km long helps link it to the Baltic Sea, giving ships an inland shortcut across north-western Russia.",
+        "source": "https://en.wikipedia.org/wiki/White_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "In 1553 English navigator Richard Chancellor, seeking a route to Asia, sailed in and ended up visiting the tsar in Moscow.",
+        "source": "https://en.wikipedia.org/wiki/White_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "White beluga whales are among the marine mammals that make a home in its chilly waters.",
+        "source": "https://en.wikipedia.org/wiki/White_Sea"
+      }
+    ]
+  },
+  "sea-yellow-sea": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Its golden-yellow tint comes from silt washed in by great rivers such as the Yellow River.",
+        "source": "https://en.wikipedia.org/wiki/Yellow_Sea"
+      },
+      {
+        "type": "FAME",
+        "text": "Its vast tidal mudflats are a vital refuelling stop for migratory birds on the East Asian-Australasian Flyway.",
+        "source": "https://en.wikipedia.org/wiki/Yellow_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Very low tides at Jindo, South Korea, briefly uncover a path nearly 3 km long to the little island of Modo.",
+        "source": "https://en.wikipedia.org/wiki/Yellow_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "It is surprisingly shallow, averaging only about 44 metres deep.",
+        "source": "https://en.wikipedia.org/wiki/Yellow_Sea"
+      }
+    ]
+  },
+  "sea-gulf-of-thailand": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Holiday islands such as Ko Samui and Ko Pha Ngan draw crowds of visitors to its warm waters.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Thailand"
+      },
+      {
+        "type": "FAME",
+        "text": "The Chao Phraya, the great river that flows through Bangkok, empties into its northern end.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Thailand"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "At the height of the last ice age there was no sea here, as ocean levels were far lower than today.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Thailand"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Bryde's whales here are known for 'tread-water feeding', catching a meal while staying upright at the surface.",
+        "source": "https://en.wikipedia.org/wiki/Bryde%27s_whale"
+      }
+    ]
+  },
+  "sea-gulf-of-carpentaria": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Spectacular rolling 'Morning Glory' clouds sweep across its southern shores, especially around September and October.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Carpentaria"
+      },
+      {
+        "type": "FAME",
+        "text": "It is a working ground for northern Australia's commercial prawn fishers.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Carpentaria"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "During the last ice age much of it was dry land, with a large shallow lake in the middle.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Carpentaria"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Living coral reefs hid beneath its surface, unnoticed until sonar surveys revealed them in the early 2000s.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Carpentaria"
+      }
+    ]
+  },
+  "sea-gulf-of-saint-lawrence": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "By way of the St Lawrence River, it links the Great Lakes with the Atlantic Ocean.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Saint_Lawrence"
+      },
+      {
+        "type": "FAME",
+        "text": "The first documented voyage into its waters by a European was the French explorer Jacques Cartier's, in 1534.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Saint_Lawrence"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "In the 1500s Basque whalers crossed the Atlantic to hunt here, setting up at Red Bay in Labrador.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Saint_Lawrence"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Most winters, sea ice spreads across much of it, a sharp contrast with its relatively warm summer waters.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Saint_Lawrence"
+      }
+    ]
+  },
+  "sea-irish-sea": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the stretch of water that keeps Ireland and Great Britain apart.",
+        "source": "https://en.wikipedia.org/wiki/Irish_Sea"
+      },
+      {
+        "type": "FAME",
+        "text": "The Isle of Man sits right out in the middle of it.",
+        "source": "https://en.wikipedia.org/wiki/Irish_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Leatherback turtles travel all the way here to feast on jellyfish.",
+        "source": "https://en.wikipedia.org/wiki/Irish_Sea"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Thomas the Tank Engine's home, the fictional Island of Sodor, is imagined to lie in it.",
+        "source": "https://en.wikipedia.org/wiki/Irish_Sea"
+      }
+    ]
+  },
+  "sea-gulf-of-aden": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is part of the busy shipping route between Europe and Asia by way of the Suez Canal.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Aden"
+      },
+      {
+        "type": "FAME",
+        "text": "It takes its name from Aden, the historic port city in Yemen on its northern shore.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Aden"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "It is slowly getting wider, by about 1.5 cm a year, as the sea floor pulls apart.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Aden"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Bab-el-Mandeb, the strait linking it to the Red Sea, has an Arabic name often translated as 'Gate of Tears'.",
+        "source": "https://en.wikipedia.org/wiki/Bab-el-Mandeb"
+      }
+    ]
+  },
+  "sea-gulf-of-oman": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It leads to the Strait of Hormuz, the only sea route between the Persian Gulf and the open ocean.",
+        "source": "https://en.wikipedia.org/wiki/Strait_of_Hormuz"
+      },
+      {
+        "type": "FAME",
+        "text": "Fujairah, on its shore, is one of the world's biggest refuelling stops for ships.",
+        "source": "https://en.wikipedia.org/wiki/Port_of_Fujairah"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "It holds a huge marine 'dead zone', where there is little or no oxygen.",
+        "source": "https://en.wikipedia.org/wiki/Gulf_of_Oman"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Green and hawksbill turtles nest on the beaches of Oman's Daymaniyat Islands, a nature reserve in its waters.",
+        "source": "https://en.wikipedia.org/wiki/Ad_Dimaniyat_Islands"
+      }
+    ]
+  },
   "state-alabama": {
     "about": [
       {

@@ -10,22 +10,14 @@
 //
 // Usage: node --import amaro/transform --enable-source-maps scripts/build-water.ts [dir with ne_10m_land.geojson and ne_10m_lakes.geojson]
 // Without a directory it downloads both from the Natural Earth repository.
-// Takes about an hour.
-import { readFileSync, writeFileSync } from "node:fs"
-import {
-  cellToChildren,
-  cellToParent,
-  compactCells,
-  polygonToCells,
-  polygonToCellsExperimental,
-  POLYGON_TO_CELLS_FLAGS
-} from "h3-js"
+// Takes about an hour. When only adding seas, run water-seas.ts instead.
+import { writeFileSync } from "node:fs"
+import { cellToChildren, compactCells, polygonToCellsExperimental, POLYGON_TO_CELLS_FLAGS } from "h3-js"
 import { FeatureType } from "../src/questions.ts"
-import { resolutionForTolerance } from "../src/paint/paint.ts"
 import type { MultiPolygon, Polygon } from "../src/geo.ts"
 import { loadFeatures } from "./natural-earth.ts"
 import { polygonsOf } from "./outline.ts"
-import type { StoredPlace, Outlines } from "./write-catalogue.ts"
+import { outlines, places, seaRoundCells } from "./sea-cells.ts"
 
 const WATER_RESOLUTION = 6
 /** Lake share is measured in these cells' centres, 49 to a mask cell. */
@@ -43,21 +35,7 @@ const dry = new Set<string>()
 for (const polygon of await polygons("ne_10m_land"))
   for (const cell of cells(polygon, WATER_RESOLUTION, "containmentFull")) dry.add(cell)
 
-const json = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")) as T
-const outlines = json<Outlines>("outlines.json")
-const places = json<StoredPlace[]>("places.json")
-
-// A sea round's paint is coarser than the mask, so trimLand judges each painted cell by its mask cells'
-// wet share: the cells the round paints (centres inside its outline, as regionCells) are wet throughout.
-for (const place of places.filter((place) => place.feature === FeatureType.SEA)) {
-  const resolution = resolutionForTolerance(place.area!.tolerance)
-  for (const polygon of outlines[place.area!.outline]!)
-    for (const cell of polygonToCells(polygon, resolution, true))
-      for (const part of resolution <= WATER_RESOLUTION
-        ? cellToChildren(cell, WATER_RESOLUTION)
-        : [cellToParent(cell, WATER_RESOLUTION)])
-        dry.delete(part)
-}
+for (const cell of seaRoundCells(WATER_RESOLUTION)) dry.delete(cell)
 const seaDry = new Set(dry)
 const before = dry.size
 

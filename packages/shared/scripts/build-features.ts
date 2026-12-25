@@ -16,7 +16,7 @@
 //   antimeridian).
 // - Lakes: every 1:50m lake (not reservoir) of at least POINT_BELOW_KM2. Shown only on a map
 //   detail that draws lakes (see questions.ts).
-// - Seas: the nearly closed ones, each the union of 1:10m marine areas, since
+// - Seas: those mostly closed by land, each the union of 1:10m marine areas, since
 //   Natural Earth splits off the Adriatic, the Gulf of Bothnia and the like.
 // - US states: 1:10m admin-1 with the Great Lakes cut out; not DC.
 import polygonClipping from "polygon-clipping"
@@ -73,7 +73,8 @@ const ISLANDS: [label: string, at: LonLat, names?: { name?: string; wiki?: strin
 ]
 
 /** Label and the 1:10m marine areas that make up each sea. */
-const SEAS: [label: string, parts: string[]][] = [
+/** Label, the marine areas it is made of, and its Wikipedia title where that is not the label. */
+const SEAS: [label: string, parts: string[], wiki?: string][] = [
   [
     "Mediterranean Sea",
     [
@@ -96,7 +97,23 @@ const SEAS: [label: string, parts: string[]][] = [
   ["Red Sea", ["Red Sea", "Gulf of Suez", "Gulf of Aqaba"]],
   ["Persian Gulf", ["Persian Gulf"]],
   ["Baltic Sea", ["Baltic Sea", "Gulf of Bothnia", "Gulf of Finland", "Gulf of Riga", "Mecklenburger Bucht"]],
-  ["Hudson Bay", ["Hudson Bay", "James Bay"]]
+  ["Hudson Bay", ["Hudson Bay", "James Bay"]],
+  ["Gulf of Mexico", ["Gulf of Mexico", "Bahía de Campeche"]],
+  ["Sea of Japan", ["Sea of Japan", "East Korea Bay"]],
+  ["North Sea", ["North Sea", "Waddenzee"]],
+  ["Gulf of California", ["Golfo de California"]],
+  ["Adriatic Sea", ["Adriatic Sea"]],
+  ["Aegean Sea", ["Aegean Sea", "Sea of Crete"]],
+  ["Sea of Azov", ["Sea of Azov"]],
+  ["Sea of Marmara", ["Sea of Marmara"]],
+  ["White Sea", ["White Sea"]],
+  ["Yellow Sea", ["Yellow Sea", "Bo Hai"]],
+  ["Gulf of Thailand", ["Gulf of Thailand"]],
+  ["Gulf of Carpentaria", ["Gulf of Carpentaria"]],
+  ["Gulf of Saint Lawrence", ["Gulf of Saint Lawrence"], "Gulf of St. Lawrence"],
+  ["Irish Sea", ["Irish Sea"]],
+  ["Gulf of Aden", ["Gulf of Aden"]],
+  ["Gulf of Oman", ["Gulf of Oman"]]
 ]
 
 /** States whose name is shared with a country or a city. */
@@ -191,13 +208,13 @@ for (const [name, polygons] of [...lakes].sort(([a], [b]) => a.localeCompare(b))
 }
 
 const marine = await loadFeatures<{ name: string }>(FILES.seas, process.argv[2])
-for (const [label, parts] of SEAS) {
+for (const [label, parts, wiki = label] of SEAS) {
   const polygons = parts.flatMap((part) => {
     const matching = marine.filter((feature) => feature.properties.name === part)
     if (matching.length === 0) throw new Error(`${label}: no marine area named ${part}`)
     return matching.flatMap((feature) => polygonsOf(feature.geometry))
   })
-  out.push(region(Topic.SEA, label, `the ${label}`, label, polygonClipping.union(polygons[0]!, ...polygons.slice(1))))
+  out.push(region(Topic.SEA, label, `the ${label}`, wiki, polygonClipping.union(polygons[0]!, ...polygons.slice(1))))
 }
 
 const states = (await loadFeatures<StateProperties>(FILES.states, process.argv[2])).filter(
