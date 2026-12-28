@@ -478,17 +478,17 @@ changes: [docs/code-map.md](docs/code-map.md)):
 
 ## Controls
 
-| Action              | Control                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Pan / Paint / Erase | `1` / `2` / `3`, or the buttons                                                                               |
-| Fill                | `4`, or the button (a country round on the Political map, or an island round)                                 |
-| Pan while painting  | hold `Space`, or drag with the middle button                                                                  |
-| Brush size          | slider, or `[` and `]`                                                                                        |
-| Undo / redo         | `Ctrl+Z` / `Ctrl+Shift+Z` (⌘ on Mac), or the buttons                                                          |
-| Trim sea / land     | the Trim sea button: removes paint more than ~20 km from land; Trim land, in a lake or sea round, the reverse |
-| Zoom                | scroll wheel                                                                                                  |
-| Submit / next       | `Enter` (practice)                                                                                            |
-| List these keys     | `?`, or the keyboard button in the toolbar                                                                    |
+| Action             | Control                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Toolbar buttons    | `1` to `7`, from the left as shown: Pan, Paint, Erase, Clear, Trim sea, then Fill and Trim to hint when there are any |
+| Fill               | the button (a country round on the Political map, or an island round)                                                 |
+| Pan while painting | hold `Space`, or drag with the middle button                                                                          |
+| Brush size         | slider, or `[` and `]`                                                                                                |
+| Undo / redo        | `Ctrl+Z` / `Ctrl+Shift+Z` (⌘ on Mac), or the buttons                                                                  |
+| Trim sea / land    | the Trim sea button: removes paint more than ~20 km from land; Trim land, in a lake or sea round, the reverse         |
+| Zoom               | scroll wheel                                                                                                          |
+| Submit / next      | `Enter` (practice)                                                                                                    |
+| List these keys    | `?`, or the keyboard button in the toolbar                                                                            |
 
 Trim sea uses a land mask (`packages/shared/land.json`, built by
 `scripts/build-land.ts` from Natural Earth's 1:10m land and minor islands):

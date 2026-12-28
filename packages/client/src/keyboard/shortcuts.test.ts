@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, type Mock } from "vite-plus/test"
-import { listedShortcuts, runPaintKey, TOGGLE_LIST, type KeyPress } from "./shortcuts"
-import { Tool } from "../paint/tool"
+import { listedShortcuts, runPaintKey, TOGGLE_LIST, toolbarPosition, type KeyPress } from "./shortcuts"
 
 const press = (key: string, mods: Partial<KeyPress> = {}): KeyPress => ({
   key,
@@ -12,17 +11,13 @@ const press = (key: string, mods: Partial<KeyPress> = {}): KeyPress => ({
   ...mods
 })
 
-const makeTarget = ({ enabled = true, canFill = true } = {}): {
+const makeTarget = ({ enabled = true } = {}): {
   enabled: () => boolean
-  canFill: () => boolean
-  setTool: Mock<(tool: Tool) => void>
   resizeBrush: Mock<(factor: number) => void>
   undo: Mock
   redo: Mock
 } => ({
   enabled: () => enabled,
-  canFill: () => canFill,
-  setTool: vi.fn<(tool: Tool) => void>(),
   resizeBrush: vi.fn<(factor: number) => void>(),
   undo: vi.fn(),
   redo: vi.fn()
@@ -40,15 +35,6 @@ describe("the paint keys", () => {
     expect(target.undo).toHaveBeenCalledTimes(1)
   })
 
-  it("pick tools with 1 to 4, Fill only when there is one", () => {
-    const target = makeTarget()
-    for (const key of ["1", "2", "3", "4"]) runPaintKey(press(key), target)
-    expect(target.setTool.mock.calls.map(([tool]) => tool)).toEqual([Tool.PAN, Tool.PAINT, Tool.ERASE, Tool.FILL])
-    const noFill = makeTarget({ canFill: false })
-    runPaintKey(press("4"), noFill)
-    expect(noFill.setTool).not.toHaveBeenCalled()
-  })
-
   it("shrink the brush with [ and grow it with ]", () => {
     const target = makeTarget()
     runPaintKey(press("["), target)
@@ -61,9 +47,9 @@ describe("the paint keys", () => {
   it("do nothing while painting is off", () => {
     const target = makeTarget({ enabled: false })
     expect(runPaintKey(press("z", { ctrlKey: true }), target)).toBe(false)
-    expect(runPaintKey(press("2"), target)).toBe(false)
+    expect(runPaintKey(press("]"), target)).toBe(false)
     expect(target.undo).not.toHaveBeenCalled()
-    expect(target.setTool).not.toHaveBeenCalled()
+    expect(target.resizeBrush).not.toHaveBeenCalled()
   })
 
   it("leave other keys alone", () => {
@@ -74,6 +60,18 @@ describe("the paint keys", () => {
   })
 })
 
+describe("the toolbar keys", () => {
+  it("are the numbers, by position", () => {
+    expect(["1", "4", "7"].map((key) => toolbarPosition(press(key)))).toEqual([1, 4, 7])
+    expect(["0", "a", "F1", "Enter"].map((key) => toolbarPosition(press(key)))).toEqual(Array(4).fill(undefined))
+  })
+
+  it("leave the browser's own Ctrl, ⌘ and Alt with a number alone", () => {
+    for (const mod of ["ctrlKey", "metaKey", "altKey"] as const)
+      expect(toolbarPosition(press("4", { [mod]: true }))).toBeUndefined()
+  })
+})
+
 describe("the listed shortcuts", () => {
   it("list Enter, which locks in a guess and goes on from a reveal", () => {
     expect(listedShortcuts().map((shortcut) => shortcut.action)).toContain("Done / next round")
@@ -81,7 +79,7 @@ describe("the listed shortcuts", () => {
 
   it("list every paint key that works", () => {
     const listed = listedShortcuts().flatMap((shortcut) => shortcut.combos.map((combo) => combo.keys.join("+")))
-    expect(listed).toEqual(expect.arrayContaining(["1", "2", "3", "4", "[", "]", "Ctrl+Z", "Ctrl+Shift+Z", "Ctrl+Y"]))
+    expect(listed).toEqual(expect.arrayContaining(["1", "7", "[", "]", "Ctrl+Z", "Ctrl+Shift+Z", "Ctrl+Y"]))
   })
 })
 

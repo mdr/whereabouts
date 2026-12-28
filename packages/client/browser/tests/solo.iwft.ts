@@ -1,6 +1,6 @@
 // Practice mode against the Vite dev server: take a hint, open and close the
 // shortcuts card, paint two blobs,
-// undo and redo the second with the keyboard, pan with Space and press a
+// undo and redo the second with the keyboard, press toolbar buttons by number, pan with Space and press a
 // button with it, trim to the hint and undo it (which the page reports),
 // paint on the globe but not the space around it, submit, and see a score.
 // Saves screenshots.
@@ -67,6 +67,26 @@ test("solo", async ({ browser }) => {
     await practiceRoundPage.paintTools.redoWithKeyboard()
     await practiceRoundPage.map.expectYourPaintCells({ exactly: twoBlobs })
     return twoBlobs
+  })
+
+  await test.step("number keys press the toolbar's buttons in order", async () => {
+    const { paintTools, map } = practiceRoundPage
+    await paintTools.pressNumber(1)
+    await paintTools.expectSelectedTool(Tool.PAN)
+    await paintTools.pressNumber(3)
+    await paintTools.expectSelectedTool(Tool.ERASE)
+    await paintTools.pressNumber(2)
+    await paintTools.expectSelectedTool(Tool.PAINT)
+    await practiceRoundPage.shortcuts.pressQuestionMark()
+    await practiceRoundPage.shortcuts.expectOpen()
+    await paintTools.pressNumber(4)
+    await practiceRoundPage.shortcuts.pressEscape()
+    await practiceRoundPage.shortcuts.expectClosed()
+    await map.expectYourPaintCells({ exactly: back })
+    await paintTools.pressNumber(4)
+    await map.expectYourPaintCells({ exactly: 0 })
+    await paintTools.undoWithKeyboard()
+    await map.expectYourPaintCells({ exactly: back })
   })
 
   await test.step("Space and Enter on a Tabbed-to button", async () => {

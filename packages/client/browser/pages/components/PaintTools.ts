@@ -52,6 +52,11 @@ export class PaintTools extends PageObject {
     ).toHaveCount(offered ? 1 : 0)
   }
 
+  /** Presses the button in this place along the toolbar, counting from 1, by its number key. */
+  async pressNumber(position: number): Promise<void> {
+    await this.#page.keyboard.press(`${position}`)
+  }
+
   async trimToHint(): Promise<void> {
     await this.#page.getByTestId(trimToHintTestIds.trimToHintButton).click()
   }

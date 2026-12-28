@@ -2,9 +2,9 @@
  * Every keyboard shortcut, in one table: the help card lists it, and the
  * handlers match keys against it, so the two can't disagree. The paint
  * keys also say what they do; the rest act where they belong (holding
- * Space in PaintInput, Enter in useEnterKey, ? and Esc in the card).
+ * Space in PaintInput, the toolbar's numbers in PaintTools, Enter in
+ * useEnterKey, ? and Esc in the card).
  */
-import { Tool } from "../paint/tool"
 
 export type KeyPress = Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">
 
@@ -12,8 +12,6 @@ export type KeyPress = Pick<KeyboardEvent, "key" | "code" | "metaKey" | "ctrlKey
 export interface PaintKeyTarget {
   /** Painting is on: the paint keys do nothing otherwise. */
   enabled(): boolean
-  setTool(tool: Tool): void
-  canFill(): boolean
   /** Scale the brush by `factor`. */
   resizeBrush(factor: number): void
   undo(): void
@@ -34,7 +32,7 @@ export interface Shortcut {
   action: string
   combos: Combo[]
   /** Whether the combos are one per action ("/") or alternatives ("or"). */
-  sep?: "/" | "or"
+  sep?: "/" | "or" | "to"
 }
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent)
@@ -59,19 +57,17 @@ export const TOGGLE_LIST: Combo = {
   matches: (event) => event.key === "?" && !event.metaKey && !event.ctrlKey && !event.altKey
 }
 
+/** Which toolbar button a number key presses, counting from 1. */
+export const toolbarPosition = (event: KeyPress): number | undefined =>
+  /^[1-9]$/.test(event.key) && !withMod(event) && !event.altKey ? Number(event.key) : undefined
+
+const toolbarKey = (position: number): Combo => ({
+  keys: [`${position}`],
+  matches: (event) => toolbarPosition(event) === position
+})
+
 const SHORTCUTS: Shortcut[] = [
-  {
-    action: "Pan / Paint / Erase / Fill",
-    sep: "/",
-    combos: [
-      paintKey("1", (target) => target.setTool(Tool.PAN)),
-      paintKey("2", (target) => target.setTool(Tool.PAINT)),
-      paintKey("3", (target) => target.setTool(Tool.ERASE)),
-      paintKey("4", (target) => {
-        if (target.canFill()) target.setTool(Tool.FILL)
-      })
-    ]
-  },
+  { action: "Toolbar buttons, from the left", sep: "to", combos: [toolbarKey(1), toolbarKey(7)] },
   { action: "Pan while painting", sep: "or", combos: [PAN_HOLD, { keys: ["Middle-drag"], matches: () => false }] },
   {
     action: "Brush smaller / larger",

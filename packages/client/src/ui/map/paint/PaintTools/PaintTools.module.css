@@ -3,9 +3,27 @@
 .tools {
   display: flex;
   gap: 4px;
+  counter-reset: key;
 
   & button {
     padding: 8px 10px;
+  }
+}
+/* Each button's number key, where there is likely a keyboard. */
+@media (hover: hover) {
+  .tools button {
+    position: relative;
+    counter-increment: key;
+
+    &::after {
+      content: counter(key) / "";
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 10px;
+      line-height: 1;
+      opacity: 0.75;
+    }
   }
 }
 .brush {

@@ -113,8 +113,6 @@ export class PaintInput {
     }
     const keyTarget: PaintKeyTarget = {
       enabled: () => this.enabled.value,
-      setTool: (tool) => this.chooseTool(tool),
-      canFill: () => this.model.fillable.value,
       resizeBrush: (factor) => this.setBrushSize(this.brushRadius.value * factor),
       undo: () => this.model.undo(),
       redo: () => this.model.redo()
