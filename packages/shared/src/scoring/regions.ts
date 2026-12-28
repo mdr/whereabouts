@@ -14,9 +14,8 @@
  *   country's cells of area a, and m the paint's mass off the country. Off
  *   the country only the amount counts, not how it is spread: where it is
  *   is nearness's business.
- * - nearness is the kernel score (scoreRegion) under NEARNESS_KERNEL,
- *   Gaussians one to eight country radii wide, so it sees partial coverage,
- *   spill and misses by how near they are.
+ * - nearness is how far the paint off the country is from its border, in km,
+ *   by the same rule whatever the country's size (border.ts).
  *
  * Paint density is not capped: how heavily each candidate is painted is how
  * a player hedges.
@@ -58,16 +57,8 @@ import type { OutlineId } from "../ids.ts"
 import { onGrid, outlineCells, resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
 import { withoutDisputed } from "./disputed.ts"
 import { GridCells } from "./grid-cells.ts"
-import {
-  PASS_SCORE,
-  coarsenDistribution,
-  regionAnswer,
-  scoreDistribution,
-  scoreRegion,
-  type Distribution,
-  type Kernel,
-  type RegionAnswer
-} from "./scoring.ts"
+import { offPlaceCredit } from "./border.ts"
+import { PASS_SCORE, scoreDistribution, type Distribution, type Kernel } from "./scoring.ts"
 
 /** An area answer with its outline, and its disputed land's, as scoring needs it. */
 export type Area = AreaAnswer & { polygons: Outline; disputedPolygons?: Outline }
@@ -102,31 +93,15 @@ export const SHAPE_WEIGHT = 0.4
  */
 const OFF_COUNTRY_COST = 2
 
-/**
- * Gaussians 5, 10, 20 and 40 tolerances wide: one to eight country radii,
- * since a country's tolerance is a fifth of its radius. Fitted to the
- * targets in calibrate-regions.ts.
- */
-const NEARNESS_KERNEL: Kernel = {
-  id: "nearness",
-  label: "Nearness (5r, 10r, 20r, 40r)",
-  scales: [5, 10, 20, 40],
-  weights: [1 / 6, 1 / 6, 1 / 3, 1 / 3]
-}
-
 export interface AreaScore {
   score: Points
   /** Cell-by-cell comparison with the country. */
   shape: Points
-  /** Kernel score under NEARNESS_KERNEL. */
+  /** How near the paint is to the country, wherever on it. */
   nearness: Points
 }
 
-/**
- * Nearness is scored one H3 resolution coarser than the grid, with cells up
- * to half the tolerance across: far finer than its narrowest Gaussian, and
- * much faster.
- */
+/** One resolution coarser than the tolerance's: what the trim masks and spread-out places are judged on. */
 export const regionScoringResolution = (tolerance: Km): H3Resolution =>
   h3Resolution(Math.max(0, resolutionForTolerance(tolerance) - 1))
 
@@ -158,23 +133,27 @@ export const roundsOverlap = (a: ScoredAnswer, b: ScoredAnswer): boolean => {
   )
 }
 
-const answers = new Map<string, RegionAnswer>()
-
-/** The kernel-scoring answer for a question, cached per kernel. */
-const regionAnswerFor = (area: Area, k: Kernel = NEARNESS_KERNEL): RegionAnswer => {
-  const key = `${area.outline}|${k.id}`
-  let cached = answers.get(key)
-  if (!cached) {
-    cached = regionAnswer(regionCells(area, regionScoringResolution(area.tolerance)), area.tolerance, k)
-    answers.set(key, cached)
+/**
+ * 1000 for paint on the country, less the further off its border the rest is
+ * (borderCredit). The world floor is left out: shape charges for it.
+ */
+const nearnessScore = (mass: Map<H3Cell, number>, area: Area): Points => {
+  const { cells } = regionAt(area)
+  const off: [H3Cell, number][] = []
+  let total = 0
+  let credit = 0
+  for (const [cell, amount] of mass) {
+    total += amount
+    if (cells.has(cell)) credit += amount
+    else off.push([cell, amount])
   }
-  return cached
+  return total > 0 ? (1000 * (credit + offPlaceCredit(off, area))) / total : 0
 }
 
 export const scoreArea = (painted: Distribution, area: Area): AreaScore => {
-  const shape = shapeScore(paintMass(painted, area), area)
-  const coarse = coarsenDistribution(painted, regionScoringResolution(area.tolerance))
-  const nearness = scoreRegion(coarse, regionAnswerFor(area)).score
+  const mass = paintMass(painted, area)
+  const shape = shapeScore(mass, area)
+  const nearness = nearnessScore(mass, area)
   return { score: SHAPE_WEIGHT * shape + (1 - SHAPE_WEIGHT) * nearness, shape, nearness }
 }
 

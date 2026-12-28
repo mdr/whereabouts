@@ -61,8 +61,7 @@ The player's paint `p` and the country `q` are both distributions over H3
 cells: the paint's mass in each cell, and the country spread evenly by area.
 The country's tolerance `r` is a fifth of its equivalent radius,
 `R = sqrt(area / π)`: 30 km for Ireland, 65 km for Germany, 330 km for
-Brazil. It sets the scoring grid (as for points) and the nearness
-kernel's widths. Paint may be any fineness: what is finer than the grid is
+Brazil. It sets the scoring grid. Paint may be any fineness: what is finer than the grid is
 merged into it before scoring.
 
 ```
@@ -92,14 +91,17 @@ nearness. Closed forms:
 | A fraction c of the country, evenly                | 1000 − 500 (1/c − 1) |
 | Half on the country, half anywhere else            | 625                  |
 
-**Nearness** is the point rule's kernel score with the country as the answer
-(`scoreRegion`), normalised by the country's self-similarity so a big
-country sits on the same scale as a small one, under Gaussians 5, 10, 20 and
-40 tolerances wide (one, two, four and eight radii), weighted 1 : 1 : 2 : 2.
-Each Gaussian is normalised and clamped at 0 on its own (decision 3). It
-gives partial coverage, spill and misses credit by how near they are, fading
-like the point rule. It runs one H3 resolution coarser than the tolerance alone would give the grid, which
-is finer than its narrowest Gaussian.
+**Nearness** is how near the paint is to the country, in km from its border,
+by the same rule for every country (`border.ts`): paint on the country counts
+in full, and paint a distance `d` off it counts for
+
+```
+( 2^−(d/150)² + 2^−(d/600)² + 2^−(d/2400)² ) / 3        (d in km)
+```
+
+the widths of the point rule. Nearness is the average over the paint, times
+1000; the world floor is left out, since shape charges for it. So a tight
+blob scores about 280 at 500 km from any border, Brunei's or China's.
 
 A pass scores 250, as for points.
 
@@ -110,27 +112,26 @@ Indonesia, the UK, Brazil, Australia and South Africa, with synthetic paints
 built from the Natural Earth outlines; the shape moved 2R stands in for a
 neighbour):
 
-| Paint                                                             | Score                |
-| ----------------------------------------------------------------- | -------------------- |
-| Exact shape                                                       | ~999                 |
-| About 28% / half of the paint spilt round it                      | 931 / 838            |
-| 75% / half / a tenth covered                                      | 929 / 803 / 590      |
-| Half on it, half on a neighbour / far away                        | 828 / 742            |
-| 80/20 / 20/80 with a neighbour                                    | 969 / 574            |
-| A neighbour only                                                  | 457                  |
-| Solid, with a 10% / 25% / 50% wash over 4× the area               | 961 / 880 / 774      |
-| 4× the area evenly / the whole world evenly                       | 656 / 342            |
-| Moved 3.4R / 6.5R / 9.6R / to the antipode                        | 352 / 243 / 177 / 57 |
-| Brushed once / a second pass over the middle / two over the north | 975 / 960 / 927      |
+| Paint                                                             | Score              |
+| ----------------------------------------------------------------- | ------------------ |
+| Exact shape                                                       | 1000               |
+| About 28% / half of the paint spilt round it                      | 927 / 796          |
+| 75% / half / a tenth covered                                      | 939 / 820 / 600    |
+| Half on it, half on a neighbour / far away                        | 730 / 580          |
+| 80/20 / 20/80 with a neighbour                                    | 921 / 449          |
+| A neighbour only                                                  | 327                |
+| Solid, with a 10% / 25% / 50% wash over 4× the area               | 930 / 823 / 698    |
+| 4× the area evenly / the whole world evenly                       | 564 / 23           |
+| Moved 3.4R / 6.5R / 9.6R / to the antipode                        | 204 / 109 / 63 / 0 |
+| Brushed once / a second pass over the middle / two over the north | 974 / 960 / 937    |
 
-Six of the 23 targets are missed, none by more than 15 points: a neighbour
-hedge, the faintest wash and plain brushing score a little high, and a tenth
-covered a little low.
+17 of the 23 targets are missed: they were set for the rule before decision 9,
+several of them by the country's own radius, and are to be set again from
+playtesters' scores.
 
-Real wrong countries, against Germany: Poland 444, France 431, Iran 135,
-Japan 82. For France: Belgium 505, Germany 455; half France and half Germany
-816, half France and half a copy of Germany 5000 km away 713. Neighbours beat
-far countries of similar size in all seven calibration questions.
+Real wrong countries, against Germany: Poland 397, France 355, Iran 37,
+Japan 0. Neighbours beat far countries of similar size in all seven
+calibration questions.
 
 ## Decisions, in the order they were made
 
@@ -145,7 +146,7 @@ paint of the whole world would score near 1000 against Russia. Dividing by
 point rule's scale (the world evenly scores about 500) and is still proper.
 For a point, `Q = 1`, so this is exactly the point rule.
 
-This survives as the nearness score.
+This was the nearness score until decision 9.
 
 ### 2. Kernel: the game's mixture was far too lenient for shapes
 
@@ -259,23 +260,32 @@ Scoring 16 brushed paints, compacted as the client sends them, takes 57 to
 184 ms (Brazil, Canada, Germany, France, Indonesia), a little faster than
 before: the cap's sort cost more than three more Gaussians.
 
+### 9. Nearness in km from the border
+
+Nearness had been the point rule's kernel score with the country as the
+answer, normalised by its self-similarity, under Gaussians one to eight
+country radii wide. So a miss was judged by the country's size: a tight blob
+500 km off scored 117 for Brunei and 463 for China, against 250 for a pass.
+Fixed widths under the same formula were too harsh on big countries (a dab in
+the middle of China fell from 583 to between 191 and 315), as it compares the
+paint with the whole country rather than its nearest part. Distance from the
+border scores a miss alike everywhere, and needs no kernel sums.
+
 ## Known limits
 
-- **Not strictly proper.** Charging off-country paint by its amount alone,
-  and clamping each part at 0, bend the rule. Both push the way the question
-  asks: put paint on the country, and the rest near it.
+- **Not proper.** Nearness is an average over the paint, which on its own
+  would reward putting all of it on the likeliest place; shape's squares are
+  what make hedging pay, and only a little when the candidates are far apart
+  (half on the country and half far away scores about 580).
+- **Vague guesses score badly.** The whole world painted evenly scores about
+  20, below a pass, and about 500 for a point question.
 - **Partial coverage is still steep in shape.** Shape reaches 0 at a third of
-  the country covered, so a blob inside the country (about 590) beats a
-  neighbour (about 450 to 500) by less than the targets ask.
-- **Hedges with a neighbour are a little generous**, since every Gaussian is
-  at least a radius wide: half on Germany and half on Poland scores 813.
+  the country covered.
 - **Map projection.** The brush is a fixed size on screen, so painting evenly
   on screen puts more paint per km² towards the poles: an estimated 40% more at
   Germany's northern edge than its southern, and two to three times more across
   Norway or Finland. Not measured in play. On the globe the brush is one
   size on the ground across the view, so this applies to the flat map only.
-- **Different from points in one place.** The whole world painted evenly
-  scores about 300 here and about 500 for a point question.
 
 ## Flag rounds
 
@@ -387,9 +397,8 @@ comes up.
 
 ## Cost
 
-Scoring 16 brushed paints at the end of a round, compacted as the client
-sends them, takes 57 to 184 ms (Brazil, Canada, Germany, France, Indonesia),
-4 to 12 ms a paint; the whole world painted evenly about 220 ms. A coarse
+A brushed paint takes a few ms to score, and the whole world painted evenly up
+to about 140 ms (Russia). A coarse
 paint cell is split only where the country (or its disputed land) has cells
 beneath it, and stays whole elsewhere: splitting a world painted at world zoom,
 or one continent-sized cell over a lake, would mean millions of cells.
@@ -407,11 +416,10 @@ or one continent-sized cell over a lake, would mean millions of cells.
 - every country painted exactly.
 
 A few older cases have no target yet and are only reported. Anything outside
-its range is a miss, and the script exits non-zero; the rule misses 6 of the
-23 ranges, each by 15 points or less. `-- --detail` adds each
+its range is a miss, and the script exits non-zero, as it does until the targets are set again. `-- --detail` adds each
 country's own scores; naming countries (`-- Germany Chile`) runs just those.
 
-The constants to tune are `SHAPE_WEIGHT`, `OFF_COUNTRY_COST` and
-`NEARNESS_KERNEL` in `regions.ts`, and `TOLERANCE_FRACTION` in `outline.ts`, next to the build
+The constants to tune are `SHAPE_WEIGHT` and `OFF_COUNTRY_COST` in
+`regions.ts`, `WIDTHS` in `border.ts`, and `TOLERANCE_FRACTION` in `outline.ts`, next to the build
 script. `regions.test.ts` pins the main
 behaviours; update it with the numbers when a change is meant.

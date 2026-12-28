@@ -65,34 +65,6 @@ export const pairSum = (points: WeightedPoint[], tolerance: Km, exact: boolean, 
   return total
 }
 
-/**
- * Sum over i in `left`, j in `right` of p_i p_j k(x_i, y_j) between two sets
- * of patches, grouped by patch size and aggregated for wide components as in
- * pairSum.
- */
-export const crossSum = (
-  left: WeightedPoint[],
-  right: WeightedPoint[],
-  tolerance: Km,
-  exact: boolean,
-  k: Kernel
-): number => {
-  if (exact) return exactCrossSum(left, right, tolerance, k)
-  const leftGroups = groupByPatchSize(left)
-  const rightGroups = groupByPatchSize(right)
-  let total = 0
-  for (let component = 0; component < k.scales.length; component++) {
-    const width = k.scales[component]! * tolerance
-    for (const leftGroup of leftGroups) {
-      for (const rightGroup of rightGroups) {
-        const { amplitude, sum } = groupGaussSum(leftGroup, rightGroup, width, tolerance)
-        total += k.weights[component]! * amplitude * sum
-      }
-    }
-  }
-  return total
-}
-
 const exactCrossSum = (left: WeightedPoint[], right: WeightedPoint[], tolerance: Km, k: Kernel): number => {
   let total = 0
   for (const a of left) {

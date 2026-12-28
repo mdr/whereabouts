@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { crossSum, pairSum } from "./kernel-sums.ts"
+import { pairSum } from "./kernel-sums.ts"
 import { SINGLE_KERNEL, type WeightedPoint } from "./scoring.ts"
 
 // Width 100 gives a cutoff of 400 km, so the grid has 400 km cubes.
@@ -20,11 +20,5 @@ describe("kernel sums", () => {
     const points = [makePoint(0), makePoint(401)]
     expect(pairSum(points, tolerance, false, SINGLE_KERNEL)).toBeCloseTo(0.5, 12)
     expect(pairSum(points, tolerance, true, SINGLE_KERNEL)).toBeGreaterThan(0.5)
-  })
-
-  it("sums to zero when a side is empty", () => {
-    const points = [makePoint(0)]
-    expect(crossSum(points, [], tolerance, false, SINGLE_KERNEL)).toBe(0)
-    expect(crossSum([], points, tolerance, false, SINGLE_KERNEL)).toBe(0)
   })
 })

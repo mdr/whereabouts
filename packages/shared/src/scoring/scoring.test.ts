@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 import * as h3 from "../h3.ts"
 import { type H3Cell, h3Resolution } from "../h3.ts"
 import { toXyz, EARTH_RADIUS } from "../geo.ts"
-import { crossSum, pairSum } from "./kernel-sums.ts"
+import { pairSum } from "./kernel-sums.ts"
 import {
   DEFAULT_KERNEL,
   KERNELS,
@@ -10,8 +10,6 @@ import {
   SINGLE_KERNEL,
   kernelById,
   buildDistribution,
-  regionAnswer,
-  scoreRegion,
   kernel,
   scoreDistribution,
   scoreFromParts,
@@ -21,7 +19,6 @@ import {
   type Distribution,
   KernelId
 } from "./scoring.ts"
-import type { Degrees, SquareKm } from "../units.ts"
 
 const r = 100
 const answer = { lat: 27.175, lon: 78.042 } // Taj Mahal
@@ -400,88 +397,5 @@ describe("patch-aware kernel", () => {
     const a = scoreDistribution(asPatches, answer, r)
     const b = scoreDistribution(asPoints, answer, r)
     expect(Math.abs(a.score - b.score)).toBeLessThan(1)
-  })
-})
-
-describe("region answers", () => {
-  const centre = { lat: 50.5, lon: 10.5 } // central Germany
-  const tolerance = 60
-  const resolution = 4
-
-  /** Cells within `rings` of the cell at `at`: a rough disc. */
-  const discCells = (at: { lat: number; lon: number }, rings: number): H3Cell[] =>
-    h3.gridDisk(h3.latLngToCell(at.lat, at.lon, h3Resolution(resolution)), rings)
-  /** An even coat of paint on `cells`. */
-  const paint = (cells: H3Cell[]): { lat: Degrees; lon: Degrees; intensity: number; area: SquareKm; h3: H3Cell }[] =>
-    cells.map((cell) => {
-      const [lat, lon] = h3.cellToLatLng(cell)
-      return { lat, lon, intensity: 1, area: h3.cellArea(cell), h3: cell }
-    })
-  const painted = (cells: H3Cell[], floor = 0.05): Distribution => buildDistribution(paint(cells), floor)
-
-  const region = regionAnswer(discCells(centre, 10), tolerance)
-
-  it("a region of one tiny cell scores like the point rule", () => {
-    const point = regionAnswer([h3.latLngToCell(centre.lat, centre.lon, h3Resolution(10))], tolerance)
-    for (const Q of point.Q) expect(Q).toBeCloseTo(1, 4)
-    for (const offset of [0, 30, 60, 150, 400]) {
-      const d = painted(discCells(north(centre, offset), 2))
-      const [lat, lon] = h3.cellToLatLng(h3.latLngToCell(centre.lat, centre.lon, h3Resolution(10)))
-      const expected = scoreDistribution(d, { lat, lon }, tolerance).score
-      expect(Math.abs(scoreRegion(d, point).score - expected)).toBeLessThan(1)
-    }
-  })
-
-  it("painting the region exactly scores 1000, a little less with the world floor", () => {
-    expect(scoreRegion(painted(discCells(centre, 10), 0), region).score).toBeGreaterThan(999)
-    const withFloor = scoreRegion(painted(discCells(centre, 10)), region).score
-    expect(withFloor).toBeGreaterThan(950)
-    expect(withFloor).toBeLessThan(1000)
-  })
-
-  it("an even paint of the whole world scores 500 (1 + K/Q) per component, about 500", () => {
-    const { score } = scoreRegion({ points: [], floor: 1 }, region)
-    const k = region.kernel
-    const expected = k.scales.reduce((sum, scale, c) => {
-      const K = uniformKernelMean(tolerance, { ...k, scales: [scale], weights: [1] })
-      return sum + k.weights[c]! * 500 * (1 + K / region.Q[c]!)
-    }, 0)
-    expect(score).toBeCloseTo(expected, 6)
-    expect(score).toBeGreaterThan(495)
-    expect(score).toBeLessThan(560)
-  })
-
-  it("the right shape further away scores less", () => {
-    const scores = [0, 100, 250, 500, 1000, 3000].map(
-      (km) => scoreRegion(painted(discCells(north(centre, km), 10)), region).score
-    )
-    for (let i = 1; i < scores.length; i++) expect(scores[i]!).toBeLessThan(scores[i - 1]!)
-    expect(scores.at(-1)!).toBeLessThan(250) // below a pass
-  })
-
-  it("a tight blob in the middle scores below the whole shape, a bloated shape too", () => {
-    const shape = scoreRegion(painted(discCells(centre, 10)), region).score
-    const blob = scoreRegion(painted(discCells(centre, 2)), region).score
-    const bloated = scoreRegion(painted(discCells(centre, 16)), region).score
-    expect(blob).toBeLessThan(shape)
-    expect(bloated).toBeLessThan(shape)
-  })
-
-  it("honest hedging pays: with a 50/50 belief, painting both beats betting on one", () => {
-    const here = discCells(centre, 6)
-    const there = discCells(north(centre, 1500), 6)
-    const rHere = regionAnswer(here, tolerance)
-    const rThere = regionAnswer(there, tolerance)
-    const expected = (d: Distribution): number => (scoreRegion(d, rHere).score + scoreRegion(d, rThere).score) / 2
-    const both = expected(painted([...here, ...there]))
-    expect(both).toBeGreaterThan(expected(painted(here)))
-    expect(both).toBeGreaterThan(expected(painted(there)))
-  })
-
-  it("the fast cross sum matches the exact one", () => {
-    const d = painted([...discCells(north(centre, 200), 7), ...discCells(north(centre, 2500), 3)])
-    const fast = crossSum(d.points, region.points, tolerance, false, DEFAULT_KERNEL)
-    const exact = crossSum(d.points, region.points, tolerance, true, DEFAULT_KERNEL)
-    expect(Math.abs(fast - exact) / exact).toBeLessThan(2e-3)
   })
 })

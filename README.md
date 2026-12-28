@@ -459,20 +459,13 @@ changes: [docs/code-map.md](docs/code-map.md)):
     with p and q the paint's and the country's mass in each of the country's
     cells of area a, and m the paint's mass off the country. Off the country
     only the amount counts, not where it is: that is nearness's business.
-  - **nearness** is the kernel score (`scoreRegion`) under Gaussians one to
-    eight country radii wide, so it sees partial coverage, spill and misses
-    by how near they are.
+  - **nearness** gives paint on the country 1000, and the rest less the
+    further it is from the country's border, by one rule in km for every
+    country (`border.ts`), so a miss costs the same whatever the country's
+    size.
 
   Paint density is not capped: how heavily each candidate is painted is how
   a player hedges.
-
-  `scoreRegion` is the point rule with the country as the answer:
-  `1000 - 500 (B - 2A + Q) / Q` with `A = <p,q>`, `Q = <q,q>`, for each
-  Gaussian component on its own and then weighted, scores below 0 clamped. A
-  point is the case `Q = 1`; dividing by `Q` keeps a large country on the
-  same scale (an even paint of the whole world scores about 500), and each
-  component needs its own `Q`, or a wide one, which sees the country as a
-  compact blob with `Q` near 1, swamps the rest.
 
   The reveal outlines the country and frames it with the paint, and shows
   how much of the country was covered and how much of the paint was on it

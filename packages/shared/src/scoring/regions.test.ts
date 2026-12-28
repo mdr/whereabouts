@@ -188,6 +188,16 @@ describe("shape and nearness", () => {
     return [...set]
   }
 
+  it("scores the same miss alike whatever the country's size", () => {
+    const missNorth = (id: string): Points => {
+      const country = byId(id)
+      const north = Math.max(...country.polygons.flat(2).map(([, lat]) => lat))
+      const [lon] = country.polygons.flat(2).find(([, lat]) => lat === north)!
+      return scoreArea(coat([latLngToCell(north + 500 / 111.2, lon, h3Resolution(4))]), country).score
+    }
+    expect(Math.abs(missNorth("brunei-region") - missNorth("china-region"))).toBeLessThan(10)
+  })
+
   it("adds the two up: SHAPE_WEIGHT of shape, the rest nearness", () => {
     const s = scoreArea(coat(poland), germany)
     expect(s.score).toBeCloseTo(SHAPE_WEIGHT * s.shape + (1 - SHAPE_WEIGHT) * s.nearness, 9)
@@ -236,21 +246,21 @@ describe("shape and nearness", () => {
     expect(s).toBeLessThan(830)
   })
 
-  it("half on the country and half on a far one of its size scores about 750, like a 50/50 point answer", () => {
+  it("half on the country and half on a far one scores more than half marks", () => {
     const s = score(
       shares([
         [cells, 0.5],
         [regionCells(byId("japan-region"), resolution), 0.5]
       ])
     )
-    expect(s).toBeGreaterThan(700)
-    expect(s).toBeLessThan(790)
+    expect(s).toBeGreaterThan(500)
+    expect(s).toBeLessThan(620)
   })
 
-  it("a neighbour scores about half, and a hedge with it more the more paint is on the country", () => {
+  it("a neighbour scores about 400, and a hedge with it more the more paint is on the country", () => {
     const only = score(coat(poland))
-    expect(only).toBeGreaterThan(400)
-    expect(only).toBeLessThan(550)
+    expect(only).toBeGreaterThan(350)
+    expect(only).toBeLessThan(450)
     const hedges = [0.2, 0.5, 0.8].map((weight) =>
       score(
         shares([
@@ -277,7 +287,7 @@ describe("shape and nearness", () => {
         ])
       )
     expect(washed(0.1)).toBeGreaterThan(920)
-    expect(washed(0.5)).toBeGreaterThan(740)
+    expect(washed(0.5)).toBeGreaterThan(700)
     expect(washed(0.5)).toBeLessThan(washed(0.1) - 120)
   })
 
@@ -286,11 +296,10 @@ describe("shape and nearness", () => {
     const blob = gridDisk(latLngToCell(40, -100, h3Resolution(resolution - 1)), 22)
     expect(area(blob)).toBeGreaterThan(6 * area(cells))
     expect(score(coat(blob))).toBeLessThan(250)
-    // The whole world painted evenly: just above a pass.
+    // The whole world painted evenly: nearly all of it is far away.
     const world = getRes0Cells().flatMap((cell) => cellToChildren(cell, h3Resolution(2)))
     const w = score(coat(world))
-    expect(w).toBeGreaterThan(250)
-    expect(w).toBeLessThan(350)
+    expect(w).toBeLessThan(50)
   })
 
   it("uneven brushing costs little", () => {

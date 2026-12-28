@@ -22,7 +22,7 @@ import {
   type H3Cell,
   type H3Resolution
 } from "../h3.ts"
-import { CUTOFF_WIDTHS, crossSum, kernelFromSq, pairSum, patchWidthSq } from "./kernel-sums.ts"
+import { CUTOFF_WIDTHS, kernelFromSq, pairSum, patchWidthSq } from "./kernel-sums.ts"
 import { z } from "zod"
 import { EARTH_RADIUS, chordDistanceSq, toXyz, type LatLon, type Xyz } from "../geo.ts"
 import type { Degrees, Km, Points, SquareKm } from "../units.ts"
@@ -224,66 +224,6 @@ export const scoreDistribution = (
   return { score: scoreFromParts(A, B), A, B }
 }
 
-// ---- region answers ---------------------------------------------------------
-//
-// A region question ("Paint Germany") has a distribution as its answer: q,
-// the region's cells spread evenly by area. The score generalises the point
-// rule, 1000 - 500 ||p - y||^2, to 1000 - 500 ||p - q||^2 / <q,q>, taken for
-// each Gaussian component c of the kernel on its own and then weighted:
-//
-//   A_c = <p,q>_c = sum_i sum_j p_i q_j k_c(x_i, y_j)   (the point A, averaged over q)
-//   B_c = <p,p>_c                                       (unchanged)
-//   Q_c = <q,q>_c                                       (a constant per question)
-//   score = sum_c w_c max(0, 1000 - 500 (B_c - 2 A_c + Q_c) / Q_c)
-//
-// A point is a region with every Q_c = 1, where this is exactly
-// scoreFromParts. The division by Q_c is what keeps a large region on the
-// same scale: ||p - q||^2 shrinks when both are spread wide against the
-// kernel, so without it an even paint of the whole world would score near
-// 1000 for Russia. It is a fixed rescale per question and component, so the
-// rule stays proper. Each component is divided by its own Q_c: a wide one
-// sees the country as a compact blob and has Q_c near 1, so dividing the
-// total by the total Q let even a small wide weight swamp the narrow one and
-// forgive leaving much of the country out. Scores below 0 (a confident guess
-// far off, possible now that Q_c < 1) are clamped.
-
-export interface RegionAnswer {
-  /** The region's cells as patches, masses summing to 1. */
-  points: WeightedPoint[]
-  /** <q,q> for each component of the kernel, at the tolerance it was built for. */
-  Q: number[]
-  tolerance: Km
-  kernel: Kernel
-}
-
-export interface RegionScore extends ScoreBreakdown {
-  /** <q,q>, weighted over the components like A and B. */
-  Q: number
-}
-
-/** One Gaussian component of a kernel, as a kernel of its own. */
-const component = (k: Kernel, index: number): Kernel => ({
-  id: `${k.id}#${index}`,
-  label: k.label,
-  scales: [k.scales[index]!],
-  weights: [1]
-})
-
-/** Region answer from H3 cells (any mix of resolutions), weighted by area. */
-export const regionAnswer = (cells: Iterable<H3Cell>, tolerance: Km, k: Kernel = DEFAULT_KERNEL): RegionAnswer => {
-  const raw: WeightedPoint[] = []
-  let total = 0
-  for (const cell of cells) {
-    const area = cellArea(cell)
-    const [lat, lon] = cellToLatLng(cell)
-    raw.push({ xyz: toXyz({ lat, lon }), p: area, s2: HEX_VARIANCE_PER_AREA * area, cell })
-    total += area
-  }
-  const points = raw.map((point) => ({ ...point, p: point.p / total }))
-  const Q = k.scales.map((_, index) => pairSum(points, tolerance, false, component(k, index)))
-  return { points, Q, tolerance, kernel: k }
-}
-
 /**
  * Merge painted cells finer than `resolution` into their parents at `resolution`, keeping
  * their mass; coarser cells are left alone. Cells are scored as patches, so
@@ -307,28 +247,6 @@ export const coarsenDistribution = (painted: Distribution, resolution: H3Resolut
 export const cellPoint = (cell: H3Cell, p: number): WeightedPoint => {
   const [lat, lon] = cellToLatLng(cell)
   return { xyz: toXyz({ lat, lon }), p, s2: HEX_VARIANCE_PER_AREA * cellArea(cell), cell }
-}
-
-export const scoreRegion = (painted: Distribution, region: RegionAnswer, exact = false): RegionScore => {
-  const { tolerance, kernel: k } = region
-  let score = 0
-  let A = 0
-  let B = 0
-  let Q = 0
-  for (let index = 0; index < k.scales.length; index++) {
-    const kc = component(k, index)
-    const Qc = region.Q[index]!
-    // The floor against q: the uniform kernel mean is the same from every point.
-    const Ac =
-      crossSum(painted.points, region.points, tolerance, exact, kc) + painted.floor * uniformKernelMean(tolerance, kc)
-    const Bc = selfSimilarity(painted, tolerance, exact, kc)
-    const weight = k.weights[index]!
-    score += weight * Math.max(0, 1000 - (500 * (Bc - 2 * Ac + Qc)) / Qc)
-    A += weight * Ac
-    B += weight * Bc
-    Q += weight * Qc
-  }
-  return { score, A, B, Q }
 }
 
 /**
