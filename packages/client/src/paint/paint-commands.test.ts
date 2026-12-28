@@ -9,7 +9,8 @@ import { Surface } from "@whereabouts/shared/questions"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { Km } from "@whereabouts/shared/units"
 import { PaintModel } from "./paint-model"
-import { clearPaint, trimPaint, trimPaintToHint } from "./paint-commands"
+import { MapDetail } from "@whereabouts/shared/protocol/config"
+import { canTrim, clearPaint, trimPaint, trimPaintToHint } from "./paint-commands"
 import { loadLandMask, loadWaterMask } from "../data/land"
 
 const play = vi.hoisted(() => vi.fn())
@@ -30,6 +31,15 @@ const makeModel = (...at: LatLon[]): PaintModel => {
 }
 
 beforeEach(() => vi.clearAllMocks())
+
+describe("canTrim", () => {
+  it("leaves the trim out of a lake round only where the map draws no lakes", () => {
+    expect(canTrim(Surface.LAKE, MapDetail.MINIMAL)).toBe(false)
+    expect(canTrim(Surface.LAKE, MapDetail.WATER)).toBe(true)
+    expect(canTrim(Surface.SEA, MapDetail.MINIMAL)).toBe(true)
+    expect(canTrim(Surface.LAND, MapDetail.MINIMAL)).toBe(true)
+  })
+})
 
 describe("clearPaint", () => {
   it("wipes the paint with a whoosh", () => {

@@ -2,6 +2,7 @@ import { PageObject } from "../steps.ts"
 import { expect, type Page } from "@playwright/test"
 import type { Tool } from "../../../src/paint/tool.ts"
 import { paintToolsTestIds } from "../../../src/ui/map/paint/PaintTools/PaintToolsTestIds.ts"
+import { trimTestIds } from "../../../src/ui/map/paint/TrimTestIds.ts"
 import { trimToHintTestIds } from "../../../src/ui/map/paint/TrimToHint/TrimToHintTestIds.ts"
 import { byTestIdWith, expectUsable } from "../support.ts"
 import type { Ms } from "@whereabouts/shared/units"
@@ -42,6 +43,13 @@ export class PaintTools extends PageObject {
 
   async clear(): Promise<void> {
     await this.#page.getByTestId(paintToolsTestIds.clearButton).click()
+  }
+
+  async expectTrim(offered: boolean): Promise<void> {
+    await expect(
+      this.#page.getByTestId(trimTestIds.trimButton),
+      offered ? "the trim is offered" : "there is no trim"
+    ).toHaveCount(offered ? 1 : 0)
   }
 
   async trimToHint(): Promise<void> {

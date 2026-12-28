@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { MapDetail, showsLakes } from "@whereabouts/shared/protocol/config"
+import { MapDetail } from "@whereabouts/shared/protocol/config"
 import {
   RevealDetail,
   showsBorders,
@@ -23,10 +23,6 @@ describe("shown detail", () => {
     expect(shown(MapDetail.PHYSICAL)).toEqual({ water: true, terrain: true, borders: false, places: false })
     expect(shown(MapDetail.POLITICAL)).toEqual({ water: true, terrain: true, borders: true, places: false })
     expect(shown(RevealDetail.REVEAL)).toEqual({ water: true, terrain: true, borders: true, places: true })
-  })
-
-  it("draws lakes exactly where lake rounds are asked", () => {
-    for (const detail of Object.values(MapDetail)) expect(showsInlandWater(detail), detail).toBe(showsLakes(detail))
   })
 
   it("treats a level it does not know, from a stale saved setting, as minimal", () => {

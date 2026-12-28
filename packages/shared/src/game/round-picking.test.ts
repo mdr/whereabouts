@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
-import { evenMix, mixOf, MapDetail, type QuestionMix } from "../protocol/config.ts"
-import { FeatureType, QuestionType, type Question } from "../questions.ts"
+import { evenMix, mixOf, type QuestionMix } from "../protocol/config.ts"
+import { QuestionType, type Question } from "../questions.ts"
 import { pickRounds, type QuestionBank } from "./round-picking.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
-import type { QuestionId } from "../ids.ts"
 
 const OUTLINES = outlinesFrom(outlinesJson)
 const byId = (id: string): Question => CATALOGUE.find((question) => question.id === id)!
@@ -12,16 +11,14 @@ const byId = (id: string): Question => CATALOGUE.find((question) => question.id 
 const pick = ({
   catalogue = CATALOGUE,
   mix,
-  mapDetail = MapDetail.MINIMAL,
   seed = 42
 }: {
   catalogue?: readonly Question[]
   mix: QuestionMix
-  mapDetail?: MapDetail
   seed?: number
 }): Question[] => {
   const bank: QuestionBank = { catalogue, outlines: OUTLINES }
-  return pickRounds(bank, { mix, mapDetail }, seed)
+  return pickRounds(bank, { mix }, seed)
 }
 
 const ofType = (qs: Question[], type: QuestionType): Question[] => qs.filter((question) => question.type === type)
@@ -64,23 +61,10 @@ describe("pickRounds", () => {
 
   it("asks islands, lakes and seas, and US states, as many as the mix says", () => {
     const picked = pick({
-      mix: mixOf({ [QuestionType.FEATURE]: 6, [QuestionType.STATE]: 7 }),
-      mapDetail: MapDetail.WATER
+      mix: mixOf({ [QuestionType.FEATURE]: 6, [QuestionType.STATE]: 7 })
     })
     expect(ofType(picked, QuestionType.FEATURE)).toHaveLength(6)
     expect(ofType(picked, QuestionType.STATE)).toHaveLength(7)
-  })
-
-  it("asks a lake only when the map shows lakes", () => {
-    const features = CATALOGUE.filter((question) => question.type === QuestionType.FEATURE)
-    const lake = features.find((question) => question.feature === FeatureType.LAKE)!
-    const island = features.find((question) => question.feature === FeatureType.ISLAND)!
-    const asked = (mapDetail: MapDetail): QuestionId[] =>
-      pick({ catalogue: [lake, island], mix: mixOf({ [QuestionType.FEATURE]: 2 }), mapDetail }).map(
-        (question) => question.id
-      )
-    expect(asked(MapDetail.MINIMAL)).toEqual([island.id])
-    expect(asked(MapDetail.WATER).sort()).toEqual([island.id, lake.id].sort())
   })
 
   it("does not ask a place again another way", () => {

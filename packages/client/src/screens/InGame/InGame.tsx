@@ -167,7 +167,12 @@ export const InGame = ({ view }: { view: InPlayGameView }) => {
         </HudTop>
         {!practice && <InGameSide view={view} />}
         {role.type === YouRoleType.PLAYING && (
-          <PaintTools surface={surfaceOf(round.question.answer)} hint={view.you.hint} canPass={!role.locked}>
+          <PaintTools
+            surface={surfaceOf(round.question.answer)}
+            detail={view.config.mapDetail}
+            hint={view.you.hint}
+            canPass={!role.locked}
+          >
             {role.locked ? (
               <button
                 class={toolbarGrow}

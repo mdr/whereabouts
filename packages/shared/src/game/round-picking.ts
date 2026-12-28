@@ -31,7 +31,7 @@ const SALTS: Record<QuestionType, number> = {
  */
 export const pickRounds = (
   { catalogue, outlines }: QuestionBank,
-  { mix, mapDetail }: Pick<GameConfig, "mix" | "mapDetail">,
+  { mix }: Pick<GameConfig, "mix">,
   seed: number
 ): Question[] => {
   const chosen: Question[] = []
@@ -40,7 +40,7 @@ export const pickRounds = (
   QUESTION_TYPES.forEach((type) => {
     const count = mix[type]
     if (count === 0) return
-    const candidates = shuffle(poolOf(catalogue, [type], mapDetail), seed ^ SALTS[type]).filter(
+    const candidates = shuffle(poolOf(catalogue, [type]), seed ^ SALTS[type]).filter(
       (question) => !asked.has(question.place)
     )
     for (let n = 0; n < count && candidates.length > 0; n++) {

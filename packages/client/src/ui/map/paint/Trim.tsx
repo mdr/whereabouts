@@ -3,6 +3,7 @@ import { onWater, type Surface } from "@whereabouts/shared/questions"
 import { usePaint } from "../MapView/MapView"
 import { Icon } from "../../icons"
 import { trimPaint } from "../../../paint/paint-commands"
+import { trimTestIds } from "./TrimTestIds"
 import { ToolLabel } from "./ToolLabel/ToolLabel"
 
 /**
@@ -32,6 +33,7 @@ export const Trim = ({ enabled, surface }: { enabled: boolean; surface: Surface 
   }
   return (
     <button
+      data-testid={trimTestIds.trimButton}
       title={
         water
           ? "Remove paint on land, more than about 20 km from water (Undo brings it back)"

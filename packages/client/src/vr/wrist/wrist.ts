@@ -3,6 +3,7 @@
  * palm is turned up, and the right hand's ray presses it. Up rather than
  * towards the eyes: aiming the eraser across the body turns the palm to them.
  */
+import { Surface, onWater } from "@whereabouts/shared/questions"
 import {
   Group,
   Hovered,
@@ -46,8 +47,8 @@ export class WristMenu {
   private shown = false
   private noteText = ""
   private noteTimer: TimeoutHandle | undefined = undefined
-  private state: { water: boolean; hint: string | undefined; left: HintsLeft } = {
-    water: false,
+  private state: { trims: Surface | undefined; hint: string | undefined; left: HintsLeft } = {
+    trims: Surface.LAND,
     hint: undefined,
     left: HintAllowance.UNLIMITED
   }
@@ -87,11 +88,11 @@ export class WristMenu {
     object.lookAt(eyes)
   }
 
-  /** `hint`: the band used this round, in words. `left`: how many more hints there are. */
-  setState(water: boolean, hint: string | undefined, left: HintsLeft): void {
+  /** `trims`: what the trim keeps, or undefined for no trim. `hint`: the band used this round, in words. `left`: how many more hints there are. */
+  setState(trims: Surface | undefined, hint: string | undefined, left: HintsLeft): void {
     const state = this.state
-    if (state.water === water && state.hint === hint && state.left === left) return
-    this.state = { water, hint, left }
+    if (state.trims === trims && state.hint === hint && state.left === left) return
+    this.state = { trims, hint, left }
     this.apply()
   }
 
@@ -126,13 +127,14 @@ export class WristMenu {
   private apply(): void {
     const doc = this.doc
     if (!doc) return
-    const { water, hint, left } = this.state
+    const { trims, hint, left } = this.state
     const show = (id: string, on: boolean): void =>
       doc.getElementById(id)?.setProperties({ display: on ? "flex" : "none" })
     const text = (id: string, value: string): void => doc.getElementById(id)?.setProperties({ text: value })
     show("hints", hint === undefined && left !== 0 && left !== HintAllowance.NONE)
     show(WristButton.TRIM_HINT, hint !== undefined)
-    text("trimLabel", water ? "Trim land" : "Trim sea")
+    show(WristButton.TRIM, trims !== undefined)
+    text("trimLabel", trims && onWater(trims) ? "Trim land" : "Trim sea")
     text("note", this.noteText || (hint ?? hintOffer(left)))
   }
 }

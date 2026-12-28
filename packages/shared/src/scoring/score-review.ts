@@ -12,7 +12,6 @@ import { seededUnit } from "../hints.ts"
 import type { PaintLayer } from "../paint/paint.ts"
 import { AnswerType, ClueType, QuestionType, shuffle, type Outlines, type Question } from "../questions.ts"
 import { poolOf } from "../catalogue/catalogue.ts"
-import { MapDetail } from "../protocol/config.ts"
 import { guessPainter, type ReviewGuess } from "./review-painting.ts"
 import { scoreAnswer, scoredAnswer, type ScoredAnswer } from "./regions.ts"
 import { CaseQuestionType, RegionKernel, encodeCase, type CaseQuestion, type ScoringCase } from "./scoring-case.ts"
@@ -56,10 +55,7 @@ export const REVIEW_SET_SIZE = MIX.reduce((total, [, singles, pairs]) => total +
 export const reviewCases = (set: number, catalogue: readonly Question[], outlines: Outlines): ReviewCase[] => {
   const cases: ReviewCase[] = []
   MIX.forEach(([types, singles, pairs], pool) => {
-    const questions = shuffle(poolOf(catalogue, types, MapDetail.POLITICAL), set * 7919 + pool).slice(
-      0,
-      singles + pairs
-    )
+    const questions = shuffle(poolOf(catalogue, types), set * 7919 + pool).slice(0, singles + pairs)
     questions.forEach((question, i) => {
       let draws = 0
       const random = (): number => seededUnit(set, pool, i, draws++)

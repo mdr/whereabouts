@@ -1,12 +1,13 @@
 import type { ComponentChildren } from "preact"
 import type { HintBand } from "@whereabouts/shared/hints"
-import { Surface } from "@whereabouts/shared/questions"
+import type { MapDetail } from "@whereabouts/shared/protocol/config"
+import type { Surface } from "@whereabouts/shared/questions"
 import { usePaint } from "../../MapView/MapView"
 import { HudBottom } from "../../Hud/Hud"
 import styles from "./PaintTools.module.css"
 import { Tool } from "../../../../paint/tool"
 import { Icon, type IconName } from "../../../icons"
-import { clearPaint } from "../../../../paint/paint-commands"
+import { canTrim, clearPaint } from "../../../../paint/paint-commands"
 import { Shortcuts } from "../../Shortcuts/Shortcuts"
 import { ShortcutsButton } from "../../ShortcutsButton/ShortcutsButton"
 import { paintToolsTestIds } from "./PaintToolsTestIds"
@@ -46,17 +47,20 @@ const toolHint = (tool: Tool, fillType: FillType | undefined): string => {
  * whatever action buttons the screen passes in (done, next).
  *
  * `surface`: what the answer is painted on; on a lake or sea, Trim land replaces Trim sea.
+ * `detail`: what the map shows, as a trim must not give away more (see canTrim).
  * `hint`: the band of a hint taken this round, offered as a trim too.
  * `canPass`: done with nothing painted is a pass, so say what that scores.
  */
 export const PaintTools = ({
   children,
   surface,
+  detail,
   hint,
   canPass
 }: {
   children?: ComponentChildren
-  surface?: Surface
+  surface: Surface
+  detail: MapDetail
   hint?: HintBand
   canPass?: boolean
 }) => {
@@ -92,7 +96,7 @@ export const PaintTools = ({
         >
           <Icon name="trash" /> <ToolLabel>Clear</ToolLabel>
         </button>
-        <Trim enabled={enabled} surface={surface ?? Surface.LAND} />
+        {canTrim(surface, detail) && <Trim enabled={enabled} surface={surface} />}
         {hint && <TrimToHint enabled={enabled} band={hint} />}
       </div>
       <label class={styles.brush} title="Brush size ([ and ] also work)">

@@ -8,6 +8,8 @@ import { reportClientError } from "../net/client-error/report-client-error"
 import type { HintBand } from "@whereabouts/shared/hints"
 import { Surface } from "@whereabouts/shared/questions"
 import { loadLandMask, loadWaterMask } from "../data/land"
+import type { MapDetail } from "@whereabouts/shared/protocol/config"
+import { showsInlandWater } from "../map/shown-detail"
 import type { PaintModel } from "./paint-model"
 import { sound } from "../sound/sound"
 
@@ -15,6 +17,10 @@ export const clearPaint = (paint: Pick<PaintModel, "layer" | "clear">): void => 
   if (!paint.layer.isEmpty) sound.play("clear")
   paint.clear()
 }
+
+/** Trim land would show where the lakes are on a map that does not draw them. */
+export const canTrim = (surface: Surface, detail: MapDetail): boolean =>
+  surface !== Surface.LAKE || showsInlandWater(detail)
 
 /** Trim sea, or in a lake or sea round Trim land. Its mask loads on first use. */
 export const trimPaint = async (paint: Pick<PaintModel, "trimSea" | "trimLand">, surface: Surface): Promise<string> => {

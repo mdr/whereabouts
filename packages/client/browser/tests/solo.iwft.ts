@@ -18,6 +18,7 @@ test("solo", async ({ browser }) => {
   const practiceRoundPage = await test.step("a practice round gives a hint", async () => {
     const practiceRoundPage = await tab.openPractice()
     await practiceRoundPage.screenshot(shot(`1-start.png`))
+    await practiceRoundPage.paintTools.expectTrim(true)
     await practiceRoundPage.devDrawer.expectShown()
     await practiceRoundPage.expectUnlimitedHints()
     await practiceRoundPage.useHint(HintAxis.LONGITUDE)

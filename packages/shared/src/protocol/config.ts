@@ -77,9 +77,6 @@ export const MAP_DETAILS: readonly { id: MapDetail; label: string; detail: strin
 ]
 export const MapDetailSchema = z.enum(MapDetail)
 
-/** Whether the map draws lakes while guessing: lake rounds are asked only when it does. */
-export const showsLakes = (detail: MapDetail): boolean => detail !== MapDetail.MINIMAL
-
 /** Host changes to the game settings while in the lobby. */
 export const ConfigureSchema = z.object({
   roundLength: z

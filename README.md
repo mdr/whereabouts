@@ -244,8 +244,7 @@ changes: [docs/code-map.md](docs/code-map.md)):
   countries (by name) and flags (by flag): the same 194 countries with the
   same answer either way, painted whole or, for a small country, asked as a
   point (see docs/country-scoring.md), islands, lakes and seas,
-  and US states (painted whole like countries; lakes only on a map that
-  shows them). A flag round's reveal
+  and US states (painted whole like countries). A flag round's reveal
   shows the flag of the country under the pointer (tapped, on a phone), and
   under each player the country most of their paint was in ("Peru 62%",
   green when it is the answer). The default is 2 of each of the first four,
@@ -502,7 +501,8 @@ more than about 20 km from water, using a water mask
 same-sized cells wholly on land, about 150 KB gzipped, fetched on the
 first press. In a lake round a cell a quarter or more lake counts as
 water too; a sea round ignores lakes, so a Baltic blob over Finland's
-lakes is trimmed. The land mask cannot serve: its cells touch land
+lakes is trimmed. A lake round on the Minimal map has no trim, which would
+show where the undrawn lakes are. The land mask cannot serve: its cells touch land
 rather than lie wholly on it. A lake or sea painted exactly loses nothing (a test
 checks every one).
 

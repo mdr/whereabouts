@@ -337,8 +337,8 @@ same limits: under 10,000 km², or too scattered, a place is asked as a point.
 - **Lakes:** the 15 of 10,000 km² or more, and 8 famous smaller ones (Lake
   Volta, a reservoir, Athabasca, Titicaca, Nicaragua, Turkana, Issyk-Kul,
   Vänern and the Great Salt Lake), painted all the same with tolerances of 5
-  to 10 km. A lake is asked only on a map detail that draws lakes (Water and
-  up): on Minimal they are drawn as land.
+  to 10 km. They are asked on every map detail, though Minimal draws them as
+  land; there the round has no Trim land, which would show where they are.
 - **Seas:** 23 mostly closed by land, from the Mediterranean and Hudson Bay to
   the Sea of Marmara, each the union of Natural Earth's 1:10m marine areas,
   since it splits off the Gulf of Bothnia and the like. Open water still

@@ -6,7 +6,7 @@ import { AREA_TYPES, CATALOGUE, poolOf } from "@whereabouts/shared/catalogue/cat
 import { MapView } from "../../../ui/map/MapView/MapView"
 import { LoadingOutlines } from "../../../ui/map/LoadingOutlines/LoadingOutlines"
 import { useVrHold } from "../../../ui/VrButton/VrButton"
-import { soloMapDetail, soloTypes } from "../../../settings/settings"
+import { soloTypes } from "../../../settings/settings"
 import { useOutlines } from "../../../data/outlines"
 import { PracticeGame } from "../PracticeGame/PracticeGame"
 
@@ -22,5 +22,5 @@ export const Solo = () => {
         <LoadingOutlines />
       </MapView>
     )
-  return <PracticeGame pool={poolOf(CATALOGUE, types, soloMapDetail.value)} outlines={loaded ?? new Map()} />
+  return <PracticeGame pool={poolOf(CATALOGUE, types)} outlines={loaded ?? new Map()} />
 }
