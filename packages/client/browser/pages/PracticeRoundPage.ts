@@ -38,6 +38,12 @@ export class PracticeRoundPage extends Screen {
     this.shortcuts = new Shortcuts(tab.page)
   }
 
+  /** Refresh the page, which starts practice afresh. */
+  async reload(): Promise<PracticeRoundPage> {
+    await this.page.reload({ waitUntil: "load" })
+    return PracticeRoundPage.whenShown(this.tab)
+  }
+
   /** Use a hint: a band of latitude or longitude. */
   async useHint(axis: HintAxis): Promise<void> {
     await this.page.getByTestId(axis === HintAxis.LATITUDE ? hintTestIds.latitude : hintTestIds.longitude).click()

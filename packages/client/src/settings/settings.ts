@@ -12,6 +12,7 @@ import {
   type PlayerName,
   type PlayerToken
 } from "@whereabouts/shared/ids"
+import { ScoreTargetSchema } from "@whereabouts/shared/scoring/score-target"
 import { ScoreVerdictSchema } from "@whereabouts/shared/scoring/score-verdict"
 
 /** A stored value that fails `schema`, such as one an older version wrote, starts from the initial value. */
@@ -63,6 +64,15 @@ const persistedJson = <S extends z.ZodType>(key: string, schema: S, initial: z.o
   })
   return setting
 }
+
+/** An array whose unreadable entries are dropped rather than losing the rest. */
+const readableOf = <T>(schema: z.ZodType<T>): z.ZodType<T[]> =>
+  z.array(z.unknown()).transform((all) =>
+    all.flatMap((value) => {
+      const parsed = schema.safeParse(value)
+      return parsed.success ? [parsed.data] : []
+    })
+  )
 
 /** The name as last typed, which may not yet be one a game accepts (see nameToJoin). */
 export const savedName = persisted("wa.name", z.string(), "")
@@ -124,17 +134,9 @@ export const soundOn = persisted("wa.sound", z.stringbool(), true)
 export const hostSetup = persistedJson("wa.hostSetup", z.unknown(), {})
 /** The score review's set of guesses (see score-review.ts), and the verdicts given on this browser. */
 export const reviewSet = persistedJson("wa.reviewSet", z.number().int().min(1), 1)
-/** One unreadable verdict is dropped rather than losing the rest. */
-export const scoreVerdicts = persistedJson(
-  "wa.scoreVerdicts",
-  z.array(z.unknown()).transform((all) =>
-    all.flatMap((value) => {
-      const parsed = ScoreVerdictSchema.safeParse(value)
-      return parsed.success ? [parsed.data] : []
-    })
-  ),
-  []
-)
+export const scoreVerdicts = persistedJson("wa.scoreVerdicts", readableOf(ScoreVerdictSchema), [])
+/** What practice paint should have scored, saved in the dev drawer on this browser. */
+export const scoreTargets = persistedJson("wa.scoreTargets", readableOf(ScoreTargetSchema), [])
 
 const randomToken = (): PlayerToken => {
   const bytes = new Uint8Array(16)

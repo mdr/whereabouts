@@ -13,11 +13,12 @@ import { cheatLiveScore, soloKernelId } from "../../../settings/settings"
 import { usePaint } from "../../../ui/map/MapView/MapView"
 import { Cheats } from "../Cheats"
 import { LiveScore } from "../LiveScore/LiveScore"
+import { ScoreTargets } from "../ScoreTargets/ScoreTargets"
 import { RevealScore } from "../RevealScore/RevealScore"
 
 /**
  * Practice's playtest tools for the dev drawer, which need the full question: the answer and a live score
- * while painting, the revealed paint scored under any kernel, and a test case to copy. Nothing online.
+ * while painting, the revealed paint scored under any kernel, a test case to copy, and what the paint should have scored to save. Nothing online.
  */
 export const PracticeDev = ({ view }: { view: GameView }) => {
   const game = useGameService()
@@ -62,6 +63,7 @@ export const PracticeDev = ({ view }: { view: GameView }) => {
       )}
       <Cheats question={question} answer={scored} kernel={kernel} />
       {guessing && cheating && <LiveScore question={question} answer={scored} kernelId={kernel.id} />}
+      <ScoreTargets key={question.id} question={question} answer={scored} kernel={kernel} />
     </>
   )
 }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks"
-import { buildDistribution, type ChoosableKernel } from "@whereabouts/shared/scoring/scoring"
-import { scoreAnswer, type ScoredAnswer } from "@whereabouts/shared/scoring/regions"
-import { RegionKernel, encodeCase } from "@whereabouts/shared/scoring/scoring-case"
-import { caseQuestion } from "@whereabouts/shared/scoring/score-review"
-import { AnswerType, type Question } from "@whereabouts/shared/questions"
+import type { ChoosableKernel } from "@whereabouts/shared/scoring/scoring"
+import type { ScoredAnswer } from "@whereabouts/shared/scoring/regions"
+import { encodeCase } from "@whereabouts/shared/scoring/scoring-case"
+import type { Question } from "@whereabouts/shared/questions"
 import { usePaint } from "../../../ui/map/MapView/MapView"
+import { paintCase } from "../paint-case"
 import styles from "./CopyCase.module.css"
 
 /** Copies the paint and its score as text, to paste into a chat about the scoring (see scoring-case.ts). */
@@ -27,17 +27,7 @@ export const CopyCase = ({
     return () => clearTimeout(timer)
   }, [copied])
   const copy = async () => {
-    const floor = paint.floor.value
-    const { score, parts } = scoreAnswer(buildDistribution(paint.layer.toCells(), floor), answer, kernel)
-    const text = await encodeCase({
-      question: caseQuestion(question, answer),
-      kernel: answer.type === AnswerType.AREA ? RegionKernel.REGION : kernel.id,
-      floor,
-      resolution: paint.layer.resolution,
-      score,
-      parts,
-      cells: paint.layer.toRecord()
-    })
+    const text = await encodeCase(paintCase(paint, question, answer, kernel))
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)

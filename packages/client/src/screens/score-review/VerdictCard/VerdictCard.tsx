@@ -1,8 +1,8 @@
 import { ReviewCaseType, type ReviewCase } from "@whereabouts/shared/scoring/score-review"
-import type { ScoreVerdict } from "@whereabouts/shared/scoring/score-verdict"
 import { Card } from "../../../ui/Card/Card"
 import { Swatch, SwatchType } from "../../../ui/players/Swatch"
 import { onActivateKey } from "../../../keyboard/activate-key"
+import { downloadJsonLines } from "../../../ui/download-json-lines"
 import { cx } from "../../../ui/cx"
 import kit from "../../../ui/kit.module.css"
 import players from "../../../ui/players/Players.module.css"
@@ -145,7 +145,7 @@ export const VerdictCard = ({
       <div class={styles.actions}>
         <button
           type="button"
-          onClick={() => exportVerdicts(ownVerdicts)}
+          onClick={() => downloadJsonLines("score-verdicts", ownVerdicts)}
           disabled={ownVerdicts.length === 0}
           data-testid={verdictCardTestIds.exportButton}
         >
@@ -159,13 +159,4 @@ export const VerdictCard = ({
       </div>
     </Card>
   )
-}
-
-const exportVerdicts = (verdicts: ScoreVerdict[]): void => {
-  const text = verdicts.map((verdict) => JSON.stringify(verdict)).join("\n") + "\n"
-  const link = document.createElement("a")
-  link.href = URL.createObjectURL(new Blob([text], { type: "application/x-ndjson" }))
-  link.download = `score-verdicts-${new Date().toISOString().slice(0, 10)}.jsonl`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000)
 }

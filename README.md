@@ -556,6 +556,11 @@ and cell count, brush strength and world floor sliders, and connection
 diagnostics online. Players never see any of this; strength and floor are
 fixed for them.
 
+In practice the drawer also collects what scores should be: paint, type what
+that paint should score and why, and save, as many times a round as you like.
+Export downloads them all as JSON lines, each carrying its paint and score in
+the `scoring-case.ts` format. Until then they stay in the browser.
+
 In an online game the drawer's Extra players card fills a room without
 opening tabs: "Add 16 players" in the lobby seats players with no browser
 behind them, and "Extra players paint" while guessing has each of them paint a

@@ -8,6 +8,7 @@ import kit from "../../../ui/kit.module.css"
 import scoreStyles from "../../../ui/round/Score.module.css"
 import { KernelComparison } from "../KernelComparison"
 import { PartsLine } from "../PartsLine"
+import { liveScoreTestIds } from "./LiveScoreTestIds"
 import styles from "./LiveScore.module.css"
 
 const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
@@ -30,7 +31,9 @@ export const LiveScore = ({
         Answer: {question.label}, {answer.type === AnswerType.AREA ? "outlined" : "marked"} on the map.
       </p>
       <div class={scoreStyles.score}>
-        <div class={scoreStyles.big}>{Math.round(score)}</div>
+        <div class={scoreStyles.big} data-testid={liveScoreTestIds.score}>
+          {Math.round(score)}
+        </div>
         <PartsLine parts={parts} />
       </div>
       {answer.type === AnswerType.AREA && paint.settledCells.value.length > 0 && (
