@@ -100,14 +100,14 @@ Most of the items come from a few structural causes; fixing the cause settles se
 
 ### S3. Trim to hint can freeze the tab on tight landmarks after broad painting
 
-- Medium. Likely, not measured. Decision: open
+- Medium. Likely, not measured. Decision: done (1ec112f: a trim splits at most two levels)
 - `shared/src/paint/land.ts` (`keepCells`, `cellToChildren(h, target)`); called from `shared/src/hints.ts:126`
 - Landmarks with 3–5 km tolerances (Buckingham Palace, Tower Bridge, Big Ben, the Tower of London) have a finest resolution of 8. The default brush at world zoom lays resolution-3 cells; every one the 30–50 km band crosses splits into 16,807 children, several hundred thousand in all, then drawn and copied into undo history. The existing test uses a 150 km tolerance.
 - Direction: cap the split resolution relative to the band's width, or have `keep` answer inside/outside/straddling and refine only straddling cells, as `erase` does.
 
 ### S4. One very coarse painted cell expands to about 820,000 entries when scored
 
-- Medium. Expansion certain, effect on the server not measured. Decision: open
+- Medium. Expansion certain, effect on the server not measured. Decision: done (e577833)
 - `shared/src/paint/paint-wire.ts:34-56` (accepts any H3 resolution); `shared/src/scoring/regions.ts:367-392` (`paintMass`); `shared/src/scoring/disputed.ts:61`
 - Areas with a 10 km tolerance are scored at resolution 7. A resolution-0 cell overlapping one becomes 7⁷ = 823,543 strings, areas and map entries, three times per scoring (`scoreArea`, `regionFit`, `regionMisfit`). A 20-byte paint message plus Done triggers it; unlock and lock repeats it.
 - Close to "server scoring cost", declined earlier. Raised because the concern here is memory on the 512 MB machine, from one tiny message.
