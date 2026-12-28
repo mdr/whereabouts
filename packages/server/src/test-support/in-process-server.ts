@@ -4,6 +4,7 @@
  * to it or seats players directly, changes a game and reads it back, against
  * the same code players meet.
  */
+import { answerScale } from "@whereabouts/shared/questions"
 import { defaultStaticDir, createApp, type App } from "../app.ts"
 import { createLogger } from "../telemetry/telemetry.ts"
 import { LogCapture, type LogLine } from "./log-capture.ts"
@@ -258,7 +259,7 @@ export class InProcessServer {
   /** A seated player paints an even blob, `radius` across, around `at`. */
   paint(code: RoomCode, token: PlayerToken, at: LatLon, radius: Km): void {
     this.act(code, (game, now) => {
-      const { tolerance } = viewIn(game.view(token, now), Phase.GUESSING).round.question.answer
+      const tolerance = answerScale(viewIn(game.view(token, now), Phase.GUESSING).round.question.answer)
       const painted = game.setPaint(token, blobPaint(tolerance, at, radius))
       if (!painted.ok) throw new Error(`could not paint: ${painted.error}`)
     })

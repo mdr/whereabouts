@@ -1,3 +1,4 @@
+import { answerScale, POINT_SCALE } from "../questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
 import { PaintLayer, cellSpacing } from "../paint/paint.ts"
@@ -23,7 +24,7 @@ const TIMING = { startedAt: T0, roundLength: 60_000, speedBonus: false }
 
 const paintAround = (answer: ScoredAnswer, lat: number, lon: number): PaintSubmission => {
   const layer = new PaintLayer()
-  layer.stamp({ lat, lon }, answer.tolerance / 2, 1, cellSpacing(scoringResolution(answer)))
+  layer.stamp({ lat, lon }, answerScale(answer) / 2, 1, cellSpacing(scoringResolution(answer)))
   return { cells: layer.toRecord(), floor: 0.05 }
 }
 
@@ -53,7 +54,7 @@ describe("scoreRound", () => {
     expect(round.facts).toMatchObject({ type: FactsType.POINT, label: "Answer", score: round.score })
     if (round.facts.type !== FactsType.POINT) throw new Error("point facts expected")
     expect(round.facts.area).toBeGreaterThan(0)
-    expect(round.facts.point.miss).toBeLessThan(paris.tolerance)
+    expect(round.facts.point.miss).toBeLessThan(POINT_SCALE)
   })
 
   it("scores paint finer than the grid as the same paint on it", () => {
@@ -61,7 +62,7 @@ describe("scoreRound", () => {
       const resolution = scoringResolution(answer)
       const at = answer.type === AnswerType.POINT ? answer.at : answer.centre
       const layer = new PaintLayer()
-      layer.stamp(at, answer.tolerance, 1, cellSpacing(resolution))
+      layer.stamp(at, answerScale(answer), 1, cellSpacing(resolution))
       const finer = Object.fromEntries(
         Object.entries(layer.toRecord()).flatMap(([cell, intensity]) =>
           cellToChildren(h3Cell(cell), h3Resolution(resolution + 2)).map((child) => [child, intensity])
@@ -79,13 +80,12 @@ describe("scoreRound", () => {
     const round = score(paris, makeDraft(paintAround(paris, paris.at.lat + 2.7, paris.at.lon)))
     if (round.facts.type !== FactsType.POINT) throw new Error("point facts expected")
     const { spread, missCost, miss } = round.facts.point
-    expect(round.score).toBeCloseTo(420, 0)
-    expect(spread).toBeCloseTo(3.5, 1)
-    expect(missCost).toBeCloseTo(576.5, 1)
+    expect(round.score).toBeCloseTo(662.7, 1)
+    expect(spread).toBeCloseTo(2.9, 1)
+    expect(missCost).toBeCloseTo(334.4, 1)
     expect(spread + missCost + round.score).toBeCloseTo(1000, 5)
     expect(miss).toBeCloseTo(299, 0)
     expect(round.facts.point.hedged).toBe(false)
-    expect(round.facts.point.tolerance).toBe(paris.tolerance)
   })
 
   describe("painting next door to a country", () => {

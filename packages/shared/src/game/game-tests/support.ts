@@ -1,3 +1,4 @@
+import { answerScale } from "../../questions.ts"
 import { expect } from "vite-plus/test"
 import { Game } from "../game.ts"
 import { viewIn } from "../view-in.ts"
@@ -29,16 +30,16 @@ import {
 import type { LatLon } from "../../geo.ts"
 import type { H3Cell } from "../../h3.ts"
 
-const place = (label: string, at: LatLon, tolerance = 100): PlaceQuestion => ({
+const place = (label: string, at: LatLon): PlaceQuestion => ({
   type: QuestionType.PLACE,
   id: questionId(label.toLowerCase()),
   place: placeId(label.toLowerCase()),
   label,
   wiki: wikiTitle(label),
   clue: { type: ClueType.NAME, prompt: `Where is ${label}?` },
-  answer: { type: AnswerType.POINT, at, tolerance }
+  answer: { type: AnswerType.POINT, at }
 })
-export const petra = place("Petra", { lat: 30.3285, lon: 35.4444 }, 200)
+export const petra = place("Petra", { lat: 30.3285, lon: 35.4444 })
 const paris = place("Paris", { lat: 48.8566, lon: 2.3522 })
 const tokyo = place("Tokyo", { lat: 35.6762, lon: 139.6503 })
 export const pool = [petra, paris, tokyo]
@@ -83,7 +84,7 @@ export const paintAt = (
   lon: number
 ): { cells: Record<H3Cell, number>; floor: number } => {
   const layer = new PaintLayer()
-  const { tolerance } = question.answer
+  const tolerance = answerScale(question.answer)
   layer.stamp({ lat, lon }, tolerance / 2, 1, cellSpacing(resolutionForTolerance(tolerance)))
   return { cells: layer.toRecord(), floor: 0.05 }
 }

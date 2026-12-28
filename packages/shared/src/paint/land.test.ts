@@ -1,3 +1,4 @@
+import { scoringResolution } from "../scoring/scoring-grid.ts"
 import { describe, expect, it } from "vite-plus/test"
 import {
   cellToChildren,
@@ -13,23 +14,25 @@ import outlinesJson from "../../outlines.json" with { type: "json" }
 import { LandMask, trimSea } from "./land.ts"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
 import { AnswerType, QuestionType } from "../questions.ts"
-import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { regionCells, regionScoringResolution, scoredAnswer } from "../scoring/regions.ts"
 
 const mask = new LandMask(landJson)
 const at = (lat: number, lon: number, resolution: number): H3Cell => latLngToCell(lat, lon, h3Resolution(resolution))
 
 describe("land mask", () => {
-  it("keeps paint on every answer, at the resolution it is painted", () => {
+  it("keeps paint on every point answer at its scoring grid, save those further out than the mask reaches", () => {
     const answers = CATALOGUE.flatMap((question) =>
-      question.answer.type === AnswerType.POINT
-        ? [{ name: question.label, ...question.answer.at, t: question.answer.tolerance }]
-        : []
+      question.answer.type === AnswerType.POINT ? [{ name: question.label, ...question.answer.at }] : []
     )
     const trimmed = answers.filter(
-      (answer) => !mask.nearLand(at(answer.lat, answer.lon, resolutionForTolerance(answer.t)))
+      (answer) => !mask.nearLand(at(answer.lat, answer.lon, scoringResolution({ type: AnswerType.POINT })))
     )
-    expect(trimmed.map((answer) => answer.name)).toEqual([])
+    // A reef and two islets too small for Natural Earth's land.
+    expect(trimmed.map((answer) => answer.name)).toEqual([
+      "Maya Bay, Thailand",
+      "Great Barrier Reef, Queensland",
+      "Skellig Michael, County Kerry"
+    ])
   })
 
   it("keeps a whole country painted exactly", () => {

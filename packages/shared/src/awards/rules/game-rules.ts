@@ -1,3 +1,4 @@
+import { POINT_SCALE } from "../../questions.ts"
 import { greatCircleDistance } from "../../geo.ts"
 import type { PlayerId } from "../../ids.ts"
 import { FactsType, type PlayerFacts } from "../player-facts.ts"
@@ -124,8 +125,7 @@ const sharedWrongSpots = (first: PlayerFacts, second: PlayerFacts): number => {
     if (firstRound?.type !== FactsType.POINT || secondRound?.type !== FactsType.POINT) continue
     const firstPoint = firstRound.point
     const secondPoint = secondRound.point
-    if (firstPoint.missCost >= 100 && greatCircleDistance(firstPoint.spot, secondPoint.spot) < firstPoint.tolerance)
-      count++
+    if (firstPoint.missCost >= 100 && greatCircleDistance(firstPoint.spot, secondPoint.spot) < POINT_SCALE) count++
   }
   return count
 }

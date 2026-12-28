@@ -1,3 +1,4 @@
+import { answerScale } from "./questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import {
   HINT_WIDTH_TOLERANCES,
@@ -27,7 +28,8 @@ describe("hintBand", () => {
     for (const { answer } of CATALOGUE) {
       const at = answerCentre(answer)
       for (const axis of axes)
-        for (const along of [0, 0.37, 1]) expect(inHintBand(hintBand(at, answer.tolerance, axis, along), at)).toBe(true)
+        for (const along of [0, 0.37, 1])
+          expect(inHintBand(hintBand(at, answerScale(answer), axis, along), at)).toBe(true)
     }
   })
 

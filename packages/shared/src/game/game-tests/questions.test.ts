@@ -1,3 +1,5 @@
+import { answerScale } from "../../questions.ts"
+import { scoringResolution } from "../../scoring/scoring-grid.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { latLngToCell } from "../../h3.ts"
 import { type Game, ROUND_GRACE } from "../game.ts"
@@ -57,7 +59,7 @@ describe("the question mix", () => {
     check()
     game.start(tokA, now)
     while (game.phase !== Phase.RESULTS) {
-      const { tolerance } = viewIn(viewOf(game, tokA, now), Phase.GUESSING).round.question.answer
+      const tolerance = answerScale(viewIn(viewOf(game, tokA, now), Phase.GUESSING).round.question.answer)
       const layer = new PaintLayer()
       layer.stamp({ lat: 10, lon: 10 }, tolerance, 1)
       game.setPaint(tokA, { cells: layer.toRecord(), floor: 0.05 })
@@ -78,7 +80,7 @@ describe("the question mix", () => {
     const question = viewIn(viewOf(game, tokA, T0), Phase.GUESSING).round.question
     expect(outlineOf(question)).toBe("germany-region")
     expect(JSON.stringify(viewIn(viewOf(game, tokA, T0), Phase.GUESSING).round)).not.toContain("[[")
-    const resolution = resolutionForTolerance(question.answer.tolerance)
+    const resolution = resolutionForTolerance(answerScale(question.answer))
     const cells = Object.fromEntries(regionCells(areaOf(germany), resolution).map((cell) => [cell, 1]))
     expect(game.setPaint(tokA, { cells, floor: 0.05 }).ok).toBe(true)
     game.tick(T0 + 60_000 + ROUND_GRACE)
@@ -101,12 +103,12 @@ describe("the question mix", () => {
     expect(question).toEqual({
       type: QuestionType.FLAG,
       clue: { type: ClueType.FLAG, flag: "mc" },
-      answer: { type: AnswerType.POINT, tolerance: 60 }
+      answer: { type: AnswerType.POINT }
     })
     expect(promptOf(question)).toBe(FLAG_POINT_PROMPT)
     if (monaco.answer.type !== AnswerType.POINT) throw new Error("Monaco is asked as a point")
     const { at } = monaco.answer
-    const cell = latLngToCell(at.lat, at.lon, resolutionForTolerance(question.answer.tolerance))
+    const cell = latLngToCell(at.lat, at.lon, scoringResolution({ type: AnswerType.POINT }))
     expect(game.setPaint(tokA, { cells: { [cell]: 1 }, floor: 0.05 }).ok).toBe(true)
     game.tick(T0 + 60_000 + ROUND_GRACE)
     const reveal = viewIn(viewOf(game, tokB, T0 + 60_000), Phase.REVEAL).reveal

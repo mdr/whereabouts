@@ -30,11 +30,11 @@ const FINEST_RESOLUTION = h3Resolution(15)
 export const MAX_HINTS = 3
 export const DEFAULT_HINTS = 1
 
-/** A band's width, in the round's tolerances. */
+/** A band's width, in the answer's distance scales. */
 export const HINT_WIDTH_TOLERANCES = 10
 /**
- * The widest a band gets, in km. Ten tolerances of a remote island (800 km)
- * would span a third of the Pacific; a band along one axis still spreads
+ * The widest a band gets, in km. Ten tolerances of a huge country would
+ * span a third of the Pacific; a band along one axis still spreads
  * paint too thin to score well at this width.
  */
 export const MAX_HINT_WIDTH: Km = 3000

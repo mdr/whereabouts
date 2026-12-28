@@ -31,9 +31,7 @@ import {
   cellsOf,
   centroid,
   keptParts,
-  distanceKm,
   onLand,
-  pointToleranceKm,
   polygonAreaKm2,
   polygonsOf,
   regionToleranceKm,
@@ -271,10 +269,6 @@ for (const feature of states.sort((a, b) => a.properties.name.localeCompare(b.pr
   }
   const answer = centroid(all.flatMap((polygon) => cellsOf(polygon, 9)))
   if (!onLand([answer.lon, answer.lat], all)) throw new Error(`${label}: its centre is not on its land`)
-  const spread = Math.max(
-    ...all.flatMap((polygon) => polygon[0]!.map((point) => distanceKm([answer.lon, answer.lat], point)))
-  )
-  const tolerance = pointToleranceKm(area, spread, false)
   const id = `state-${slug(label)}`
   places.push({ id, label, wiki, at: answer })
   out.push({
@@ -282,9 +276,9 @@ for (const feature of states.sort((a, b) => a.properties.name.localeCompare(b.pr
     type: QuestionType.STATE,
     place: id,
     clue: { type: ClueType.NAME, prompt: `Where is ${promptName}?` },
-    answer: { type: AnswerType.POINT, tolerance }
+    answer: { type: AnswerType.POINT }
   })
-  console.log(`${label}: state, point, ${Math.round(area)} km², tolerance ${tolerance} km`)
+  console.log(`${label}: state, point, ${Math.round(area)} km²`)
 }
 
 writeQuestions([QuestionType.FEATURE, QuestionType.STATE], out, places, outlines)

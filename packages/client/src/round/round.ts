@@ -3,6 +3,7 @@
  * starting it, its detail, the Fill tool, the hint's band, and showing and
  * framing the answer at the reveal.
  */
+import { answerScale } from "@whereabouts/shared/questions"
 import { useEffect, useLayoutEffect } from "preact/hooks"
 import type { HintBand } from "@whereabouts/shared/hints"
 import type { Box, LatLon } from "@whereabouts/shared/geo"
@@ -152,6 +153,6 @@ export const frameReveal = (
   paint: GeoJSON.FeatureCollection
 ): void => {
   if (revealed.shape.type === RevealedShapeType.AREA && revealed.shape.outline)
-    camera.fitRegionAndPaint(revealed.answer, revealed.shape.outline, paint, question.answer.tolerance)
-  else camera.fitAnswerAndPaint(revealed.answer, paint, question.answer.tolerance)
+    camera.fitRegionAndPaint(revealed.answer, revealed.shape.outline, paint, answerScale(question.answer))
+  else camera.fitAnswerAndPaint(revealed.answer, paint, answerScale(question.answer))
 }

@@ -1,3 +1,4 @@
+import { POINT_SCALE } from "@whereabouts/shared/questions"
 import type { ReadonlySignal } from "@preact/signals"
 import { scoreFromParts, similarityToAnswer, type Distribution } from "@whereabouts/shared/scoring/scoring"
 import type { AnswerParts, ScoredAnswer } from "@whereabouts/shared/scoring/regions"
@@ -26,10 +27,10 @@ export const RevealScore = ({
   let hoverText: string | undefined =
     answer.type === AnswerType.AREA ? undefined : "Move the mouse over the map to see the score for other answers."
   if (hovered && answer.type === AnswerType.POINT && painted) {
-    const A = similarityToAnswer(painted, toXyz(hovered), answer.tolerance)
+    const A = similarityToAnswer(painted, toXyz(hovered), POINT_SCALE)
     const score = parts.type === AnswerType.POINT ? scoreFromParts(A, parts.B) : 0
     const distance = greatCircleDistance(hovered, answer.at)
-    hoverText = `If the answer were here: ${Math.round(score)} · ${formatDistance(distance)} from the real answer (${(distance / answer.tolerance).toFixed(1)} tolerances)`
+    hoverText = `If the answer were here: ${Math.round(score)} · ${formatDistance(distance)} from the real answer`
   }
   return (
     <Card title="Score">

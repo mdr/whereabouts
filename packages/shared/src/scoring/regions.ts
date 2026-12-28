@@ -51,7 +51,8 @@ import {
   type AreaAnswer,
   type Outline,
   type Outlines,
-  type PointAnswer
+  type PointAnswer,
+  POINT_SCALE
 } from "../questions.ts"
 import type { OutlineId } from "../ids.ts"
 import { onGrid, outlineCells, resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
@@ -214,7 +215,7 @@ export const scoreAnswer = (
     const { score, shape, nearness } = scoreArea(counted, answer)
     return { score, parts: { type: AnswerType.AREA, shape, nearness } }
   }
-  const { score, A, B } = scoreDistribution(merged, answer.at, answer.tolerance, kernel)
+  const { score, A, B } = scoreDistribution(merged, answer.at, POINT_SCALE, kernel)
   return { score, parts: { type: AnswerType.POINT, A, B } }
 }
 

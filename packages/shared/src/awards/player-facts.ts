@@ -32,7 +32,6 @@ export interface StrongestPoint {
   spread: Points
   missCost: Points
   hedged: boolean
-  tolerance: Km
 }
 
 /** The share of the paint on the country, and whether the paint was all just over the border. */

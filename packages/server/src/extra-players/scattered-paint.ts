@@ -1,6 +1,6 @@
 import { kmToDegrees, toRadians, type LatLon } from "@whereabouts/shared/geo"
 import type { PaintSubmission } from "@whereabouts/shared/protocol/views"
-import { answerCentre, type Question } from "@whereabouts/shared/questions"
+import { answerCentre, answerScale, type Question } from "@whereabouts/shared/questions"
 import { blobPaint } from "./blob-paint.ts"
 
 /** The farthest a guess lands from the answer, in tolerances. */
@@ -9,7 +9,7 @@ const MAX_LATITUDE = 85
 
 /** A blob of paint near the answer, a random distance and direction off, so a room's scores vary. */
 export const scatteredPaint = (question: Question, random: () => number): PaintSubmission => {
-  const { tolerance } = question.answer
+  const tolerance = answerScale(question.answer)
   const centre = answerCentre(question.answer)
   const distance = random() * MAX_OFFSET * tolerance
   const heading = random() * 2 * Math.PI

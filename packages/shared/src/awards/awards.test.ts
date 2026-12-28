@@ -89,7 +89,7 @@ describe("pickAwards", () => {
   it("names a confident miss, with the distance", () => {
     const miss = pointRound(
       60,
-      { spot: { lat: 0, lon: 0 }, miss: 9_400, spread: 10, missCost: 930, hedged: false, tolerance: 100 },
+      { spot: { lat: 0, lon: 0 }, miss: 9_400, spread: 10, missCost: 930, hedged: false },
       { label: "Tokyo" }
     )
     const awards = SEEDS.flatMap((seed) => pickAwards([player("a", [miss]), player("b", [round(700)])], seed))
@@ -109,7 +109,6 @@ const point = (extra: Partial<StrongestPoint>): StrongestPoint => ({
   spread: 0,
   missCost: 0,
   hedged: false,
-  tolerance: 100,
   ...extra
 })
 

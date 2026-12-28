@@ -7,7 +7,7 @@ import { MapDetail } from "@whereabouts/shared/protocol/config"
 import { type QuestionView } from "@whereabouts/shared/protocol/views"
 import { useFillTool } from "../paint/fill-tool"
 import { FillType } from "../paint/fill-target"
-import { FeatureType } from "@whereabouts/shared/questions"
+import { AnswerType, FeatureType } from "@whereabouts/shared/questions"
 import { CONTIGUOUS_STATES, UNITED_STATES, useRoundMap, type RoundPaint } from "./round"
 import { startOnPan } from "../settings/settings"
 import { RevealDetail } from "../map/shown-detail"
@@ -81,7 +81,7 @@ afterEach(() => {
 describe("useRoundMap", () => {
   it("starts a round afresh: paint reset for its answer, then the screen's start, the map cleared, the brush picked", () => {
     const { paint, start } = setup()
-    expect(paint.reset).toHaveBeenCalledWith(expect.objectContaining({ tolerance: 50 }))
+    expect(paint.reset).toHaveBeenCalledWith({ type: AnswerType.POINT })
     expect(start).toHaveBeenCalledTimes(1)
     expect(paint.reset.mock.invocationCallOrder[0]).toBeLessThan(start.mock.invocationCallOrder[0]!)
     expect(paint.gameMap.clearReveal).toHaveBeenCalled()

@@ -1,3 +1,4 @@
+import { answerScale } from "../questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { CATALOGUE } from "./catalogue.ts"
 import { AnswerType, FeatureType, QuestionType, Surface, promptOf, type FeatureQuestion } from "../questions.ts"
@@ -12,7 +13,7 @@ describe("islands, lakes, seas and US states", () => {
     for (const question of [...FEATURES, ...STATES]) {
       expect(question.label.length, question.id).toBeGreaterThan(0)
       expect(question.wiki.length, question.id).toBeGreaterThan(0)
-      expect(question.answer.tolerance, question.id).toBeGreaterThanOrEqual(5)
+      expect(answerScale(question.answer), question.id).toBeGreaterThanOrEqual(5)
       if (question.answer.type === AnswerType.AREA)
         expect(promptOf(question), question.id).toMatch(/^Paint the whole of /)
     }

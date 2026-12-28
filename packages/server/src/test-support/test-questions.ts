@@ -3,20 +3,20 @@ import { placeId, questionId, wikiTitle } from "@whereabouts/shared/ids"
 import { mixOf, type GameConfig } from "@whereabouts/shared/protocol/config"
 import { AnswerType, ClueType, QuestionType, type PlaceQuestion, type Question } from "@whereabouts/shared/questions"
 
-const place = (id: string, label: string, lat: number, lon: number, tolerance: number): PlaceQuestion => ({
+const place = (id: string, label: string, lat: number, lon: number): PlaceQuestion => ({
   type: QuestionType.PLACE,
   id: questionId(id),
   place: placeId(id),
   label,
   wiki: wikiTitle(label),
   clue: { type: ClueType.NAME, prompt: `Where is ${label}?` },
-  answer: { type: AnswerType.POINT, at: { lat, lon }, tolerance }
+  answer: { type: AnswerType.POINT, at: { lat, lon } }
 })
 
 /** Two known place names, and the real questions of the other types. */
 export const TEST_CATALOGUE: Question[] = [
-  place("petra", "Petra", 30.3285, 35.4444, 200),
-  place("paris", "Paris", 48.8566, 2.3522, 100),
+  place("petra", "Petra", 30.3285, 35.4444),
+  place("paris", "Paris", 48.8566, 2.3522),
   ...CATALOGUE.filter((question) => question.type !== QuestionType.PLACE)
 ]
 

@@ -17,8 +17,7 @@
 // the scale the region kernel was calibrated at. Outlines are simplified to
 // about SIMPLIFY_DEG (Douglas-Peucker), far finer than any tolerance, and
 // rounded to match. A smaller country is painted too when spread over islands
-// or long (spreadLand); the rest are asked as a point, with a tolerance from
-// POINT_TOLERANCE_KM, as is a country whose land the scoring cells mostly
+// or long (spreadLand); the rest are asked as a point, as is a country whose land the scoring cells mostly
 // miss (SCATTERED).
 //
 // borders.json holds every flag country's land, coarser (BORDER_SIMPLIFY_DEG,
@@ -30,7 +29,7 @@
 // (the first step from 0, 0), which gzips to about a third of plain
 // coordinates. A small or scattered country (asked as a point, on land)
 // also has near: the distance from its answer that counts as the country
-// too, since its islands are too small to hit (pointToleranceKm, from its size).
+// too, since its islands are too small to hit (pointNearKm, from its size).
 import { readFileSync, writeFileSync } from "node:fs"
 import polygonClipping from "polygon-clipping"
 import type { Box, LatLon, MultiPolygon, Polygon, Ring } from "../src/geo.ts"
@@ -46,7 +45,7 @@ import {
   islandAnswer,
   keptParts,
   distanceKm,
-  pointToleranceKm,
+  pointNearKm,
   polygonAreaKm2,
   polygonsOf,
   regionToleranceKm,
@@ -175,39 +174,6 @@ const NAMES: Record<string, NameOverride> = {
   // The outline leaves out the overseas regions (French Guiana, Réunion and the rest).
   France: { name: "European France" }
 }
-
-/**
- * A point country's tolerance, km, by place id: how hard it is to find, set
- * by hand for a UK player as the place names are (tens of km near home, up to
- * 1,000 in the Pacific). Never under the tolerance its size gives.
- */
-const POINT_TOLERANCE_KM: Record<string, number> = {
-  "vatican-city": 60,
-  monaco: 60,
-  luxembourg: 60,
-  andorra: 80,
-  liechtenstein: 80,
-  "san-marino": 80,
-  malta: 100,
-  bahrain: 200,
-  singapore: 250,
-  barbados: 300,
-  "antigua-and-barbuda": 300,
-  dominica: 300,
-  grenada: 300,
-  "saint-kitts-and-nevis": 300,
-  "saint-lucia": 300,
-  maldives: 400,
-  mauritius: 500,
-  seychelles: 500,
-  nauru: 800,
-  palau: 800,
-  tuvalu: 800,
-  "federated-states-of-micronesia": 1000,
-  kiribati: 1000,
-  "marshall-islands": 1000
-}
-
 const BORDER_SIMPLIFY_DEG = 0.05
 const BORDER_MIN_KM2 = 50
 /**
@@ -370,16 +336,11 @@ for (const feature of countries.sort((a, b) => a.properties.ADMIN.localeCompare(
     // Asked on land near the label point: a centroid could fall in the sea between islands.
     const at = names.at ?? islandAnswer(properties, all)
     const reach = Math.max(...all.flatMap((polygon) => polygon[0]!.map((point) => distanceKm([at.lon, at.lat], point))))
-    const near = pointToleranceKm(area, reach, true)
-    const handSet = POINT_TOLERANCE_KM[place.id]
-    if (handSet === undefined) throw new Error(`${label} is asked as a point: give it a POINT_TOLERANCE_KM`)
-    const tolerance = Math.max(handSet, near)
+    const near = pointNearKm(area, reach)
     place.at = at
     border.near = near
-    answer = { type: AnswerType.POINT, tolerance }
-    console.log(
-      `${label}: point (${why}), ${Math.round(area)} km², spread ${Math.round(reach)} km, tolerance ${tolerance} km (near ${near} km)`
-    )
+    answer = { type: AnswerType.POINT }
+    console.log(`${label}: point (${why}), ${Math.round(area)} km², spread ${Math.round(reach)} km, near ${near} km`)
   }
 
   const prompt =

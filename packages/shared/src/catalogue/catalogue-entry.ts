@@ -6,7 +6,6 @@
 import { z } from "zod"
 import { PlaceIdSchema, QuestionIdSchema, type PlaceId, type QuestionId } from "../ids.ts"
 import type { Place } from "./places.ts"
-import { KmSchema } from "../units.ts"
 import {
   AnswerType,
   ClueType,
@@ -39,7 +38,7 @@ export type CatalogueEntry = EntryBase &
     | { type: QuestionType.PART_OF_COUNTRY; clue: NameClue; answer: StoredAnswer }
   )
 
-const PointSchema = z.strictObject({ type: z.literal(AnswerType.POINT), tolerance: KmSchema })
+const PointSchema = z.strictObject({ type: z.literal(AnswerType.POINT) })
 const AreaSchema = z.strictObject({ type: z.literal(AnswerType.AREA) })
 const AnyAnswerSchema = z.discriminatedUnion("type", [PointSchema, AreaSchema])
 const base = { id: QuestionIdSchema, place: PlaceIdSchema }

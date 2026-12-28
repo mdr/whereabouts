@@ -316,14 +316,11 @@ Morocco includes the part Morocco controls) and in Crimea, no country is
 named. Elsewhere Natural Earth's lines of control stand (Kashmir, the Golan
 Heights).
 
-A point's answer is Natural Earth's label point. Its tolerance is set by hand
-(`POINT_TOLERANCE_KM`), as the place names' are: how hard the country is to
-find for a UK player, from 60 km (Monaco, the Vatican) to 1,000 km (the
-Marshall Islands). It is never less than the country's size gives: half its
-equivalent radius, at least 15 km, or for scattered island states a quarter of
-the greatest distance from the answer to any of their land (Kiribati 1,035 km).
-That size tolerance is also how near its answer a flag round's reveal counts
-paint as the country.
+A point's answer is Natural Earth's label point, scored on the 150 km scale
+every point has. How near it a flag round's reveal counts paint as the country
+comes from the country's size: half its equivalent radius, at least 15 km, or
+for scattered island states a quarter of the greatest distance from the answer
+to any of their land (Kiribati 1,035 km).
 
 ## Islands, lakes, seas, US states and parts of countries
 
@@ -356,8 +353,7 @@ same limits: under 10,000 km², or too scattered, a place is asked as a point.
 - **Parts of countries:** 39 territories, outlying islands and the UK
   nations, from the 1:10m map units, or admin-1 where Natural Earth has
   the place only as provinces (the Canaries, Sicily, Tasmania…). Twelve are
-  painted, from Greenland to Northern Ireland; the rest are points, an
-  archipelago's tolerance widened by its spread as for island states. The
+  painted, from Greenland to Northern Ireland; the rest are points. The
   reveal says whose each is, in words written for it ("a British Crown
   dependency"), with that country's flag. Mainland regions (Catalonia,
   Bavaria) are left out for now.

@@ -1,3 +1,4 @@
+import { POINT_SCALE } from "@whereabouts/shared/questions"
 import { useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { AnswerType, type Outlines } from "@whereabouts/shared/questions"
 import { CATALOGUE } from "@whereabouts/shared/catalogue/catalogue"
@@ -66,7 +67,7 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
   const frame = (features: GeoJSON.FeatureCollection) => {
     if (answer.type === AnswerType.AREA)
       paint.gameMap.camera.fitRegionAndPaint(answer.centre, answer.polygons, features, answer.tolerance)
-    else paint.gameMap.camera.fitAnswerAndPaint(answer.at, features, answer.tolerance)
+    else paint.gameMap.camera.fitAnswerAndPaint(answer.at, features, POINT_SCALE)
   }
   const showPair = (only: 0 | 1 | undefined) =>
     paint.showLayers(

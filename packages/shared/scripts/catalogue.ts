@@ -6,7 +6,6 @@ import type { LatLon } from "../src/geo.ts"
 import { CATALOGUE, outlinesFrom } from "../src/catalogue/catalogue.ts"
 import { AnswerType, QuestionType, type Question } from "../src/questions.ts"
 import { scoredAnswer, type Area } from "../src/scoring/regions.ts"
-import type { Km } from "../src/units.ts"
 
 export type ScoredQuestion = Area & { id: string; label: string }
 
@@ -14,7 +13,6 @@ export interface PointPlace {
   id: string
   label: string
   answer: LatLon
-  tolerance: Km
 }
 
 const outlines = outlinesFrom(JSON.parse(readFileSync(new URL("../outlines.json", import.meta.url), "utf8")))
@@ -35,8 +33,7 @@ export const PLACES: PointPlace[] = CATALOGUE.flatMap((question) =>
         {
           id: question.id,
           label: question.label,
-          answer: question.answer.at,
-          tolerance: question.answer.tolerance
+          answer: question.answer.at
         }
       ]
     : []

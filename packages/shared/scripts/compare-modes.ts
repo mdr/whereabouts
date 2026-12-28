@@ -11,6 +11,7 @@ import * as h3 from "../src/h3.ts"
 import { buildDistribution, scoreDistribution, type Distribution } from "../src/scoring/scoring.ts"
 import { resolutionForTolerance } from "../src/scoring/scoring-grid.ts"
 import { regionCells, regionFit, scoreArea } from "../src/scoring/regions.ts"
+import { POINT_SCALE } from "../src/questions.ts"
 import { COUNTRIES, PLACES, type PointPlace, type ScoredQuestion } from "./catalogue.ts"
 
 interface Part {
@@ -36,12 +37,12 @@ const fail = (what: string): never => {
 const [pointId, countryLabel] = process.argv.slice(2).filter((argument) => argument !== "--")
 const P = place(pointId ?? "paris")
 const C = country(countryLabel ?? "France")
-const resolution = h3.h3Resolution(Math.max(resolutionForTolerance(P.tolerance), resolutionForTolerance(C.tolerance)))
+const resolution = h3.h3Resolution(Math.max(resolutionForTolerance(POINT_SCALE), resolutionForTolerance(C.tolerance)))
 const area = (cells: h3.H3Cell[]): number => cells.reduce((sum, cell) => sum + h3.cellArea(cell), 0)
 const spacing = h3.edgeLength(resolution) * Math.sqrt(3)
 const cCells = regionCells(C, resolution)
 const R = Math.sqrt(area(cCells) / Math.PI)
-const r = P.tolerance
+const r = POINT_SCALE
 const rc = C.tolerance
 
 /** Paint parts [{cells, weight}], each spread evenly by area. */

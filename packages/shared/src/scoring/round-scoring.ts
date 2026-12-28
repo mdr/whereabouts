@@ -3,7 +3,7 @@ import { FactsType, type RoundFacts } from "../awards/player-facts.ts"
 import { explainPoint, isHedge } from "./explain.ts"
 import { PaintLayer } from "../paint/paint.ts"
 import { RoundGuessType, type PaintSubmission, type RoundGuess, type SpeedBonus } from "../protocol/views.ts"
-import { AnswerType } from "../questions.ts"
+import { AnswerType, POINT_SCALE } from "../questions.ts"
 import { regionMisfit, scoreAnswer, type ScoredAnswer } from "./regions.ts"
 import { onGrid } from "./scoring-grid.ts"
 import { buildDistribution, type Kernel } from "./scoring.ts"
@@ -91,15 +91,14 @@ export const scoreRound = (
     return { score, guess, ...(speed ? { speed } : {}), facts: { type: FactsType.AREA, ...base, area, region } }
   }
   if (parts.type !== AnswerType.POINT) throw new Error("area parts for a point answer")
-  const explanation = explainPoint(painted, answer.at, answer.tolerance, parts.A, parts.B, kernel)
+  const explanation = explainPoint(painted, answer.at, POINT_SCALE, parts.A, parts.B, kernel)
   const best = Math.max(explanation.best, accuracy)
   const point = {
     spot: explanation.spot,
     miss: explanation.miss,
     spread: 1000 - best,
     missCost: best - accuracy,
-    hedged: isHedge(explanation, accuracy, answer.tolerance),
-    tolerance: answer.tolerance
+    hedged: isHedge(explanation, accuracy, POINT_SCALE)
   }
   return { score, guess, ...(speed ? { speed } : {}), facts: { type: FactsType.POINT, ...base, area, point } }
 }

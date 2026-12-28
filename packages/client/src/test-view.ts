@@ -198,7 +198,7 @@ export const makeQuestionView = (
 ): QuestionViewOf<QuestionType.PLACE> => ({
   type: QuestionType.PLACE,
   clue: { type: ClueType.NAME, prompt: "Where is Kyoto?" },
-  answer: { type: AnswerType.POINT, tolerance: 50 },
+  answer: { type: AnswerType.POINT },
   ...over
 })
 
@@ -235,7 +235,7 @@ export const makeFeatureQuestionView = (
 /** A flag round, marked as a point unless the answer says otherwise. */
 export const makeFlagQuestionView = (
   flag: string,
-  answer: AnswerView = { type: AnswerType.POINT, tolerance: 20 }
+  answer: AnswerView = { type: AnswerType.POINT }
 ): QuestionViewOf<QuestionType.FLAG> => ({
   type: QuestionType.FLAG,
   clue: { type: ClueType.FLAG, flag: flagCode(flag) },
@@ -257,6 +257,6 @@ export const makeFlagQuestion = (flag: string, label: string, over: Partial<Flag
   label,
   wiki: wikiTitle(`Flag of ${label}`),
   clue: { type: ClueType.FLAG, flag: flagCode(flag) },
-  answer: { type: AnswerType.POINT, at: { lat: 0, lon: 0 }, tolerance: 100 },
+  answer: { type: AnswerType.POINT, at: { lat: 0, lon: 0 } },
   ...over
 })

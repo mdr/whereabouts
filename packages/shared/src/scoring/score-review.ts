@@ -11,7 +11,7 @@
 import { seededUnit } from "../hints.ts"
 import { compactRecord, finestResolution } from "../paint/compact.ts"
 import { PaintLayer } from "../paint/paint.ts"
-import { AnswerType, ClueType, QuestionType, shuffle, type Outlines, type Question } from "../questions.ts"
+import { AnswerType, ClueType, QuestionType, shuffle, type Outlines, type Question, answerScale } from "../questions.ts"
 import { poolOf } from "../catalogue/catalogue.ts"
 import { guessPainter, type ReviewGuess } from "./review-painting.ts"
 import { scoreAnswer, scoredAnswer, type ScoredAnswer } from "./regions.ts"
@@ -105,6 +105,6 @@ export const caseQuestion = (question: Question, answer: ScoredAnswer): CaseQues
   id: question.id,
   label: question.label,
   answer: answer.type === AnswerType.AREA ? answer.centre : answer.at,
-  tolerance: answer.tolerance,
+  tolerance: answerScale(answer),
   ...(question.clue.type === ClueType.FLAG ? { flag: question.clue.flag } : {})
 })

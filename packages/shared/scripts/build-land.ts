@@ -10,8 +10,8 @@
 // A painted cell is trimmed when its LAND_RESOLUTION cell is not in the mask. A
 // cell touching land by a sliver is kept whole, so with cells about 7 km
 // across, sea paint within roughly 7 km of land stays and the rest goes.
-// There is no further margin: answers are all on land (a test checks), so the
-// mask need not keep open sea for them.
+// There is no further margin, though a few point answers on a reef or islet
+// lie outside it (land.test.ts lists them).
 import { writeFileSync } from "node:fs"
 import { compactCells, polygonToCellsExperimental, POLYGON_TO_CELLS_FLAGS } from "h3-js"
 import { loadFeatures } from "./natural-earth.ts"

@@ -25,10 +25,11 @@ import {
   type Answer,
   type AreaAnswer,
   type PointAnswer,
-  type Question
+  type Question,
+  answerScale
 } from "../questions.ts"
 
-const pointAnswerView = ({ type, tolerance }: PointAnswer): PointAnswerView => ({ type, tolerance })
+const pointAnswerView = ({ type }: PointAnswer): PointAnswerView => ({ type })
 
 const areaAnswerView = ({ type, tolerance, outline, surface, disputed }: AreaAnswer): AreaAnswerView => ({
   type,
@@ -97,7 +98,7 @@ export const roundHintBand = (
   const { answer } = question
   const outline = answer.type === AnswerType.AREA ? outlines.get(answer.outline) : undefined
   const stretch = outline ? stretchOf(outline, axis) : undefined
-  return hintBand(answerCentre(answer), answer.tolerance, axis, unit, stretch)
+  return hintBand(answerCentre(answer), answerScale(answer), axis, unit, stretch)
 }
 
 /** A question's one picture, if it has one (each type has at most one): its photo, its flag, or its reveal's photo. */

@@ -22,10 +22,7 @@ export const TOLERANCE_FRACTION = 0.2
 export const regionToleranceKm = (area: SquareKm): Km =>
   Math.max(5, Math.round((TOLERANCE_FRACTION * Math.sqrt(area / Math.PI)) / 5) * 5)
 
-/**
- * A point's tolerance is generous, so cells sized from it alone could be
- * wider than a small country: a point's cells are at least this fine.
- */
+/** Cells sized from POINT_SCALE alone would be wider than a small country. */
 const POINT_RESOLUTION = h3Resolution(5)
 
 /** The cells whose centres fall inside the outline. */
@@ -58,7 +55,6 @@ const areaResolution = (polygons: Outline, tolerance: Km): H3Resolution => {
 
 interface PointGrid {
   type: AnswerType.POINT
-  tolerance: Km
 }
 
 interface AreaGrid {
@@ -70,11 +66,8 @@ interface AreaGrid {
 /** What sizes a question's grid. */
 export type GridAnswer = PointGrid | AreaGrid
 
-export const scoringResolution = (answer: GridAnswer): H3Resolution => {
-  if (answer.type === AnswerType.AREA) return areaResolution(answer.polygons, answer.tolerance)
-  const resolution = resolutionForTolerance(answer.tolerance)
-  return resolution < POINT_RESOLUTION ? POINT_RESOLUTION : resolution
-}
+export const scoringResolution = (answer: GridAnswer): H3Resolution =>
+  answer.type === AnswerType.AREA ? areaResolution(answer.polygons, answer.tolerance) : POINT_RESOLUTION
 
 /** The paint as it is scored: cells finer than the question's grid merged into it. */
 export const onGrid = (painted: Distribution, answer: GridAnswer): Distribution =>

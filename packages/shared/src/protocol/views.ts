@@ -32,10 +32,9 @@ export enum Phase {
   RESULTS = "RESULTS"
 }
 
-/** What players see of a point answer while guessing: how near counts, not where. */
+/** What players see of a point answer while guessing: only that it is one. */
 export interface PointAnswerView {
   type: AnswerType.POINT
-  tolerance: Km
 }
 
 /** What players see of an area answer while guessing: its outline, which the prompt or flag gives away anyway. */

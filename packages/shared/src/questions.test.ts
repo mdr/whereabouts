@@ -1,3 +1,4 @@
+import { answerScale } from "./questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import outlinesJson from "../outlines.json" with { type: "json" }
 import { CATALOGUE, PLACES, outlinesFrom } from "./catalogue/catalogue.ts"
@@ -36,7 +37,7 @@ describe("wikipediaUrl", () => {
   })
 })
 
-const point: PointAnswer = { type: AnswerType.POINT, at: { lat: 1, lon: 2 }, tolerance: 10 }
+const point: PointAnswer = { type: AnswerType.POINT, at: { lat: 1, lon: 2 } }
 const area: AreaAnswer = {
   type: AnswerType.AREA,
   outline: outlineId("somewhere"),
@@ -73,8 +74,8 @@ describe("the catalogue", () => {
       const at = answerCentre(question.answer)
       expect(Math.abs(at.lat), question.id).toBeLessThanOrEqual(90)
       expect(Math.abs(at.lon), question.id).toBeLessThanOrEqual(180)
-      expect(question.answer.tolerance, question.id).toBeGreaterThanOrEqual(1)
-      expect(question.answer.tolerance, question.id).toBeLessThanOrEqual(1500)
+      expect(answerScale(question.answer), question.id).toBeGreaterThanOrEqual(1)
+      expect(answerScale(question.answer), question.id).toBeLessThanOrEqual(1500)
       expect(promptOf(question).length, question.id).toBeGreaterThan(0)
       expect(question.label.length, question.id).toBeGreaterThan(0)
       expect(question.wiki.length, `${question.id} needs a Wikipedia article`).toBeGreaterThan(0)
@@ -100,12 +101,6 @@ describe("the catalogue", () => {
   })
 
   const places = CATALOGUE.filter((question) => question.type === QuestionType.PLACE)
-
-  it("keeps a healthy mix of scales", () => {
-    expect(places.length).toBeGreaterThanOrEqual(100)
-    expect(places.filter((question) => question.answer.tolerance <= 60).length).toBeGreaterThanOrEqual(8)
-    expect(places.filter((question) => question.answer.tolerance >= 700).length).toBeGreaterThanOrEqual(8)
-  })
 
   /**
    * Rome and Vatican City; Kinshasa and Brazzaville, across the Congo; a

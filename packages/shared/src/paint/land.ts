@@ -3,16 +3,14 @@
  * 7 km across) that touch land, compacted (land.json, built by
  * scripts/build-land.ts). A painted cell of any resolution is "near land"
  * when it overlaps the mask; trimming keeps only those, so sea paint more
- * than about 7 km from land goes. The mask holds the cell of every answer, so paint
- * on an answer is never trimmed, even one between islands (a test checks every
- * answer).
+ * than about 7 km from land goes. The mask holds the cells of every area answer, so
+ * trimming never touches one; a few point answers on a reef or islet lie further
+ * out than it reaches, and fine paint on them is trimmed (a test lists them).
  *
  * Trimming is the player's choice, like the eraser, not a free gain: a blob
  * centred on a coastal answer loses its sea side and leans inland, which the
- * point rule scores lower (Malta, painted twice its tolerance across, 899
- * down to 815 in testing; Cape Town 899 to 866), while island and flag
- * answers often gain (Palau's flag 900 to 992). Whole countries nearly
- * always gain.
+ * point rule scores lower, while island and flag answers often gain. Whole
+ * countries nearly always gain.
  */
 import {
   cellArea,

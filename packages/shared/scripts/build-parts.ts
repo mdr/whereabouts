@@ -21,11 +21,9 @@ import {
   areaOf,
   cellsOf,
   centroid,
-  distanceKm,
   islandAnswer,
   keptParts,
   onLand,
-  pointToleranceKm,
   polygonAreaKm2,
   polygonsOf,
   regionToleranceKm,
@@ -274,19 +272,15 @@ const build = ({ label, source, name = label, plural = false, wiki = label, stat
   }
   const middle = labelPoint ?? centroid(polygons.flatMap((polygon) => cellsOf(polygon, 9)))
   const at = islandAnswer({ LABEL_X: middle.lon, LABEL_Y: middle.lat }, polygons)
-  const reach = Math.max(
-    ...polygons.flatMap((polygon) => polygon[0]!.map((point) => distanceKm([at.lon, at.lat], point)))
-  )
-  const tolerance = pointToleranceKm(area, reach, polygons.length > 1)
   places.push({ id, label, wiki, partOf, at, area: undefined })
   out.push({
     id,
     type: QuestionType.PART_OF_COUNTRY,
     place: id,
     clue: { type: ClueType.NAME, prompt: `Where ${plural ? "are" : "is"} ${name}?` },
-    answer: { type: AnswerType.POINT, tolerance }
+    answer: { type: AnswerType.POINT }
   })
-  console.log(`${label}: point, ${polygons.length} part(s), ${Math.round(area)} km², tolerance ${tolerance} km`)
+  console.log(`${label}: point, ${polygons.length} part(s), ${Math.round(area)} km²`)
 }
 
 const mapUnits: Feature<MapUnitProperties>[] = await loadFeatures(FILES.mapUnits, process.argv[2])

@@ -12,6 +12,7 @@
  * Starts its own server unless given --url; then the server's numbers come
  * from --probe-url, if it runs server-probe.ts with PROBE_PORT set.
  */
+import { answerScale } from "@whereabouts/shared/questions"
 import { fork, type ChildProcess } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
@@ -61,7 +62,7 @@ const askedIn = (question: QuestionView): Asked => {
   )
   const outline = outlineOf(question.answer)
   return {
-    tolerance: question.answer.tolerance,
+    tolerance: answerScale(question.answer),
     answer: asked && answerCentre(asked.answer),
     outline: outline === undefined ? undefined : BANK.outlines.get(outline)
   }
@@ -192,7 +193,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 1100))
     await fetchSamples()
 
-    console.log(`\nround ${round + 1}: ${question.type}, tolerance ${question.answer.tolerance} km`)
+    console.log(`\nround ${round + 1}: ${question.type}, scale ${answerScale(question.answer)} km`)
     console.log(
       `  painting — ${uploads.length} uploads in ${((lockedAt - paintFrom) / 1000).toFixed(0)} s; final paints ${formatSummary(summarise(plans.map((plan) => plan.uploads.at(-1)?.cells ?? 0)), " cells")}`
     )

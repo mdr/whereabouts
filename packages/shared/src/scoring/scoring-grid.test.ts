@@ -30,6 +30,6 @@ describe("scoringResolution", () => {
   })
 
   it("scores a point on cells no coarser than resolution 5", () => {
-    expect(scoringResolution({ type: AnswerType.POINT, tolerance: 500 })).toBe(5)
+    expect(scoringResolution({ type: AnswerType.POINT })).toBe(5)
   })
 })

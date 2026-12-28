@@ -30,7 +30,7 @@ export const PaintDev = () => {
         format={(value) => `${Math.round(value * 100)}%`}
       />
       <p class={kit.hint}>
-        Tolerance {formatDistance(paint.tolerance.value)} · {stats.size} cells
+        Scale {formatDistance(paint.scale.value)} · {stats.size} cells
         {stats.size > 0 && (
           <> ({stats.resolutionCounts.map(([resolution, count]) => `resolution ${resolution}: ${count}`).join(", ")})</>
         )}

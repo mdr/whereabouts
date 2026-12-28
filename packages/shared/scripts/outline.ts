@@ -197,23 +197,18 @@ export const slug = (text: string): string =>
     .replace(/^-|-$/g, "")
 
 /**
- * The tolerance of a country asked as a point, km: POINT_TOLERANCE_FRACTION
- * of its equivalent radius, and at least MIN_POINT_TOLERANCE_KM. A small or
+ * How near a point country's answer counts as the country (borders.json), km:
+ * NEAR_FRACTION of its equivalent radius, and at least MIN_NEAR_KM. A small or
  * scattered country's islands can lie far apart (Kiribati, the Bahamas), so
- * for those it is at least SPREAD_FRACTION of its spread: the greatest distance from the
- * answer to any of its land. Rounded to 5 km. At half the radius, painting
- * the country evenly scores about 890, a tight blob at its centre about 990,
- * and a neighbour's area two radii away about 640.
+ * for those it is at least SPREAD_FRACTION of its spread: the greatest distance
+ * from the answer to any of its land. Rounded to 5 km.
  */
-const POINT_TOLERANCE_FRACTION = 0.5
+const NEAR_FRACTION = 0.5
 const SPREAD_FRACTION = 0.25
-const MIN_POINT_TOLERANCE_KM = 15
-export const pointToleranceKm = (areaKm2: number, spreadKm: number, islands: boolean): number => {
-  const tolerance = Math.max(
-    POINT_TOLERANCE_FRACTION * Math.sqrt(areaKm2 / Math.PI),
-    islands ? SPREAD_FRACTION * spreadKm : 0
-  )
-  return Math.max(MIN_POINT_TOLERANCE_KM, Math.round(tolerance / 5) * 5)
+const MIN_NEAR_KM = 15
+export const pointNearKm = (areaKm2: number, spreadKm: number): number => {
+  const near = Math.max(NEAR_FRACTION * Math.sqrt(areaKm2 / Math.PI), SPREAD_FRACTION * spreadKm)
+  return Math.max(MIN_NEAR_KM, Math.round(near / 5) * 5)
 }
 
 /** Land all within this of its centre is a blob a player clicks: asked as a point, however it is shaped. */

@@ -21,7 +21,7 @@ describe("revealedFromQuestion", () => {
       label: "kyoto",
       wiki: wikiTitle("kyoto"),
       clue: { type: ClueType.NAME, prompt: "Where is kyoto?" },
-      answer: { type: AnswerType.POINT, at: { lat: 35, lon: 135.8 }, tolerance: 50 }
+      answer: { type: AnswerType.POINT, at: { lat: 35, lon: 135.8 } }
     }
     expect(revealedFromQuestion(kyoto, new Map())).toMatchObject({
       label: "kyoto",

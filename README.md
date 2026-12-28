@@ -260,7 +260,8 @@ changes: [docs/code-map.md](docs/code-map.md)):
   never show while guessing. Practice remembers its own choice, set under
   the Practise button. The host also sets hints per player (0 to 3, default
   1): a hint shades a band of latitude or longitude the answer lies in,
-  about ten tolerances wide, with the answer away from its edges. A band
+  about ten of the answer's distance scales wide (1,500 km for a point), with
+  the answer away from its edges. A band
   narrows one direction only (painting a whole band right round the world
   scores about 525, against 250 for a pass), so knowing where along it to
   look still counts. One per round at most, so two bands never box the
@@ -342,14 +343,12 @@ changes: [docs/code-map.md](docs/code-map.md)):
   is asked: its name, its article, its point, its area and its flag, so "Where is
   Albania?", "Paint the whole of Albania" and Albania's flag share one. Each
   question has a clue (a Wikimedia Commons photo, a name, or the place's
-  flag) and an answer: the place's point with a tolerance in km, or its area
+  flag) and an answer: the place's point, or its area
   painted whole, whose outline is in `outlines.json`. Landmarks are asked by photo ("Where is this?"), places by
   name ("Where is Yaren?"). The place set is capital cities and major world
-  and UK cities, with tolerances calibrated for a UK
-  player: tens of km for the British Isles and near neighbours, around
-  100 km for European cities, 200 km for the most famous
-  cities elsewhere (New York, Tokyo, Sydney), a few hundred for other
-  cities further afield, up to 1,000 km for Pacific capitals. A prompt never names the country or region: a name shared by
+  and UK cities. Every point answer is scored on one distance scale, 150 km
+  (`POINT_SCALE`), whatever the place; a painted place's tolerance comes from
+  its area. A prompt never names the country or region: a name shared by
   two well-known places is told apart some other way ("Where is Tripoli,
   the capital city?"). Countries are asked by name in country rounds, not here. Every text answer was checked against
   the coordinates on its English Wikipedia article, and `questions.test.ts` guards ids,
@@ -392,16 +391,16 @@ changes: [docs/code-map.md](docs/code-map.md)):
   compacted to 6,000 cells, merging whole sets of seven sibling cells first and
   then the finest level at a time.
 - **Scoring grid** (`src/scoring/scoring-grid.ts`): each question is scored on
-  one resolution, a cell edge at most a quarter of its tolerance (resolution 5
-  or finer for a point), and for a painted place fine enough to give it at
-  least 200 cells, as a scattered place's tolerance comes from its total land.
+  one resolution: 5 for every point; for a painted place a cell edge at most a
+  quarter of its tolerance, and fine enough to give it at least 200 cells, as a scattered place's tolerance comes from its total land.
   Finer paint is merged into it first, so games,
   practice, the score review and the scripts score it alike.
 - **World floor** spreads a chosen share of the mass evenly over the whole
   planet. Its kernel integrals have a closed form, so it costs no cells.
 - **Scoring** (`src/scoring/scoring.ts`) is the Gaussian-kernel proper scoring rule
   from the design note: `score = 500 (1 + 2A - B)` with
-  `k(a,b) = 2^-(d/r)^2` and `d` the chord distance on the Earth sphere.
+  `k(a,b) = 2^-(d/r)^2`, `d` the chord distance on the Earth sphere and `r`
+  the answer's distance scale (below, its tolerance).
   Games and practice both use a mixture of that Gaussian at `r`, `4r` and
   `16r` with equal weights (`DEFAULT_KERNEL`), so a confident guess a few
   tolerances off still earns partial credit (818 at one tolerance, 631 at
@@ -502,9 +501,10 @@ fetched on the first press. Most sea paint within 10 km of land stays,
 and none beyond about 20 km does. It is one undoable step and says
 how much it removed. A trim splits a painted cell at most two levels down, and
 no finer than the mask; finer paint is kept or dropped whole. It is the
-player's choice, not a free gain: a blob
-centred on a coastal answer loses its sea side and can score lower (up to
-about 85 points in testing), while island answers often gain.
+player's choice, not a free gain: a blob centred on a coastal answer loses its
+sea side and can score lower, while island answers often gain. A few point
+answers on a reef or islet lie further out than the mask reaches, so trimming
+removes fine paint on them.
 
 In a lake or sea round the button is Trim land instead: it removes paint
 more than about 20 km from water, using a water mask
@@ -575,7 +575,7 @@ the `scoring-case.ts` format. Until then they stay in the browser.
 In an online game the drawer's Extra players card fills a room without
 opening tabs: "Add 16 players" in the lobby seats players with no browser
 behind them, and "Extra players paint" while guessing has each of them paint a
-blob near the answer (up to three tolerances off, so scores vary) and lock in.
+blob near the answer (up to three distance scales off, so scores vary) and lock in.
 It calls `POST /api/dev/players`, which the server registers only when
 `DEV_TOOLS=1`: set by the server's `dev` script, never in production.
 

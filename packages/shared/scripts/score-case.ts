@@ -12,7 +12,7 @@ import { PaintLayer } from "../src/paint/paint.ts"
 import { KERNELS, buildDistribution, scoreDistribution } from "../src/scoring/scoring.ts"
 import { regionFit, scoreArea } from "../src/scoring/regions.ts"
 import { areaOf, questionById } from "./catalogue.ts"
-import { AnswerType } from "../src/questions.ts"
+import { AnswerType, POINT_SCALE } from "../src/questions.ts"
 import { onGrid } from "../src/scoring/scoring-grid.ts"
 import { CaseQuestionType, decodeCase } from "../src/scoring/scoring-case.ts"
 
@@ -47,8 +47,8 @@ if (caseQuestion.type === CaseQuestionType.REGION) {
   console.log(`coverage ${fixed(fit.coverage * 100)}%, precision ${fixed(fit.precision * 100)}%`)
 } else {
   for (const kernel of KERNELS) {
-    const merged = onGrid(painted, { type: AnswerType.POINT, tolerance: caseQuestion.tolerance })
-    const rescored = scoreDistribution(merged, caseQuestion.answer, caseQuestion.tolerance, kernel)
+    const merged = onGrid(painted, { type: AnswerType.POINT })
+    const rescored = scoreDistribution(merged, caseQuestion.answer, POINT_SCALE, kernel)
     console.log(
       `now: ${fixed(rescored.score).padStart(7)} A=${fixed(rescored.A, 4)} B=${fixed(rescored.B, 4)}  ${kernel.id}${kernel.id === scoringCase.kernel ? " (copied with)" : ""}`
     )

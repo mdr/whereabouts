@@ -3,6 +3,7 @@
  * server to answer, expectations say what the player sees. The protocol level
  * is `wire`, for tests about the protocol itself.
  */
+import { answerScale } from "@whereabouts/shared/questions"
 import { ClientTopic } from "@whereabouts/shared/protocol/client-messages"
 import type { GameConfig } from "@whereabouts/shared/protocol/config"
 import { GameEntryType, type GameEntry } from "@whereabouts/shared/protocol/ticket"
@@ -134,7 +135,7 @@ export class TestPlayer {
 
   /** Paint an even blob around a place, by default as wide as the question's tolerance. */
   async paintAt(at: LatLon, radius?: Km): Promise<PaintSubmission> {
-    const { tolerance } = viewIn(this.view, Phase.GUESSING).round.question.answer
+    const tolerance = answerScale(viewIn(this.view, Phase.GUESSING).round.question.answer)
     return this.paint(blobPaint(tolerance, at, radius ?? tolerance / 2))
   }
 

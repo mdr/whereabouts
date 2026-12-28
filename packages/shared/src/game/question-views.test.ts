@@ -26,7 +26,7 @@ describe("questionView", () => {
       expect(Object.keys(view.answer).sort(), question.id).toEqual(
         question.answer.type === AnswerType.AREA
           ? [...(question.answer.disputed ? ["disputed"] : []), "outline", "surface", "tolerance", "type"]
-          : ["tolerance", "type"]
+          : ["type"]
       )
       expect(JSON.stringify(view), question.id).not.toContain(`"${question.label}"`)
     }

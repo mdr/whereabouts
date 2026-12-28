@@ -3,6 +3,7 @@
  * changes (PaintView) and painted there with the brush (PaintInput). Screens
  * configure it and read its signals; it never knows about game phases.
  */
+import type { ScaledAnswer } from "@whereabouts/shared/questions"
 import type { Signal } from "@preact/signals"
 import type { CssColour } from "@whereabouts/shared/colours"
 import type { PaintLayer } from "@whereabouts/shared/paint/paint"
@@ -52,7 +53,7 @@ export class PaintController extends PaintModel {
     return change
   }
 
-  override reset(answer: { tolerance: Km }): void {
+  override reset(answer: ScaledAnswer): void {
     super.reset(answer)
     this.view.draw()
   }

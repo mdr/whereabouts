@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi, type Mock } from "vite-plus/test"
 import { wikiTitle } from "@whereabouts/shared/ids"
-import type { Outline } from "@whereabouts/shared/questions"
+import { POINT_SCALE, type Outline } from "@whereabouts/shared/questions"
 import { RevealedShapeType } from "./revealed-shape"
 import { frameReveal, showAnswer, type RevealedAnswer } from "./round"
 import { makeCountryQuestionView, makeQuestionView } from "../test-view"
@@ -45,7 +45,7 @@ describe("frameReveal", () => {
     const camera = fakeCamera()
     const a = revealed()
     frameReveal(camera, place, a, paint)
-    expect(camera.fitAnswerAndPaint).toHaveBeenCalledWith(a.answer, paint, 50)
+    expect(camera.fitAnswerAndPaint).toHaveBeenCalledWith(a.answer, paint, POINT_SCALE)
     expect(camera.fitRegionAndPaint).not.toHaveBeenCalled()
   })
 

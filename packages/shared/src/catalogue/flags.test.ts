@@ -1,9 +1,10 @@
+import { POINT_SCALE } from "../questions.ts"
+import { scoringResolution } from "../scoring/scoring-grid.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { insidePolygon } from "../geo.ts"
 import { cellArea, cellToLatLng, gridDisk, latLngToCell } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 import { CATALOGUE, isFlagQuestion, outlinesFrom } from "./catalogue.ts"
-import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { buildDistribution, scoreDistribution, type Distribution } from "../scoring/scoring.ts"
 import {
   AnswerType,
@@ -28,7 +29,6 @@ describe("flag questions", () => {
       expect(question.wiki.length, question.id).toBeGreaterThan(0)
       if (question.answer.type === AnswerType.AREA)
         expect(OUTLINES.has(question.answer.outline), question.id).toBe(true)
-      else expect(question.answer.tolerance, question.id).toBeGreaterThanOrEqual(15)
     }
   })
 
@@ -62,16 +62,15 @@ describe("flag questions", () => {
     expect(promptOf(flag("de"))).toBe(FLAG_AREA_PROMPT)
     expect(promptOf(flag("mc"))).toBe(FLAG_POINT_PROMPT)
     expect(flag("mc").label).toBe("Monaco")
-    expect(flag("mc").answer.tolerance).toBe(60)
   })
 
   it("score a tight paint on a point country's answer highly, and a far one low", () => {
     for (const code of ["lu", "sg", "va", "ki"]) {
       const { answer } = flag(code)
       if (answer.type !== AnswerType.POINT) throw new Error(`${code} is painted whole`)
-      const { at, tolerance } = answer
+      const { at } = answer
       const lat: number = at.lat
-      const resolution = resolutionForTolerance(tolerance)
+      const resolution = scoringResolution(answer)
       const blob = (lat: number, lon: number): Distribution =>
         buildDistribution(
           gridDisk(latLngToCell(lat, lon, resolution), 2).map((cell) => {
@@ -80,8 +79,8 @@ describe("flag questions", () => {
           }),
           0.05
         )
-      expect(scoreDistribution(blob(lat, at.lon), at, tolerance).score, code).toBeGreaterThan(900)
-      expect(scoreDistribution(blob(-lat, at.lon + 180), at, tolerance).score, code).toBeLessThan(320)
+      expect(scoreDistribution(blob(lat, at.lon), at, POINT_SCALE).score, code).toBeGreaterThan(900)
+      expect(scoreDistribution(blob(-lat, at.lon + 180), at, POINT_SCALE).score, code).toBeLessThan(320)
     }
   })
 })

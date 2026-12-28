@@ -3,6 +3,7 @@
  * islands the Fill tool has filled, and the trims. Knows nothing of the map: the paint
  * controller draws it and feeds it strokes.
  */
+import { answerScale, type ScaledAnswer } from "@whereabouts/shared/questions"
 import { batch, computed, signal, type ReadonlySignal } from "@preact/signals"
 import { FILL_DENSITY } from "@whereabouts/shared/paint/fill"
 import { paintBlobs } from "@whereabouts/shared/paint/blobs"
@@ -77,8 +78,8 @@ export class PaintModel {
   readonly settledBlobs = following(this.settledVersion, () => paintBlobs(this.layer))
   /** The tool of the stroke being held, or undefined; drives the spray and eraser sounds. */
   readonly stroking = signal<StrokeTool | undefined>(undefined)
-  /** The current question's tolerance (used by dev tooling). */
-  readonly tolerance = signal<Km>(100)
+  /** The current question's distance scale (used by dev tooling). */
+  readonly scale = signal<Km>(100)
   private readonly _fillType = signal<FillType | undefined>(undefined)
   /** What the Fill tool fills, when it is offered (see `offerFill`). */
   readonly fillType: ReadonlySignal<FillType | undefined> = this._fillType
@@ -131,14 +132,15 @@ export class PaintModel {
   }
 
   /** Start a fresh layer for a question. */
-  reset({ tolerance }: { tolerance: Km }): void {
+  reset(answer: ScaledAnswer): void {
+    const scale = answerScale(answer)
     this.telemetry.logger.info(WEB_LOG_CODES.paint.reset, "paint started afresh", {
       hadPaint: !this._layer.isEmpty,
       undoSteps: this.undoStack.length,
-      toleranceKm: tolerance
+      scaleKm: scale
     })
     batch(() => {
-      this.tolerance.value = tolerance
+      this.scale.value = scale
       this._layer = new PaintLayer()
       this.fills = new Map()
       this.version.value++

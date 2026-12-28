@@ -80,8 +80,17 @@ export type Clue = PhotoClue | NameClue | FlagClue
 export interface PointAnswer {
   type: AnswerType.POINT
   at: LatLon
-  tolerance: Km
 }
+
+/** The distance scale every point answer is scored with, the same for all so none hints at its place's size. */
+export const POINT_SCALE: Km = 150
+
+/** What an answer, or what players see of one, says of its scale. */
+export type ScaledAnswer = Pick<PointAnswer, "type"> | Pick<AreaAnswer, "type" | "tolerance">
+
+/** The distance scale an answer is scored with: a point's, or the area's own tolerance. */
+export const answerScale = (answer: ScaledAnswer): Km =>
+  answer.type === AnswerType.AREA ? answer.tolerance : POINT_SCALE
 
 /** The place's area. */
 export interface AreaAnswer {

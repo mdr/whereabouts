@@ -1,3 +1,5 @@
+import { answerScale } from "../questions.ts"
+import { scoringResolution } from "../scoring/scoring-grid.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { cellToParent, getResolution, type H3Cell, h3Resolution, latLngToCell } from "../h3.ts"
 import bordersJson from "../../borders.json" with { type: "json" }
@@ -21,7 +23,7 @@ const flag = (code: string): FlagQuestion => flags.find((question) => question.c
 const fillAndScore = (code: string, finestResolution?: number): { score: number; cells: H3Cell[] } => {
   const question = flag(code)
   const a = scoredAnswer(question.answer, outlines)
-  const resolution = finestResolution ?? resolutionForTolerance(a.tolerance)
+  const resolution = finestResolution ?? scoringResolution(a)
   const shape: FillShape =
     a.type === AnswerType.AREA
       ? { type: FillShapeType.OUTLINE, outline: a.polygons, answer: a.centre }
@@ -56,7 +58,7 @@ describe("countryFill", () => {
   it("fills a country round at its own resolution, uncompacted, so it draws without gaps", () => {
     // Compacted, a parent hexagon is turned from its children and left gaps.
     const bulgaria = CATALOGUE.find((question) => question.id === "bulgaria-region")!.answer
-    const resolution = resolutionForTolerance(bulgaria.tolerance)
+    const resolution = resolutionForTolerance(answerScale(bulgaria))
     const cells = countryFill(
       {
         type: FillShapeType.OUTLINE,

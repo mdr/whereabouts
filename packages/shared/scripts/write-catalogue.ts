@@ -24,7 +24,7 @@ export interface StoredQuestion {
   type: QuestionType
   place: string
   clue: PhotoClue | NameClue | { type: ClueType.FLAG }
-  answer: { type: AnswerType; tolerance?: number }
+  answer: { type: AnswerType }
 }
 
 interface StoredArea {

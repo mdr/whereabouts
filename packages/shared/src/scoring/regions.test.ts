@@ -1,3 +1,4 @@
+import { POINT_SCALE } from "../questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import {
   cellArea,
@@ -399,7 +400,7 @@ describe("scoreAnswer", () => {
     })
 
     const place = pointOf("Paris")
-    const point = scoreDistribution(painted, place.at, place.tolerance, DEFAULT_KERNEL)
+    const point = scoreDistribution(painted, place.at, POINT_SCALE, DEFAULT_KERNEL)
     expect(scoreAnswer(painted, place, DEFAULT_KERNEL)).toEqual({
       score: point.score,
       parts: { type: AnswerType.POINT, A: point.A, B: point.B }

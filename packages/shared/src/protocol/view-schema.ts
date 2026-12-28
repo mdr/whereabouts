@@ -33,7 +33,7 @@ const LatLonSchema = z.strictObject({ lat: DegreesSchema, lon: DegreesSchema })
 const PhotoClueViewSchema = z.strictObject({ type: z.literal(ClueType.PHOTO), image: CommonsFileSchema })
 const NameClueViewSchema = z.strictObject({ type: z.literal(ClueType.NAME), prompt: z.string() })
 const FlagClueViewSchema = z.strictObject({ type: z.literal(ClueType.FLAG), flag: FlagCodeSchema })
-const PointAnswerViewSchema = z.strictObject({ type: z.literal(AnswerType.POINT), tolerance: KmSchema })
+const PointAnswerViewSchema = z.strictObject({ type: z.literal(AnswerType.POINT) })
 const AreaAnswerViewSchema = z.strictObject({
   type: z.literal(AnswerType.AREA),
   tolerance: KmSchema,

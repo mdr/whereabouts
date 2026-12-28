@@ -1,7 +1,7 @@
 import { EARTH_RADIUS, greatCircleDistance, toDegrees, toRadians, type LatLon } from "../geo.ts"
 import { cellArea, cellToLatLng } from "../h3.ts"
 import { PaintLayer, cellSpacing } from "../paint/paint.ts"
-import { AnswerType, answerCentre, shuffle, type PointAnswer } from "../questions.ts"
+import { AnswerType, answerCentre, shuffle, type PointAnswer, answerScale } from "../questions.ts"
 import type { Degrees, Km, SquareKm } from "../units.ts"
 import { insideRegion, regionCells, type Area, type ScoredAnswer } from "./regions.ts"
 import { GuessType } from "./score-verdict.ts"
@@ -82,7 +82,7 @@ const painting = (
   blob: (tolerancesAway: number, tolerancesAcross: number, strength?: number) => void
 } => {
   const between = (low: number, high: number): number => low + (high - low) * random()
-  const tolerance = answer.tolerance
+  const tolerance = answerScale(answer)
   const layer = new PaintLayer()
   const minSpacing = cellSpacing(scoringResolution(answer))
   /** A rough patch `tolerancesAcross` tolerances across, `tolerancesAway` tolerances from the answer in a random direction. */
