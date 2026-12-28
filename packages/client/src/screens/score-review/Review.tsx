@@ -10,7 +10,7 @@ import {
   scoreGuess
 } from "@whereabouts/shared/scoring/score-review"
 import type { ScoreVerdict } from "@whereabouts/shared/scoring/score-verdict"
-import { kernelById } from "@whereabouts/shared/scoring/scoring"
+import { DEFAULT_KERNEL } from "@whereabouts/shared/scoring/scoring"
 import { usePaint } from "../../ui/map/MapView/MapView"
 import { CardPlace, QuestionCard } from "../../ui/round/question/QuestionCard/QuestionCard"
 import { Answer } from "../../ui/round/question/Answer/Answer"
@@ -18,7 +18,7 @@ import { HeaderNote, Hud, HudBottom, HudHeader, HudRight, HudTop } from "../../u
 import { ScoreCard } from "../../ui/round/ScoreCard"
 import { isTyping } from "../../keyboard/keys"
 import { RevealDetail } from "../../map/shown-detail"
-import { reviewSet, scoreVerdicts, soloKernelId } from "../../settings/settings"
+import { reviewSet, scoreVerdicts } from "../../settings/settings"
 import { scoreReviewTestIds } from "./ScoreReview/ScoreReviewTestIds"
 import { VerdictCard, type Choice } from "./VerdictCard/VerdictCard"
 import { PAIR_COLOURS } from "./pair-colours"
@@ -58,10 +58,9 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
     () => (reviewCase.type === ReviewCaseType.SINGLE ? [reviewCase.guess] : reviewCase.guesses),
     [reviewCase]
   )
-  const kernel = kernelById(soloKernelId.value)
   const scores = useMemo(
-    () => guesses.map((guess) => scoreGuess(answer, guess.layer, kernel).score),
-    [guesses, answer, kernel]
+    () => guesses.map((guess) => scoreGuess(answer, guess.layer, DEFAULT_KERNEL).score),
+    [guesses, answer]
   )
 
   const frame = (features: GeoJSON.FeatureCollection) => {
@@ -119,7 +118,7 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
         guess: reviewCase.guess.type,
         verdict: choice,
         ...(shouldBe.trim() !== "" && Number.isFinite(target) ? { shouldBe: target } : {}),
-        case: await guessCase(question, answer, reviewCase.guess.layer, kernel)
+        case: await guessCase(question, answer, reviewCase.guess.layer, DEFAULT_KERNEL)
       }
     } else {
       const [first, second] = reviewCase.guesses
@@ -129,8 +128,8 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
         guesses: [first.type, second.type],
         prefer: choice,
         cases: [
-          await guessCase(question, answer, first.layer, kernel),
-          await guessCase(question, answer, second.layer, kernel)
+          await guessCase(question, answer, first.layer, DEFAULT_KERNEL),
+          await guessCase(question, answer, second.layer, DEFAULT_KERNEL)
         ]
       }
     }
@@ -171,7 +170,7 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
         {reviewCase.type === ReviewCaseType.SINGLE && (
           <ScoreCard
             score={Math.round(scores[0]!)}
-            label={answer.type === AnswerType.AREA ? "scored on shape and nearness" : `scored with ${kernel.label}`}
+            label={answer.type === AnswerType.AREA ? "scored on shape and nearness" : "scored on nearness"}
             testIds={{ score: scoreReviewTestIds.score }}
           />
         )}

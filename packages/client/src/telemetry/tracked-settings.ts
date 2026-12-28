@@ -4,7 +4,6 @@ import {
   cheatLiveScore,
   globeView,
   headsetPassthrough,
-  soloKernelId,
   soloMapDetail,
   soloTypes,
   soundOn,
@@ -13,7 +12,6 @@ import {
 
 enum TrackedSetting {
   LIVE_SCORE = "LIVE_SCORE",
-  PRACTICE_SCORING = "PRACTICE_SCORING",
   PRACTICE_TYPES = "PRACTICE_TYPES",
   PRACTICE_MAP_DETAIL = "PRACTICE_MAP_DETAIL",
   ALL_FLAGS = "ALL_FLAGS",
@@ -26,7 +24,6 @@ enum TrackedSetting {
 /** The device settings a player changes, by the name analytics gives each. */
 export const TRACKED_SETTINGS: Record<TrackedSetting, ReadonlySignal<unknown>> = {
   [TrackedSetting.LIVE_SCORE]: cheatLiveScore,
-  [TrackedSetting.PRACTICE_SCORING]: soloKernelId,
   [TrackedSetting.PRACTICE_TYPES]: soloTypes,
   [TrackedSetting.PRACTICE_MAP_DETAIL]: soloMapDetail,
   [TrackedSetting.ALL_FLAGS]: allFlags,

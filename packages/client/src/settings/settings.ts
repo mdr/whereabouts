@@ -1,7 +1,6 @@
 /** Per-browser preferences and identity, persisted where it makes sense. */
 import { effect, signal, type Signal } from "@preact/signals"
 import { z } from "zod"
-import { DEFAULT_KERNEL, KernelIdSchema } from "@whereabouts/shared/scoring/scoring"
 import { MapDetailSchema, MapDetail } from "@whereabouts/shared/protocol/config"
 import { QuestionType } from "@whereabouts/shared/questions"
 import {
@@ -77,17 +76,6 @@ const readableOf = <T>(schema: z.ZodType<T>): z.ZodType<T[]> =>
 /** The name as last typed, which may not yet be one a game accepts (see nameToJoin). */
 export const savedName = persisted("wa.name", z.string(), "")
 export const cheatLiveScore = persisted("wa.cheat", z.stringbool(), true)
-/**
- * Practice scores with the same kernel as games unless the dev drawer picks
- * another. A new key: "wa.kernel" was written on every visit while practice
- * defaulted to the single Gaussian, so its value says nothing about a choice.
- */
-export const soloKernelId = persisted("wa.practiceKernel", oldEnumValue(KernelIdSchema), DEFAULT_KERNEL.id)
-try {
-  localStorage.removeItem("wa.kernel")
-} catch {
-  /* storage unavailable */
-}
 /** The types practice asked when it offered one pool at a time, by that pool's old name. */
 const oldPracticeTypes = (): QuestionType[] | undefined => {
   const pools: Record<string, QuestionType[]> = {

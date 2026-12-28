@@ -3,7 +3,7 @@ import { playerName } from "@whereabouts/shared/ids"
 import type { Outlines, Question } from "@whereabouts/shared/questions"
 import { PracticeGameService } from "../../../game-service/practice-game-service"
 import { GameServiceProvider } from "../../../game-service/use-game-service"
-import { nameToJoin, savedName, soloKernelId, soloMapDetail } from "../../../settings/settings"
+import { nameToJoin, savedName, soloMapDetail } from "../../../settings/settings"
 import { GameScreen } from "../../GameScreen/GameScreen"
 import { useTelemetry } from "../../../telemetry/use-telemetry"
 
@@ -16,7 +16,6 @@ export const PracticeGame = ({ pool, outlines }: { pool: Question[]; outlines: O
         pool,
         outlines,
         mapDetail: soloMapDetail.value,
-        kernelId: soloKernelId.value,
         name: nameToJoin(savedName.value) ?? playerName("You"),
         telemetry
       })

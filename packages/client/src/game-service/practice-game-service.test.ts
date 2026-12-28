@@ -8,7 +8,7 @@ import { MapDetail } from "@whereabouts/shared/protocol/config"
 import { Phase, type GuessingGameView } from "@whereabouts/shared/protocol/views"
 import { promptOf, shuffle, type PlaceQuestion } from "@whereabouts/shared/questions"
 import { YouRoleType } from "@whereabouts/shared/roles"
-import { PASS_SCORE, KernelId } from "@whereabouts/shared/scoring/scoring"
+import { PASS_SCORE } from "@whereabouts/shared/scoring/scoring"
 import { FakeClock } from "@whereabouts/shared/test-support/fake-clock"
 import { PracticeGameService, type PracticeOptions } from "./practice-game-service"
 import { ConnectionStatus } from "./connection-state"
@@ -23,7 +23,6 @@ const makePracticeGameService = (
     pool,
     outlines: new Map(),
     mapDetail: MapDetail.MINIMAL,
-    kernelId: KernelId.SINGLE,
     name: playerName("Alice"),
     telemetry: testTelemetry(),
     seed: SEED,

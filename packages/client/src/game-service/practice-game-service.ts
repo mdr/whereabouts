@@ -19,7 +19,6 @@ import type { ConfigurePatch, MapDetail } from "@whereabouts/shared/protocol/con
 import { Phase, type GameView, type PaintSubmission } from "@whereabouts/shared/protocol/views"
 import { shuffle, type Outlines, type Question } from "@whereabouts/shared/questions"
 import type { Role } from "@whereabouts/shared/roles"
-import type { KernelId } from "@whereabouts/shared/scoring/scoring"
 import type { Instant, Ms } from "@whereabouts/shared/units"
 import { ConnectionStatus, type ConnectionState } from "./connection-state"
 import { GameMode } from "./game-mode"
@@ -31,7 +30,6 @@ export interface PracticeOptions {
   pool: readonly Question[]
   outlines: Outlines
   mapDetail: MapDetail
-  kernelId: KernelId
   name: PlayerName
   telemetry: Telemetry
   clock?: Clock
@@ -171,13 +169,13 @@ export class PracticeGameService implements GameService {
   timeUntil = (at: Instant): Ms => at - this.clock.now()
 
   private newGame(code: RoomCode): Game {
-    const { pool, outlines, mapDetail, kernelId } = this.options
+    const { pool, outlines, mapDetail } = this.options
     this.questions = shuffle([...pool], this.seed)
     return new Game(
       code,
       { catalogue: pool, outlines },
       {
-        config: { roundLength: undefined, hints: undefined, mapDetail, kernelId },
+        config: { roundLength: undefined, hints: undefined, mapDetail },
         seed: this.seed,
         questions: this.questions
       }

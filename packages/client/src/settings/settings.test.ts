@@ -3,7 +3,6 @@ import type * as Settings from "./settings"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { MapDetail } from "@whereabouts/shared/protocol/config"
 import { QuestionType } from "@whereabouts/shared/questions"
-import { KernelId } from "@whereabouts/shared/scoring/scoring"
 import { GuessType } from "@whereabouts/shared/scoring/score-verdict"
 
 /** The settings as a page loading with these values stored would read them. */
@@ -16,10 +15,9 @@ const settingsWith = async (stored: Record<string, string>): Promise<typeof Sett
 afterEach(() => localStorage.clear())
 
 describe("settings stored by older builds", () => {
-  it("read a map detail and kernel saved in lower case", async () => {
-    const settings = await settingsWith({ "wa.mapDetail": "political", "wa.practiceKernel": "multi-weighted" })
+  it("read a map detail saved in lower case", async () => {
+    const settings = await settingsWith({ "wa.mapDetail": "political" })
     expect(settings.soloMapDetail.value).toBe(MapDetail.POLITICAL)
-    expect(settings.soloKernelId.value).toBe(KernelId.MULTI_WEIGHTED)
   })
 
   it("turn the old practice pool into the types it asked", async () => {

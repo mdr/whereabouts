@@ -218,16 +218,6 @@
   border-bottom: 1px solid var(--divider);
   font-variant-numeric: tabular-nums;
 }
-.compare {
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.compare li {
-  border-bottom: none;
-  padding: 2px 0;
-}
-
 /* A score's parts, side by side. */
 .parts {
   display: flex;

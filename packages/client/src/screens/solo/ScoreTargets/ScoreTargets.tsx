@@ -1,7 +1,6 @@
 import { useState } from "preact/hooks"
 import type { Question } from "@whereabouts/shared/questions"
 import type { ScoredAnswer } from "@whereabouts/shared/scoring/regions"
-import type { ChoosableKernel } from "@whereabouts/shared/scoring/scoring"
 import { encodeCase } from "@whereabouts/shared/scoring/scoring-case"
 import { scoreTargets } from "../../../settings/settings"
 import { Card } from "../../../ui/Card/Card"
@@ -12,15 +11,7 @@ import { scoreTargetsTestIds } from "./ScoreTargetsTestIds"
 import styles from "./ScoreTargets.module.css"
 
 /** Collects what playtesters think their paint should score, to export for tuning the scoring. */
-export const ScoreTargets = ({
-  question,
-  answer,
-  kernel
-}: {
-  question: Question
-  answer: ScoredAnswer
-  kernel: ChoosableKernel
-}) => {
+export const ScoreTargets = ({ question, answer }: { question: Question; answer: ScoredAnswer }) => {
   const paint = usePaint()
   const [shouldBe, setShouldBe] = useState("")
   const [note, setNote] = useState("")
@@ -29,7 +20,7 @@ export const ScoreTargets = ({
   const save = async (event: Event) => {
     event.preventDefault()
     if (shouldBe === "" || paint.isEmpty.value) return
-    const scoringCase = paintCase(paint, question, answer, kernel)
+    const scoringCase = paintCase(paint, question, answer)
     const wanted = Number(shouldBe)
     const why = note.trim()
     setShouldBe("")

@@ -411,12 +411,12 @@ changes: [docs/code-map.md](docs/code-map.md)):
   glowing from teal to white and an amber answer marker. The theme recolours
   the basemap layers in place; two playtested alternatives (viridis, paper
   map) remain in `src/map/themes.ts` for reference.
-- **Kernel options** (Cheats card of the developer drawer): practice can
-  switch from the game's kernel to the single Gaussian of the design note or
-  the 0.5/0.3/0.2 mixture, for comparison. A positive mixture of Gaussians is still a valid
-  kernel, so the rule stays proper and bounded. Coarse components aggregate the
-  paint onto a grid an eighth of their width before the pair sum. The live
-  score card and the reveal show the score under every kernel side by side.
+- **Kernel options**: the single Gaussian of the design note and a
+  0.5/0.3/0.2 mixture remain in `KERNELS`, for `scripts/score-case.ts` to
+  compare and the server's `KERNEL`; practice always scores as games do. A
+  positive mixture of Gaussians is still a valid kernel, so the rule stays
+  proper and bounded. Coarse components aggregate the paint onto a grid an
+  eighth of their width before the pair sum.
 - **Reveal** shows the answer as a single dot, and the score.
   Country borders and place names are switched on for the reveal and off
   again for the next round, since they are hints while guessing.
@@ -550,8 +550,7 @@ tool instead of Paint.
 Add `?dev` to the URL (`http://localhost:5173/?dev#/solo`, or `#/solo?dev`)
 for a right-hand drawer with the playtest tools: live score and the true
 answer while painting (for a country: its shape and nearness scores and how
-much of the paint is on and off it), A and B, the kernel selector and
-side-by-side kernel scores, score-if-here on hover, the paint distribution by blob, H3 resolution
+much of the paint is on and off it), A and B, score-if-here on hover, the paint distribution by blob, H3 resolution
 and cell count, brush strength and world floor sliders, and connection
 diagnostics online. Players never see any of this; strength and floor are
 fixed for them.

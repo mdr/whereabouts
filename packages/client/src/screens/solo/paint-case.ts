@@ -2,7 +2,7 @@ import type { Question } from "@whereabouts/shared/questions"
 import { AnswerType } from "@whereabouts/shared/questions"
 import { scoreAnswer, type ScoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { caseQuestion } from "@whereabouts/shared/scoring/score-review"
-import { buildDistribution, type ChoosableKernel } from "@whereabouts/shared/scoring/scoring"
+import { DEFAULT_KERNEL, buildDistribution } from "@whereabouts/shared/scoring/scoring"
 import { RegionKernel, type ScoringCase } from "@whereabouts/shared/scoring/scoring-case"
 import type { usePaint } from "../../ui/map/MapView/MapView"
 
@@ -10,16 +10,15 @@ import type { usePaint } from "../../ui/map/MapView/MapView"
 export const paintCase = (
   paint: ReturnType<typeof usePaint>,
   question: Question,
-  answer: ScoredAnswer,
-  kernel: ChoosableKernel
+  answer: ScoredAnswer
 ): ScoringCase => {
   const floor = paint.floor.value
   return {
     question: caseQuestion(question, answer),
-    kernel: answer.type === AnswerType.AREA ? RegionKernel.REGION : kernel.id,
+    kernel: answer.type === AnswerType.AREA ? RegionKernel.REGION : DEFAULT_KERNEL.id,
     floor,
     resolution: paint.layer.resolution,
-    ...scoreAnswer(buildDistribution(paint.layer.toCells(), floor), answer, kernel),
+    ...scoreAnswer(buildDistribution(paint.layer.toCells(), floor), answer, DEFAULT_KERNEL),
     cells: paint.layer.toRecord()
   }
 }
