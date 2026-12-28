@@ -7,7 +7,6 @@ import { batch, computed, signal, type ReadonlySignal } from "@preact/signals"
 import { FILL_DENSITY } from "@whereabouts/shared/paint/fill"
 import { paintBlobs } from "@whereabouts/shared/paint/blobs"
 import { PaintLayer } from "@whereabouts/shared/paint/paint"
-import type { GridAnswer } from "@whereabouts/shared/scoring/scoring-grid"
 import { paintAmount, trimLand, trimSea, type LandMask, type WaterMask } from "@whereabouts/shared/paint/land"
 import { trimToHint, type HintBand } from "@whereabouts/shared/hints"
 import type { H3Cell } from "@whereabouts/shared/h3"
@@ -132,8 +131,7 @@ export class PaintModel {
   }
 
   /** Start a fresh layer for a question. */
-  reset(answer: GridAnswer): void {
-    const { tolerance } = answer
+  reset({ tolerance }: { tolerance: Km }): void {
     this.telemetry.logger.info(WEB_LOG_CODES.paint.reset, "paint started afresh", {
       hadPaint: !this._layer.isEmpty,
       undoSteps: this.undoStack.length,

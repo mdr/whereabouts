@@ -1,4 +1,3 @@
-import { AnswerType } from "@whereabouts/shared/questions"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { testTelemetry, type TestTelemetry } from "../telemetry/test-telemetry"
 import { ANALYTICS_CODES, WEB_LOG_CODES } from "@whereabouts/shared/telemetry/web-codes"
@@ -28,7 +27,7 @@ const MADRID: LatLon = { lat: 40.42, lon: -3.7 }
 
 const makeModel = (): PaintModel => {
   const model = new PaintModel(testTelemetry())
-  model.reset({ type: AnswerType.AREA, tolerance: TOLERANCE })
+  model.reset({ tolerance: TOLERANCE })
   return model
 }
 
@@ -359,7 +358,7 @@ describe("PaintModel", () => {
     it("starts empty, with no history", () => {
       const model = makeModel()
       paintStroke(model, PARIS)
-      model.reset({ type: AnswerType.AREA, tolerance: 10 })
+      model.reset({ tolerance: 10 })
       expect(model.layer.isEmpty).toBe(true)
       expect(model.tolerance.value).toBe(10)
       expect(model.canUndo.value).toBe(false)
@@ -379,7 +378,7 @@ describe("PaintModel", () => {
         () => model.clear(),
         () => model.restore({ [cellAt(MADRID)]: 1 }),
         () => model.trimToHint({ axis: HintAxis.LATITUDE, from: 45, to: 55 }),
-        () => model.reset({ type: AnswerType.AREA, tolerance: TOLERANCE })
+        () => model.reset({ tolerance: TOLERANCE })
       ]
       for (const change of changes) {
         const before = model.version.value
@@ -414,7 +413,7 @@ describe("PaintModel", () => {
     const tracked = (): { model: PaintModel; telemetry: TestTelemetry } => {
       const telemetry = testTelemetry()
       const model = new PaintModel(telemetry)
-      model.reset({ type: AnswerType.AREA, tolerance: TOLERANCE })
+      model.reset({ tolerance: TOLERANCE })
       telemetry.entries.length = 0
       return { model, telemetry }
     }
@@ -448,7 +447,7 @@ describe("PaintModel", () => {
     it("logs the paint starting afresh or restored, with what it had, so a lost painting shows in the log", () => {
       const { model, telemetry } = tracked()
       paintStroke(model, PARIS)
-      model.reset({ type: AnswerType.AREA, tolerance: TOLERANCE })
+      model.reset({ tolerance: TOLERANCE })
       expect(telemetry.lastFields(WEB_LOG_CODES.paint.reset)).toEqual({
         hadPaint: true,
         undoSteps: 1,

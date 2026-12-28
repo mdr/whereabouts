@@ -11,6 +11,7 @@ import type { FlagCode } from "@whereabouts/shared/ids"
 import type { H3Cell } from "@whereabouts/shared/h3"
 import { scoringResolution } from "@whereabouts/shared/scoring/scoring-grid"
 import { AnswerType, answerCentre, type FlagQuestion, type Outlines } from "@whereabouts/shared/questions"
+import { scoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { kmToDegrees, toRadians, type LatLon, type MultiPolygon, type Ring } from "@whereabouts/shared/geo"
 import type { Km } from "@whereabouts/shared/units"
 import { FillType, type FillTarget, type Filler } from "./fill-target"
@@ -74,7 +75,7 @@ export class CountryFiller implements Filler {
   cells(question: FlagQuestion): H3Cell[] {
     let cells = this.fills.get(question.clue.flag)
     if (!cells) {
-      cells = countryFill(this.shape(question), scoringResolution(question.answer))
+      cells = countryFill(this.shape(question), scoringResolution(scoredAnswer(question.answer, this.outlines)))
       this.fills.set(question.clue.flag, cells)
     }
     return cells

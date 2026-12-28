@@ -27,7 +27,6 @@ import {
   cellToParent,
   getResolution,
   latLngToCell,
-  polygonToCells,
   h3Resolution,
   type H3Cell,
   type H3Resolution
@@ -55,7 +54,7 @@ import {
   type PointAnswer
 } from "../questions.ts"
 import type { OutlineId } from "../ids.ts"
-import { onGrid, resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
+import { onGrid, outlineCells, resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
 import { withoutDisputed } from "./disputed.ts"
 import { GridCells } from "./grid-cells.ts"
 import {
@@ -131,11 +130,7 @@ export const regionScoringResolution = (tolerance: Km): H3Resolution =>
   h3Resolution(Math.max(0, resolutionForTolerance(tolerance) - 1))
 
 /** The region's cells at `resolution`: those whose centres fall inside the outline. */
-export const regionCells = (area: Area, resolution: H3Resolution): H3Cell[] => {
-  const cells = new Set<H3Cell>()
-  for (const polygon of area.polygons) for (const cell of polygonToCells(polygon, resolution, true)) cells.add(cell)
-  return [...cells]
-}
+export const regionCells = (area: Area, resolution: H3Resolution): H3Cell[] => outlineCells(area.polygons, resolution)
 
 const boxes = new Map<OutlineId, Box>()
 

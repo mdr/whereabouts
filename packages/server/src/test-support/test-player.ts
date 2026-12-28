@@ -8,7 +8,7 @@ import type { GameConfig } from "@whereabouts/shared/protocol/config"
 import { GameEntryType, type GameEntry } from "@whereabouts/shared/protocol/ticket"
 import { viewIn, type GameViewIn } from "@whereabouts/shared/game/view-in"
 import { compactRecord } from "@whereabouts/shared/paint/compact"
-import { resolutionForTolerance } from "@whereabouts/shared/scoring/scoring-grid"
+import { scoringResolution } from "@whereabouts/shared/scoring/scoring-grid"
 import { regionCells, scoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { AnswerType } from "@whereabouts/shared/questions"
 import type { HintAxis } from "@whereabouts/shared/hints"
@@ -151,7 +151,7 @@ export class TestPlayer {
     const { answer } = this.server.questionOf(this.code)
     const area = scoredAnswer(answer, BANK.outlines)
     if (area.type !== AnswerType.AREA) throw new Error("the question does not ask for an area")
-    const resolution = resolutionForTolerance(answer.tolerance)
+    const resolution = scoringResolution(area)
     const cells = compactRecord(Object.fromEntries(regionCells(area, resolution).map((cell) => [cell, 1])))
     return this.paint({ cells, floor: 0.05 })
   }

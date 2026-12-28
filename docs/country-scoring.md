@@ -74,7 +74,8 @@ country and for being near it add up. Paint density is not capped: how
 heavily each candidate is painted is how a player hedges.
 
 **Shape** compares the paint with the country cell by cell, on the scoring
-grid (cell edge at most `r / 4`), on the country's cells, and charges
+grid (cell edge at most `r / 4`, and finer where that gives the place fewer than
+200 cells: French Polynesia's tolerance alone would make it one cell), on the country's cells, and charges
 paint off the country by its amount `m` alone:
 
 ```
@@ -97,7 +98,7 @@ country sits on the same scale as a small one, under Gaussians 5, 10, 20 and
 40 tolerances wide (one, two, four and eight radii), weighted 1 : 1 : 2 : 2.
 Each Gaussian is normalised and clamped at 0 on its own (decision 3). It
 gives partial coverage, spill and misses credit by how near they are, fading
-like the point rule. It runs one H3 resolution coarser than the grid, which
+like the point rule. It runs one H3 resolution coarser than the tolerance alone would give the grid, which
 is finer than its narrowest Gaussian.
 
 A pass scores 250, as for points.

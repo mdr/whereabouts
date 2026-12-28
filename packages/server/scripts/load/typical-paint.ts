@@ -6,9 +6,10 @@
  * on a round with an outline sometimes a Fill of the country instead.
  */
 import { compactRecord } from "@whereabouts/shared/paint/compact"
+import { AnswerType } from "@whereabouts/shared/questions"
 import { countryFill, FILL_DENSITY, FillShapeType } from "@whereabouts/shared/paint/fill"
 import { PaintLayer, cellSpacing } from "@whereabouts/shared/paint/paint"
-import { resolutionForTolerance } from "@whereabouts/shared/scoring/scoring-grid"
+import { resolutionForTolerance, scoringResolution } from "@whereabouts/shared/scoring/scoring-grid"
 import { encodePaint } from "@whereabouts/shared/paint/paint-wire"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { Outline } from "@whereabouts/shared/questions"
@@ -88,7 +89,8 @@ const upload = (cells: Record<string, number>, atMs: number): Upload => {
 }
 
 const fillPlan = (random: Random, tolerance: Km, outline: Outline, answer: LatLon): PaintPlan => {
-  const filled = countryFill({ type: FillShapeType.OUTLINE, outline, answer }, resolutionForTolerance(tolerance))
+  const grid = scoringResolution({ type: AnswerType.AREA, tolerance, polygons: outline })
+  const filled = countryFill({ type: FillShapeType.OUTLINE, outline, answer }, grid)
   const cells = Object.fromEntries(filled.map((cell) => [cell, FILL_DENSITY]))
   const atMs = between(random, 3000, 10_000)
   return { uploads: [upload(cells, atMs)], lockAtMs: atMs + between(random, 1000, 5000) }

@@ -25,7 +25,7 @@ export enum ReviewCaseType {
 /** The practice default: what the guesses would score with. */
 const REVIEW_FLOOR = 0.05
 /** Changes when the same set number would give different cases, so verdicts on the old ones stay apart. */
-export const REVIEW_VERSION = 4
+export const REVIEW_VERSION = 5
 
 interface SingleReviewCase {
   type: ReviewCaseType.SINGLE

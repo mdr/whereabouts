@@ -4,7 +4,7 @@
  * gives. An island round's answer is the same polygon, so filling the right island scores about 999.
  */
 import { countryFill, FillShapeType, type FillShape } from "@whereabouts/shared/paint/fill"
-import type { H3Cell } from "@whereabouts/shared/h3"
+import type { H3Cell, H3Resolution } from "@whereabouts/shared/h3"
 import { AnswerType } from "@whereabouts/shared/questions"
 import { regionToleranceKm, scoringResolution } from "@whereabouts/shared/scoring/scoring-grid"
 import {
@@ -53,8 +53,12 @@ const islandTarget = (id: string, { polygon, box }: Island): FillTarget => {
     outline: [polygon],
     answer: { lat: (south + north) / 2, lon: (west + east) / 2 }
   }
-  const resolution = (): ReturnType<typeof scoringResolution> =>
-    scoringResolution({ type: AnswerType.AREA, tolerance: regionToleranceKm(polygonAreaKm2(polygon)) })
+  const resolution = (): H3Resolution =>
+    scoringResolution({
+      type: AnswerType.AREA,
+      tolerance: regionToleranceKm(polygonAreaKm2(polygon)),
+      polygons: [polygon]
+    })
   return {
     id,
     outline: { type: "MultiPolygon", coordinates: [polygon] },

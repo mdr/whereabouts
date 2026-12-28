@@ -6,7 +6,6 @@
 import type { Signal } from "@preact/signals"
 import type { CssColour } from "@whereabouts/shared/colours"
 import type { PaintLayer } from "@whereabouts/shared/paint/paint"
-import type { GridAnswer } from "@whereabouts/shared/scoring/scoring-grid"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { GameMap } from "../map/map"
 import { FillChange, PaintModel } from "./paint-model"
@@ -53,7 +52,7 @@ export class PaintController extends PaintModel {
     return change
   }
 
-  override reset(answer: GridAnswer): void {
+  override reset(answer: { tolerance: Km }): void {
     super.reset(answer)
     this.view.draw()
   }

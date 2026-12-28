@@ -393,7 +393,9 @@ changes: [docs/code-map.md](docs/code-map.md)):
   then the finest level at a time.
 - **Scoring grid** (`src/scoring/scoring-grid.ts`): each question is scored on
   one resolution, a cell edge at most a quarter of its tolerance (resolution 5
-  or finer for a point). Finer paint is merged into it first, so games,
+  or finer for a point), and for a painted place fine enough to give it at
+  least 200 cells, as a scattered place's tolerance comes from its total land.
+  Finer paint is merged into it first, so games,
   practice, the score review and the scripts score it alike.
 - **World floor** spreads a chosen share of the mass evenly over the whole
   planet. Its kernel integrals have a closed form, so it costs no cells.

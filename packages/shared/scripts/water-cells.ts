@@ -1,8 +1,8 @@
 // The water mask's cells that sea and lake rounds paint, which must stay wet.
 import { readFileSync } from "node:fs"
 import { cellToChildren, cellToParent, polygonToCells, polygonToCellsExperimental, POLYGON_TO_CELLS_FLAGS } from "h3-js"
-import { FeatureType } from "../src/questions.ts"
-import { resolutionForTolerance } from "../src/scoring/scoring-grid.ts"
+import { AnswerType, FeatureType } from "../src/questions.ts"
+import { scoringResolution } from "../src/scoring/scoring-grid.ts"
 import type { StoredPlace, Outlines } from "./write-catalogue.ts"
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")) as T
@@ -16,8 +16,9 @@ const places = json<StoredPlace[]>("places.json")
 export const seaRoundCells = (maskResolution: number): Set<string> => {
   const wet = new Set<string>()
   for (const place of places.filter((place) => place.feature === FeatureType.SEA)) {
-    const resolution = resolutionForTolerance(place.area!.tolerance)
-    for (const polygon of outlines[place.area!.outline]!)
+    const { tolerance, outline } = place.area!
+    const resolution = scoringResolution({ type: AnswerType.AREA, tolerance, polygons: outlines[outline]! })
+    for (const polygon of outlines[outline]!)
       for (const cell of polygonToCells(polygon, resolution, true))
         for (const part of resolution <= maskResolution
           ? cellToChildren(cell, maskResolution)
