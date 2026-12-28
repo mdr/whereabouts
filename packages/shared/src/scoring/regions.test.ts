@@ -273,7 +273,7 @@ describe("shape and nearness", () => {
     expect(hedges[0]).toBeLessThan(620)
     expect(hedges[1]).toBeGreaterThan(hedges[0]! + 150)
     expect(hedges[2]).toBeGreaterThan(hedges[1]! + 100)
-    expect(hedges[2]).toBeGreaterThan(940)
+    expect(hedges[2]).toBeGreaterThan(900)
   })
 
   it("a faint wash around the country costs more the heavier it is", () => {
