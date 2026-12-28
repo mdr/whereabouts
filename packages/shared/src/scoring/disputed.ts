@@ -3,17 +3,10 @@
  * out, and the rest scaled up to the same total, as if it had never been
  * painted.
  */
-import {
-  cellArea,
-  cellToChildren,
-  cellToParent,
-  getResolution,
-  polygonToCells,
-  type H3Cell,
-  type H3Resolution
-} from "../h3.ts"
+import { cellToParent, getResolution, h3Resolution, polygonToCells, type H3Resolution } from "../h3.ts"
 import type { OutlineId } from "../ids.ts"
 import type { Outline } from "../questions.ts"
+import { GridCells } from "./grid-cells.ts"
 import { cellPoint, type Distribution, type WeightedPoint } from "./scoring.ts"
 
 export interface DisputedLand {
@@ -21,49 +14,45 @@ export interface DisputedLand {
   polygons: Outline
 }
 
-interface DisputedCells {
-  cells: Set<H3Cell>
-  /** Their ancestors at each coarser resolution, filled in as needed. */
-  ancestors: Map<H3Resolution, Set<H3Cell>>
-}
+/**
+ * How many levels of a coarse cell's undisputed rest are split all the same:
+ * nearness sees it in cells small enough, and no cell becomes millions.
+ */
+const EVEN_LEVELS = 4
 
-const cached = new Map<string, DisputedCells>()
+const cached = new Map<string, GridCells>()
 
-const disputedCells = (land: DisputedLand, resolution: H3Resolution): DisputedCells => {
+const disputedCells = (land: DisputedLand, resolution: H3Resolution): GridCells => {
   const key = `${land.outline}|${resolution}`
   let found = cached.get(key)
   if (!found) {
-    found = {
-      cells: new Set(land.polygons.flatMap((polygon) => polygonToCells(polygon, resolution, true))),
-      ancestors: new Map()
-    }
+    const cells = land.polygons.flatMap((polygon) => polygonToCells(polygon, resolution, true))
+    found = new GridCells(cells, resolution)
     cached.set(key, found)
   }
   return found
 }
 
-const overlaps = (disputed: DisputedCells, cell: H3Cell, resolution: H3Resolution): boolean => {
-  let set = disputed.ancestors.get(resolution)
-  if (!set) {
-    set = new Set([...disputed.cells].map((disputedCell) => cellToParent(disputedCell, resolution)))
-    disputed.ancestors.set(resolution, set)
-  }
-  return set.has(cell)
-}
-
-/** What of a painted point is off the disputed land: itself, none of it, or, for a coarser cell over the land, its other children. */
-const undisputedPart = (point: WeightedPoint, disputed: DisputedCells, resolution: H3Resolution): WeightedPoint[] => {
+/** What of a painted point is off the disputed land: itself, none of it, or, for a coarser cell over the land, the rest of its area. */
+const undisputedPart = (point: WeightedPoint, disputed: GridCells): WeightedPoint[] => {
   if (!point.cell) return [point]
   const own = getResolution(point.cell)
-  if (own >= resolution)
-    return disputed.cells.has(own === resolution ? point.cell : cellToParent(point.cell, resolution)) ? [] : [point]
-  if (!overlaps(disputed, point.cell, own)) return [point]
-  const children = cellToChildren(point.cell, resolution)
-  const areas = children.map((child) => cellArea(child))
-  const total = areas.reduce((a, b) => a + b, 0)
-  return children.flatMap((child, i) =>
-    disputed.cells.has(child) ? [] : [cellPoint(child, (point.p * areas[i]!) / total)]
+  if (own >= disputed.resolution)
+    return disputed.within(own === disputed.resolution ? point.cell : cellToParent(point.cell, disputed.resolution))
+      ? []
+      : [point]
+  if (!disputed.within(point.cell)) return [point]
+  const kept: WeightedPoint[] = []
+  const evenly = h3Resolution(Math.min(disputed.resolution, own + EVEN_LEVELS))
+  disputed.share(
+    point.cell,
+    point.p,
+    (cell, mass) => {
+      if (!disputed.within(cell)) kept.push(cellPoint(cell, mass))
+    },
+    evenly
   )
+  return kept
 }
 
 /**
@@ -79,7 +68,7 @@ export const withoutDisputed = (
   const kept: WeightedPoint[] = []
   let dropped = false
   for (const point of painted.points) {
-    const part = undisputedPart(point, disputed, resolution)
+    const part = undisputedPart(point, disputed)
     if (part.length !== 1 || part[0] !== point) dropped = true
     kept.push(...part)
   }

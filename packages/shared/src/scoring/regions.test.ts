@@ -362,6 +362,32 @@ describe("roundsOverlap", () => {
   })
 })
 
+describe("a continent-sized cell over a small answer", () => {
+  const lake = byId("lake-great-salt-lake")
+  const { lat, lon } = lake.centre
+  const over = (resolution: number): H3Cell => latLngToCell(lat, lon, h3Resolution(resolution))
+
+  // Listing a cell's children at the lake's resolution would be millions of them: seconds, and hundreds of MB.
+  it("is shared among the cells under it, not split into millions", { timeout: 2000 }, () => {
+    for (const resolution of [0, 1]) {
+      const { shape } = scoreArea(coat([over(resolution)]), lake)
+      expect(regionFit(coat([over(resolution)]), lake).precision).toBeLessThan(0.01)
+      expect(shape).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it("scores as all its children would", () => {
+    const coarse = over(4)
+    const whole = scoreArea(coat([coarse]), lake)
+    const split = scoreArea(coat(cellToChildren(coarse, resolutionForTolerance(lake.tolerance))), lake)
+    expect(whole.shape).toBeCloseTo(split.shape, 1)
+    expect(regionFit(coat([coarse]), lake).precision).toBeCloseTo(
+      regionFit(coat(cellToChildren(coarse, resolutionForTolerance(lake.tolerance))), lake).precision,
+      3
+    )
+  })
+})
+
 describe("scoreAnswer", () => {
   it("scores a region by its shape and nearness, a point by its kernel, and nothing painted as a pass", () => {
     const germany = byId("germany-region")

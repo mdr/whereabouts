@@ -23,7 +23,6 @@
  */
 import {
   cellArea,
-  cellToChildren,
   cellToLatLng,
   cellToParent,
   getResolution,
@@ -58,6 +57,7 @@ import {
 import type { OutlineId } from "../ids.ts"
 import { resolutionForTolerance } from "../paint/paint.ts"
 import { withoutDisputed } from "./disputed.ts"
+import { GridCells } from "./grid-cells.ts"
 import {
   PASS_SCORE,
   coarsenDistribution,
@@ -328,8 +328,7 @@ interface Region {
   /** The country's cells at the painting resolution, with their areas. */
   cells: Map<H3Cell, SquareKm>
   area: SquareKm
-  /** Their ancestors at each coarser resolution, filled in as needed. */
-  ancestors: Map<H3Resolution, Set<H3Cell>>
+  grid: GridCells
 }
 
 const regions = new Map<OutlineId, Region>()
@@ -346,46 +345,29 @@ const regionAt = (area: Area): Region => {
       cells.set(cell, size)
       totalArea += size
     }
-    region = { resolution, cells, area: totalArea, ancestors: new Map() }
+    region = { resolution, cells, area: totalArea, grid: new GridCells(cells.keys(), resolution) }
     regions.set(area.outline, region)
   }
   return region
 }
 
-/** Whether a cell coarser than the painting resolution overlaps the country. */
-const overlaps = (region: Region, cell: H3Cell, resolution: H3Resolution): boolean => {
-  let set = region.ancestors.get(resolution)
-  if (!set) {
-    set = new Set([...region.cells.keys()].map((regionCell) => cellToParent(regionCell, resolution)))
-    region.ancestors.set(resolution, set)
-  }
-  return set.has(cell)
-}
-
 /**
  * The paint's mass per cell at the painting resolution: finer cells merged
  * into their parents, coarser ones (a big brush) over the country shared
- * among their children by area. Coarser cells off the country stay whole:
- * only their total mass counts, and splitting a world painted at world zoom
- * would mean millions of cells. The world floor is left out.
+ * among the cells beneath them by area. What is off the country may stay in
+ * coarse cells: only its total and roughly where it is count. The world floor
+ * is left out.
  */
 const paintMass = (painted: Distribution, area: Area): Map<H3Cell, number> => {
-  const paintResolution = resolutionForTolerance(area.tolerance)
-  const region = regionAt(area)
+  const { resolution: paintResolution, grid } = regionAt(area)
   const mass = new Map<H3Cell, number>()
-  const add = (cell: H3Cell, amount: number): Map<H3Cell, number> => mass.set(cell, (mass.get(cell) ?? 0) + amount)
+  const add = (cell: H3Cell, amount: number): void => {
+    mass.set(cell, (mass.get(cell) ?? 0) + amount)
+  }
   for (const point of painted.points) {
     if (!point.cell) continue
-    const resolution = getResolution(point.cell)
-    if (resolution >= paintResolution)
-      add(resolution === paintResolution ? point.cell : cellToParent(point.cell, paintResolution), point.p)
-    else if (!overlaps(region, point.cell, resolution)) add(point.cell, point.p)
-    else {
-      const children = cellToChildren(point.cell, paintResolution)
-      const areas = children.map((child) => cellArea(child))
-      const total = areas.reduce((a, b) => a + b, 0)
-      children.forEach((child, i) => add(child, (point.p * areas[i]!) / total))
-    }
+    if (getResolution(point.cell) > paintResolution) add(cellToParent(point.cell, paintResolution), point.p)
+    else grid.share(point.cell, point.p, add)
   }
   return mass
 }
