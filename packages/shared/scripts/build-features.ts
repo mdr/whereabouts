@@ -10,12 +10,12 @@
 // asked as a point instead.
 //
 // - Islands: the 1:50m land polygon holding a point on the island, so the
-//   coast is the one country outlines use. The largest islands, leaving out
+//   coast is the one country outlines use. The largest and best-known islands, leaving out
 //   those painted as a country already (Madagascar, Cuba, Iceland, Sri Lanka,
 //   Great Britain, Ireland), Australia, and Chukotka (Asia, split at the
 //   antimeridian).
-// - Lakes: every 1:50m lake (not reservoir) of at least POINT_BELOW_KM2. Shown only on a map
-//   detail that draws lakes (see questions.ts).
+// - Lakes: every 1:50m lake (not reservoir) of at least POINT_BELOW_KM2, and FAMOUS_LAKES.
+//   Shown only on a map detail that draws lakes (see questions.ts).
 // - Seas: those mostly closed by land, each the union of 1:10m marine areas, since
 //   Natural Earth splits off the Adriatic, the Gulf of Bothnia and the like.
 // - US states: 1:10m admin-1 with the Great Lakes cut out; not DC.
@@ -69,10 +69,34 @@ const ISLANDS: [label: string, at: LonLat, names?: { name?: string; wiki?: strin
   ["Hokkaido", [143, 43.5]],
   ["Sakhalin", [142.8, 50]],
   ["Hispaniola", [-71, 19]],
-  ["Banks Island", [-121, 73]]
+  ["Banks Island", [-121, 73]],
+  ["Kyushu", [131, 32.8]],
+  ["Shikoku", [133.5, 33.7]],
+  ["Hainan", [109.8, 19.2]],
+  ["Vancouver Island", [-125.6, 49.7]],
+  [
+    "Tierra del Fuego",
+    [-68.5, -54],
+    { name: "Tierra del Fuego's main island", wiki: "Isla Grande de Tierra del Fuego" }
+  ],
+  ["Timor", [125, -9.2]]
 ]
 
-/** Label and the 1:10m marine areas that make up each sea. */
+/**
+ * Well-known lakes painted though smaller than POINT_BELOW_KM2 (Lake Volta though a reservoir too): by Natural Earth's name,
+ * the label and, where that would not do, the prompt name.
+ */
+const FAMOUS_LAKES: Record<string, { label: string; name?: string }> = {
+  "Lake Volta": { label: "Lake Volta" },
+  "Lake Athabasca": { label: "Lake Athabasca" },
+  "Lago Titicaca": { label: "Lake Titicaca" },
+  "Lago de Nicaragua": { label: "Lake Nicaragua" },
+  "Lake Turkana": { label: "Lake Turkana" },
+  "Issyk-Kul": { label: "Issyk-Kul" },
+  Vänern: { label: "Vänern" },
+  "Great Salt Lake": { label: "Great Salt Lake", name: "the Great Salt Lake" }
+}
+
 /** Label, the marine areas it is made of, and its Wikipedia title where that is not the label. */
 const SEAS: [label: string, parts: string[], wiki?: string][] = [
   [
@@ -152,19 +176,20 @@ const TOPICS: Record<Topic, { prefix: string; feature?: FeatureType; surface: Su
 }
 
 /** A place painted whole: an island, lake or sea (`feature`), or a state. */
-/** `spread` for land painted though small (spreadLand). */
+/** `spread` for land painted though small (spreadLand), `small` for any other place painted though small. */
 const region = (
   topic: Topic,
   label: string,
   name: string,
   wiki: string,
   polygons: MultiPolygon,
-  spread?: SpreadLand
+  { spread, small = false }: { spread?: SpreadLand; small?: boolean } = {}
 ): StoredQuestion => {
   const { prefix, feature, surface } = TOPICS[topic]
   const cells = polygons.flatMap((polygon) => cellsOf(polygon, 6))
   const area = areaOf(cells)
-  if (area < POINT_BELOW_KM2 && !spread) throw new Error(`${label} is too small to paint: ${Math.round(area)} km²`)
+  if (area < POINT_BELOW_KM2 && !spread && !small)
+    throw new Error(`${label} is too small to paint: ${Math.round(area)} km²`)
   const id = `${prefix}-${slug(label)}`
   const tolerance = spread?.tolerance ?? regionToleranceKm(area)
   outlines[id] = simplified(polygons)
@@ -198,14 +223,19 @@ for (const [label, at, names = {}] of ISLANDS) {
 const lakes = new Map<string, MultiPolygon>()
 for (const feature of await loadFeatures<LakeProperties>(FILES.lakes, process.argv[2])) {
   const name = feature.properties.name
-  if (!name || feature.properties.featurecla === "Reservoir") continue
+  if (!name || (feature.properties.featurecla === "Reservoir" && !(name in FAMOUS_LAKES))) continue
   lakes.set(name, [...(lakes.get(name) ?? []), ...polygonsOf(feature.geometry)])
 }
-for (const [name, polygons] of [...lakes].sort(([a], [b]) => a.localeCompare(b))) {
+for (const [name, listed] of [...lakes].sort(([a], [b]) => a.localeCompare(b))) {
+  // Natural Earth has Lake Volta twice.
+  const polygons = [...new Map(listed.map((polygon) => [JSON.stringify(polygon), polygon])).values()]
   const area = polygons.reduce((sum, polygon) => sum + polygonAreaKm2(polygon), 0)
-  if (area < POINT_BELOW_KM2) continue
-  out.push(region(Topic.LAKE, name, name, name, polygons))
+  const famous = FAMOUS_LAKES[name]
+  if (area < POINT_BELOW_KM2 && !famous) continue
+  const label = famous?.label ?? name
+  out.push(region(Topic.LAKE, label, famous?.name ?? label, label, polygons, { small: famous !== undefined }))
 }
+for (const name of Object.keys(FAMOUS_LAKES)) if (!lakes.has(name)) throw new Error(`no lake named ${name}`)
 
 const marine = await loadFeatures<{ name: string }>(FILES.seas, process.argv[2])
 for (const [label, parts, wiki = label] of SEAS) {
@@ -236,7 +266,7 @@ for (const feature of states.sort((a, b) => a.properties.name.localeCompare(b.pr
   }
   const spreadOut = spreadLand(all)
   if (spreadOut) {
-    out.push(region(Topic.STATE, label, promptName, wiki, all, spreadOut))
+    out.push(region(Topic.STATE, label, promptName, wiki, all, { spread: spreadOut }))
     continue
   }
   const answer = centroid(all.flatMap((polygon) => cellsOf(polygon, 9)))

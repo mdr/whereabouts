@@ -20118,6 +20118,150 @@
       }
     ]
   },
+  "island-kyushu": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Home to Mount Aso, Japan's largest active volcano.",
+        "source": "https://en.wikipedia.org/wiki/Kyushu"
+      },
+      {
+        "type": "FAME",
+        "text": "Japan's first porcelain was made around its town of Arita, whose wares were later shipped in quantity to Europe.",
+        "source": "https://en.wikipedia.org/wiki/Arita_ware"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its name means 'nine provinces', after its old divisions, though today it has only seven prefectures.",
+        "source": "https://en.wikipedia.org/wiki/Kyushu"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Sakurajima volcano was an island of its own until its 1914 eruption joined it to the rest of Kyushu.",
+        "source": "https://en.wikipedia.org/wiki/Sakurajima"
+      }
+    ]
+  },
+  "island-shikoku": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Pilgrims travel a circuit of 88 Buddhist temples around it, more than 1,000 kilometres on foot.",
+        "source": "https://en.wikipedia.org/wiki/Shikoku_Pilgrimage"
+      },
+      {
+        "type": "FAME",
+        "text": "At its Naruto Strait, rushing tides spin whirlpools up to about 20 metres across.",
+        "source": "https://en.wikipedia.org/wiki/Naruto_whirlpools"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its name means 'four provinces', and it is still divided into four: Tokushima, Kagawa, Ehime and Kochi.",
+        "source": "https://en.wikipedia.org/wiki/Shikoku"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "In its remote Iya Valley, you can cross a river on a bridge woven from tonnes of hardy kiwi vine.",
+        "source": "https://en.wikipedia.org/wiki/Iya_Valley"
+      }
+    ]
+  },
+  "island-hainan": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Its forests shelter the Hainan gibbon, one of the world's most endangered primates, found nowhere else.",
+        "source": "https://en.wikipedia.org/wiki/Hainan"
+      },
+      {
+        "type": "FAME",
+        "text": "China launches big rockets from Wenchang here, its space launch site closest to the equator.",
+        "source": "https://en.wikipedia.org/wiki/Hainan"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Hainanese chicken rice, a favourite across Southeast Asia, grew from this island's Wenchang chicken, carried abroad by emigrants.",
+        "source": "https://en.wikipedia.org/wiki/Hainanese_chicken_rice"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "A 13th-century runaway, Huang Daopo, learnt weaving from its Li people, then transformed textile-making near Shanghai.",
+        "source": "https://en.wikipedia.org/wiki/Huang_Daopo"
+      }
+    ]
+  },
+  "island-vancouver-island": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the largest island off the west coast of North America.",
+        "source": "https://en.wikipedia.org/wiki/Vancouver_Island"
+      },
+      {
+        "type": "FAME",
+        "text": "British Columbia's capital, Victoria, sits at its southern tip.",
+        "source": "https://en.wikipedia.org/wiki/Vancouver_Island"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its own marmot, with chocolate-brown fur, lives wild nowhere else on Earth.",
+        "source": "https://en.wikipedia.org/wiki/Vancouver_Island_marmot"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "It was first called Quadra and Vancouver's Island, honouring a Spanish and a British captain who met there in 1792.",
+        "source": "https://en.wikipedia.org/wiki/Vancouver_Island"
+      }
+    ]
+  },
+  "island-tierra-del-fuego": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Cut off from mainland South America by the Strait of Magellan, it is shared between Chile and Argentina.",
+        "source": "https://en.wikipedia.org/wiki/Isla_Grande_de_Tierra_del_Fuego"
+      },
+      {
+        "type": "FAME",
+        "text": "A young Charles Darwin explored here during the second voyage of HMS Beagle and made extensive notes.",
+        "source": "https://en.wikipedia.org/wiki/Isla_Grande_de_Tierra_del_Fuego"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its 'Land of Fire' name comes from the fires Magellan saw burning ashore in 1520.",
+        "source": "https://en.wikipedia.org/wiki/Isla_Grande_de_Tierra_del_Fuego"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Beavers shipped from Canada in 1946 to start a fur trade flourished instead, with no natural predators.",
+        "source": "https://en.wikipedia.org/wiki/Beavers_in_Southern_Patagonia"
+      }
+    ]
+  },
+  "island-timor": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Its fragrant sandalwood drew traders for centuries.",
+        "source": "https://en.wikipedia.org/wiki/Timor"
+      },
+      {
+        "type": "FAME",
+        "text": "It is shared by two countries: Timor-Leste in the east and Indonesia in the west.",
+        "source": "https://en.wikipedia.org/wiki/Timor"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its name comes from the Malay for 'east', so the country name Timor-Leste effectively says 'east' twice.",
+        "source": "https://en.wikipedia.org/wiki/Timor-Leste"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "After the mutiny on the Bounty, William Bligh's party sailed an open boat thousands of kilometres to safety here.",
+        "source": "https://en.wikipedia.org/wiki/Timor"
+      }
+    ]
+  },
   "part-tasmania": {
     "about": [
       {
@@ -20499,6 +20643,198 @@
         "type": "TRIVIA",
         "text": "In 1998 about 3.7% of all the world's American white pelicans were counted nesting on its Pipestone Rocks.",
         "source": "https://en.wikipedia.org/wiki/Lake_Winnipeg"
+      }
+    ]
+  },
+  "lake-lake-volta": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "By surface area, it is the largest artificial reservoir in the world.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Volta"
+      },
+      {
+        "type": "FAME",
+        "text": "The Akosombo Dam holds it back, turning the Volta River's water into electricity for Ghana.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Volta"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Loggers have set out to harvest valuable hardwood from the drowned forests still standing beneath its waters.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Volta"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "A geologist had the idea of damming the river here in 1915, half a century before it happened.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Volta"
+      }
+    ]
+  },
+  "lake-lake-athabasca": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Straddling northern Alberta and Saskatchewan, it ranks as the eighth-largest lake in Canada.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Athabasca"
+      },
+      {
+        "type": "FAME",
+        "text": "Its southern shore is lined with shifting sand dunes, among the most northerly active dunes on Earth.",
+        "source": "https://en.wikipedia.org/wiki/Athabasca_Sand_Dunes_Provincial_Park"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "A lake trout weighing about 46 kilograms was netted here in 1961, the largest ever recorded.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Athabasca"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Fort Chipewyan, on its western shore, began life in 1788 as a fur-trading post.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Athabasca"
+      }
+    ]
+  },
+  "lake-lake-titicaca": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the largest lake in South America, spread across the high Andes between Peru and Bolivia.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Titicaca"
+      },
+      {
+        "type": "FAME",
+        "text": "Sitting about 3,812 metres above sea level, it is often called the world's highest navigable lake.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Titicaca"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "On its island of Taquile, knitting is men's work, and boys start learning it young.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Titicaca"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The steamer Yavari was shipped from Britain in kit form, with mules hauling pieces of it over the Andes.",
+        "source": "https://en.wikipedia.org/wiki/Yavari_(ship)"
+      }
+    ]
+  },
+  "lake-lake-nicaragua": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the largest freshwater lake in Central America.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Nicaragua"
+      },
+      {
+        "type": "FAME",
+        "text": "Its island of Ometepe is crowned by two volcanoes, Concepción and Maderas.",
+        "source": "https://en.wikipedia.org/wiki/Ometepe"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Bull sharks reach it from the Caribbean by tackling river rapids, rather like salmon.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Nicaragua"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Gold seekers bound for California once crossed it as a shortcut between the Atlantic and the Pacific.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Nicaragua"
+      }
+    ]
+  },
+  "lake-lake-turkana": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the largest permanent desert lake in the world.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Turkana"
+      },
+      {
+        "type": "FAME",
+        "text": "Its shores hold a treasure trove of early human fossils that has greatly advanced the study of our ancestry.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Turkana"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its nickname is the Jade Sea, thanks to algae that help turn its waters green.",
+        "source": "https://en.wikipedia.org/wiki/Lake_Turkana"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "The famous Turkana Boy, a youngster's skeleton some 1.5 to 1.6 million years old, was found near it in 1984.",
+        "source": "https://en.wikipedia.org/wiki/Turkana_Boy"
+      }
+    ]
+  },
+  "lake-issyk-kul": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "Among the world's large mountain lakes, it is second in size only to Lake Titicaca.",
+        "source": "https://en.wikipedia.org/wiki/Issyk-Kul"
+      },
+      {
+        "type": "FAME",
+        "text": "Despite cold mountain winters, its salty water rarely, if ever, freezes over.",
+        "source": "https://en.wikipedia.org/wiki/Issyk-Kul"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Beneath its shallows lie the remains of drowned medieval settlements, which divers are still exploring.",
+        "source": "https://en.wikipedia.org/wiki/Issyk-Kul"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Though far from any ocean, it has served as a testing ground for naval torpedoes since Soviet times.",
+        "source": "https://en.wikipedia.org/wiki/Issyk-Kul"
+      }
+    ]
+  },
+  "lake-vanern": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the largest lake not only in Sweden but in the whole European Union.",
+        "source": "https://en.wikipedia.org/wiki/V%C3%A4nern"
+      },
+      {
+        "type": "FAME",
+        "text": "Out in the middle, the Djurö archipelago of some thirty-odd islands forms its own national park.",
+        "source": "https://en.wikipedia.org/wiki/Djur%C3%B6_National_Park"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Its deepest point lies more than 60 metres below sea level, though the surface sits well above it.",
+        "source": "https://en.wikipedia.org/wiki/V%C3%A4nern"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "Relict crustaceans from its ancient link to the sea still live in its fresh water.",
+        "source": "https://en.wikipedia.org/wiki/V%C3%A4nern"
+      }
+    ]
+  },
+  "lake-great-salt-lake": {
+    "about": [
+      {
+        "type": "FAME",
+        "text": "It is the largest saltwater lake in the Western Hemisphere.",
+        "source": "https://en.wikipedia.org/wiki/Great_Salt_Lake"
+      },
+      {
+        "type": "FAME",
+        "text": "Its water can be so salty and dense that bathers float with ease.",
+        "source": "https://en.wikipedia.org/wiki/Great_Salt_Lake"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "A railway causeway splits it into differently coloured halves, with the saltier north often looking reddish.",
+        "source": "https://en.wikipedia.org/wiki/Great_Salt_Lake"
+      },
+      {
+        "type": "TRIVIA",
+        "text": "An escaped aviary flamingo nicknamed Pink Floyd famously wintered here, with no other flamingos for company.",
+        "source": "https://en.wikipedia.org/wiki/Great_Salt_Lake"
       }
     ]
   },

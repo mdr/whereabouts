@@ -10,14 +10,13 @@
 //
 // Usage: node --import amaro/transform --enable-source-maps scripts/build-water.ts [dir with ne_10m_land.geojson and ne_10m_lakes.geojson]
 // Without a directory it downloads both from the Natural Earth repository.
-// Takes about an hour. When only adding seas, run water-seas.ts instead.
+// Takes about an hour. When only adding lake or sea rounds, run water-answers.ts instead.
 import { writeFileSync } from "node:fs"
 import { cellToChildren, compactCells, polygonToCellsExperimental, POLYGON_TO_CELLS_FLAGS } from "h3-js"
-import { FeatureType } from "../src/questions.ts"
 import type { MultiPolygon, Polygon } from "../src/geo.ts"
 import { loadFeatures } from "./natural-earth.ts"
 import { polygonsOf } from "./outline.ts"
-import { outlines, places, seaRoundCells } from "./sea-cells.ts"
+import { lakeRoundCells, seaRoundCells } from "./water-cells.ts"
 
 const WATER_RESOLUTION = 6
 /** Lake share is measured in these cells' centres, 49 to a mask cell. */
@@ -39,11 +38,7 @@ for (const cell of seaRoundCells(WATER_RESOLUTION)) dry.delete(cell)
 const seaDry = new Set(dry)
 const before = dry.size
 
-const lakeRounds = places
-  .filter((place) => place.feature === FeatureType.LAKE)
-  .flatMap((place) => outlines[place.area!.outline]!)
-for (const polygon of lakeRounds)
-  for (const cell of cells(polygon, WATER_RESOLUTION, "containmentOverlapping")) dry.delete(cell)
+for (const cell of lakeRoundCells(WATER_RESOLUTION)) dry.delete(cell)
 const byRounds = before - dry.size
 
 const lakes = await polygons("ne_10m_lakes")

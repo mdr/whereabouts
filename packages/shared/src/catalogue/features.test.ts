@@ -19,7 +19,7 @@ describe("islands, lakes, seas and US states", () => {
   })
 
   it("leave out islands already asked as a country", () => {
-    expect(of(FeatureType.ISLAND)).toHaveLength(18)
+    expect(of(FeatureType.ISLAND)).toHaveLength(24)
     const countries = new Set(COUNTRIES.map((question) => question.label))
     for (const question of of(FeatureType.ISLAND)) expect(countries.has(question.label), question.label).toBe(false)
     for (const name of ["Madagascar", "Cuba", "Iceland", "Sri Lanka", "Great Britain", "Ireland"])
@@ -29,9 +29,9 @@ describe("islands, lakes, seas and US states", () => {
       ).toBe(false)
   })
 
-  it("have the lakes big enough to paint, and the seas mostly closed by land", () => {
+  it("have the big and the famous lakes, and the seas mostly closed by land", () => {
     expect(of(FeatureType.LAKE).map((question) => question.label)).toContain("Lake Baikal")
-    expect(of(FeatureType.LAKE)).toHaveLength(15)
+    expect(of(FeatureType.LAKE)).toHaveLength(23)
     expect(of(FeatureType.SEA).map((question) => question.label)).toEqual(
       expect.arrayContaining(["Mediterranean Sea", "Black Sea", "Caspian Sea", "Red Sea", "Baltic Sea", "North Sea"])
     )

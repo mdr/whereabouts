@@ -330,12 +330,15 @@ same limits: under 10,000 km², or too scattered, a place is asked as a point.
 `scripts/build-features.ts` writes the catalogue's features and states, and
 `scripts/build-parts.ts` its parts of countries:
 
-- **Islands:** the 18 largest that are not already a country round
+- **Islands:** 24, most of the largest, that are not already a country round
   (Madagascar, Cuba, Iceland, Sri Lanka, Great Britain and Ireland are left
   out) or a part of a country (Greenland, Tasmania), from the same 1:50m
   land as the country outlines.
-- **Lakes:** the 15 of 10,000 km² or more. A lake is asked only on a map
-  detail that draws lakes (Water and up): on Minimal they are drawn as land.
+- **Lakes:** the 15 of 10,000 km² or more, and 8 famous smaller ones (Lake
+  Volta, a reservoir, Athabasca, Titicaca, Nicaragua, Turkana, Issyk-Kul,
+  Vänern and the Great Salt Lake), painted all the same with tolerances of 5
+  to 10 km. A lake is asked only on a map detail that draws lakes (Water and
+  up): on Minimal they are drawn as land.
 - **Seas:** 23 mostly closed by land, from the Mediterranean and Hudson Bay to
   the Sea of Marmara, each the union of Natural Earth's 1:10m marine areas,
   since it splits off the Gulf of Bothnia and the like. Open water still

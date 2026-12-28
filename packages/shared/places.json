@@ -927,7 +927,7 @@
   {
     "id": "lake-titicaca",
     "label": "Uros floating islands, Lake Titicaca",
-    "wiki": "Lake Titicaca",
+    "wiki": "Uru people",
     "at": { "lat": -15.8225, "lon": -69.9694 }
   },
   { "id": "old-havana", "label": "Old Havana, Cuba", "wiki": "Old Havana", "at": { "lat": 23.1359, "lon": -82.3583 } },
@@ -4939,6 +4939,78 @@
     }
   },
   {
+    "id": "island-kyushu",
+    "label": "Kyushu",
+    "wiki": "Kyushu",
+    "feature": "ISLAND",
+    "area": {
+      "outline": "island-kyushu",
+      "centre": { "lat": 32.6366, "lon": 130.8752 },
+      "tolerance": 20,
+      "surface": "LAND"
+    }
+  },
+  {
+    "id": "island-shikoku",
+    "label": "Shikoku",
+    "wiki": "Shikoku",
+    "feature": "ISLAND",
+    "area": {
+      "outline": "island-shikoku",
+      "centre": { "lat": 33.6512, "lon": 133.4657 },
+      "tolerance": 15,
+      "surface": "LAND"
+    }
+  },
+  {
+    "id": "island-hainan",
+    "label": "Hainan",
+    "wiki": "Hainan",
+    "feature": "ISLAND",
+    "area": {
+      "outline": "island-hainan",
+      "centre": { "lat": 19.2003, "lon": 109.7421 },
+      "tolerance": 20,
+      "surface": "LAND"
+    }
+  },
+  {
+    "id": "island-vancouver-island",
+    "label": "Vancouver Island",
+    "wiki": "Vancouver Island",
+    "feature": "ISLAND",
+    "area": {
+      "outline": "island-vancouver-island",
+      "centre": { "lat": 49.6343, "lon": -125.669 },
+      "tolerance": 20,
+      "surface": "LAND"
+    }
+  },
+  {
+    "id": "island-tierra-del-fuego",
+    "label": "Tierra del Fuego",
+    "wiki": "Isla Grande de Tierra del Fuego",
+    "feature": "ISLAND",
+    "area": {
+      "outline": "island-tierra-del-fuego",
+      "centre": { "lat": -54.0329, "lon": -68.735 },
+      "tolerance": 25,
+      "surface": "LAND"
+    }
+  },
+  {
+    "id": "island-timor",
+    "label": "Timor",
+    "wiki": "Timor",
+    "feature": "ISLAND",
+    "area": {
+      "outline": "island-timor",
+      "centre": { "lat": -9.2464, "lon": 125.1251 },
+      "tolerance": 20,
+      "surface": "LAND"
+    }
+  },
+  {
     "id": "lake-great-bear-lake",
     "label": "Great Bear Lake",
     "wiki": "Great Bear Lake",
@@ -4951,6 +5023,18 @@
     }
   },
   {
+    "id": "lake-great-salt-lake",
+    "label": "Great Salt Lake",
+    "wiki": "Great Salt Lake",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-great-salt-lake",
+      "centre": { "lat": 41.1788, "lon": -112.5124 },
+      "tolerance": 5,
+      "surface": "LAKE"
+    }
+  },
+  {
     "id": "lake-great-slave-lake",
     "label": "Great Slave Lake",
     "wiki": "Great Slave Lake",
@@ -4959,6 +5043,54 @@
       "outline": "lake-great-slave-lake",
       "centre": { "lat": 61.7782, "lon": -113.85 },
       "tolerance": 20,
+      "surface": "LAKE"
+    }
+  },
+  {
+    "id": "lake-issyk-kul",
+    "label": "Issyk-Kul",
+    "wiki": "Issyk-Kul",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-issyk-kul",
+      "centre": { "lat": 42.4432, "lon": 77.2841 },
+      "tolerance": 10,
+      "surface": "LAKE"
+    }
+  },
+  {
+    "id": "lake-lake-nicaragua",
+    "label": "Lake Nicaragua",
+    "wiki": "Lake Nicaragua",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-lake-nicaragua",
+      "centre": { "lat": 11.5344, "lon": -85.4001 },
+      "tolerance": 10,
+      "surface": "LAKE"
+    }
+  },
+  {
+    "id": "lake-lake-titicaca",
+    "label": "Lake Titicaca",
+    "wiki": "Lake Titicaca",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-lake-titicaca",
+      "centre": { "lat": -15.8796, "lon": -69.3657 },
+      "tolerance": 10,
+      "surface": "LAKE"
+    }
+  },
+  {
+    "id": "lake-lake-athabasca",
+    "label": "Lake Athabasca",
+    "wiki": "Lake Athabasca",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-lake-athabasca",
+      "centre": { "lat": 59.1786, "lon": -109.3336 },
+      "tolerance": 10,
       "surface": "LAKE"
     }
   },
@@ -5095,6 +5227,18 @@
     }
   },
   {
+    "id": "lake-lake-turkana",
+    "label": "Lake Turkana",
+    "wiki": "Lake Turkana",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-lake-turkana",
+      "centre": { "lat": 3.5686, "lon": 36.1836 },
+      "tolerance": 10,
+      "surface": "LAKE"
+    }
+  },
+  {
     "id": "lake-lake-victoria",
     "label": "Lake Victoria",
     "wiki": "Lake Victoria",
@@ -5107,6 +5251,18 @@
     }
   },
   {
+    "id": "lake-lake-volta",
+    "label": "Lake Volta",
+    "wiki": "Lake Volta",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-lake-volta",
+      "centre": { "lat": 7.6227, "lon": -0.2119 },
+      "tolerance": 10,
+      "surface": "LAKE"
+    }
+  },
+  {
     "id": "lake-lake-winnipeg",
     "label": "Lake Winnipeg",
     "wiki": "Lake Winnipeg",
@@ -5115,6 +5271,18 @@
       "outline": "lake-lake-winnipeg",
       "centre": { "lat": 52.5723, "lon": -97.7685 },
       "tolerance": 20,
+      "surface": "LAKE"
+    }
+  },
+  {
+    "id": "lake-vanern",
+    "label": "Vänern",
+    "wiki": "Vänern",
+    "feature": "LAKE",
+    "area": {
+      "outline": "lake-vanern",
+      "centre": { "lat": 58.9054, "lon": 13.2746 },
+      "tolerance": 10,
       "surface": "LAKE"
     }
   },

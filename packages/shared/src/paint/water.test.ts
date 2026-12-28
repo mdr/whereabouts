@@ -21,7 +21,7 @@ describe("water mask", () => {
         ? [{ label: question.label, ...(scoredAnswer(question.answer, outlines) as Area) }]
         : []
     )
-    expect(water).toHaveLength(38)
+    expect(water).toHaveLength(46)
     for (const question of water) {
       const cells = new Map(regionCells(question, resolutionForTolerance(question.tolerance)).map((cell) => [cell, 1]))
       const mask = maskFor(question.surface)

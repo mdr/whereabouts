@@ -5439,6 +5439,48 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "island-kyushu",
+    "type": "FEATURE",
+    "place": "island-kyushu",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Kyushu" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "island-shikoku",
+    "type": "FEATURE",
+    "place": "island-shikoku",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Shikoku" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "island-hainan",
+    "type": "FEATURE",
+    "place": "island-hainan",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Hainan" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "island-vancouver-island",
+    "type": "FEATURE",
+    "place": "island-vancouver-island",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Vancouver Island" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "island-tierra-del-fuego",
+    "type": "FEATURE",
+    "place": "island-tierra-del-fuego",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Tierra del Fuego's main island" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "island-timor",
+    "type": "FEATURE",
+    "place": "island-timor",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Timor" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "lake-great-bear-lake",
     "type": "FEATURE",
     "place": "lake-great-bear-lake",
@@ -5446,10 +5488,45 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "lake-great-salt-lake",
+    "type": "FEATURE",
+    "place": "lake-great-salt-lake",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of the Great Salt Lake" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "lake-great-slave-lake",
     "type": "FEATURE",
     "place": "lake-great-slave-lake",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Great Slave Lake" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "lake-issyk-kul",
+    "type": "FEATURE",
+    "place": "lake-issyk-kul",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Issyk-Kul" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "lake-lake-nicaragua",
+    "type": "FEATURE",
+    "place": "lake-lake-nicaragua",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Lake Nicaragua" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "lake-lake-titicaca",
+    "type": "FEATURE",
+    "place": "lake-lake-titicaca",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Lake Titicaca" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "lake-lake-athabasca",
+    "type": "FEATURE",
+    "place": "lake-lake-athabasca",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Lake Athabasca" },
     "answer": { "type": "AREA" }
   },
   {
@@ -5530,6 +5607,13 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "lake-lake-turkana",
+    "type": "FEATURE",
+    "place": "lake-lake-turkana",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Lake Turkana" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "lake-lake-victoria",
     "type": "FEATURE",
     "place": "lake-lake-victoria",
@@ -5537,10 +5621,24 @@
     "answer": { "type": "AREA" }
   },
   {
+    "id": "lake-lake-volta",
+    "type": "FEATURE",
+    "place": "lake-lake-volta",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Lake Volta" },
+    "answer": { "type": "AREA" }
+  },
+  {
     "id": "lake-lake-winnipeg",
     "type": "FEATURE",
     "place": "lake-lake-winnipeg",
     "clue": { "type": "NAME", "prompt": "Paint the whole of Lake Winnipeg" },
+    "answer": { "type": "AREA" }
+  },
+  {
+    "id": "lake-vanern",
+    "type": "FEATURE",
+    "place": "lake-vanern",
+    "clue": { "type": "NAME", "prompt": "Paint the whole of Vänern" },
     "answer": { "type": "AREA" }
   },
   {
