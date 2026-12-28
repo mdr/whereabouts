@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-import { countdownPlan, sound } from "./sound"
+import { countdownPlan, joinNote, sound } from "./sound"
 
 describe("countdownPlan", () => {
   it("waits until ten seconds are left, then plays from the start", () => {
@@ -16,6 +16,14 @@ describe("countdownPlan", () => {
   it("plays nothing once time is up", () => {
     expect(countdownPlan(0)).toBeUndefined()
     expect(countdownPlan(-200)).toBeUndefined()
+  })
+})
+
+describe("joinNote", () => {
+  it("climbs with each person, then stays on its top note", () => {
+    const notes = Array.from({ length: 11 }, (_, others) => joinNote(others))
+    expect(notes).toEqual([...new Set(notes)].sort((a, b) => a - b))
+    expect(joinNote(47)).toBe(joinNote(10))
   })
 })
 

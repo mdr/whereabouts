@@ -291,7 +291,10 @@ changes: [docs/code-map.md](docs/code-map.md)):
   random slices of a real recording crossfaded so a long stroke never
   repeats the same stretch twice running (panning is silent). A whoosh for
   Clear when there was paint to wipe, a splat for filling a country, and a
-  chicken for Pass. In online rounds, a ticking countdown over the last
+  chicken for Pass. In the lobby, a soft marimba note as each person joins,
+  a step higher each time (a crowd arriving together is a quick run of
+  about five), and one low, quiet note when someone leaves; you don't hear
+  your own arrival or people already there. In online rounds, a ticking countdown over the last
   ten seconds, soft at first,
   timed to the deadline so its alarm lands on zero; two soft marimba notes
   rising as each round starts and falling when everyone finishes early

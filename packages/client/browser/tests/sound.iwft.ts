@@ -1,5 +1,5 @@
 // The game's sounds start and stop when they should, against the in-process
-// server: the rising cue at round start, the spray while painting and the
+// server: a note when someone joins the lobby, the rising cue at round start, the spray while painting and the
 // eraser while erasing, the whoosh for Clear, the chicken for a pass, the
 // countdown at ten seconds left, the falling cue and no alarm when everyone
 // finishes early, the alarm when time runs out, applause at the final
@@ -36,9 +36,15 @@ test("sound", async ({ browser, game }) => {
       const bobTab = await newTab(browser, "Bob", { ...options, game })
       const bobJoinAsPage = await bobTab.openGameLink(code)
       await bobJoinAsPage.enterName("Bob")
+      const annSounds = new Sounds(annTab)
+      const bobSounds = new Sounds(bobTab)
+      const annHosting = await annSounds.listen()
+      const bobJoining = await bobSounds.listen()
       const bobLobbyPage = await bobJoinAsPage.join()
       await annLobbyPage.players.waitForPlayer("Bob")
-      return { annTab, annSounds: new Sounds(annTab), bobSounds: new Sounds(bobTab), annLobbyPage, bobLobbyPage }
+      await annHosting.expectJoinNote("Ann hears a note as Bob joins")
+      await bobJoining.expectNoCue()
+      return { annTab, annSounds, bobSounds, annLobbyPage, bobLobbyPage }
     })
 
   // Both hear the rising pair, low note first.

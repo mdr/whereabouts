@@ -49,7 +49,7 @@ No I/O; the same code runs in the browser and on the server.
 | `src/round/practice-run.ts`                                      | Practice's run: shuffled pool, scoring each round, reveal and next                              |
 | `src/data/outlines.ts`, `src/data/borders.ts`                    | Lazily loaded outlines and borders; components reach them through `useOutlines`/`useBorders`    |
 | `src/map/map-prefetch.ts`, `src/data/game-data.ts`               | What the lobby fetches ahead of round 1: the map's first downloads, then the game's data        |
-| `src/sound/sound.ts`, `src/sound/round-cue.ts`                   | The sound engine and recordings; which cue a change of game view calls for                      |
+| `src/sound/sound.ts`, `round-cue.ts`, `lobby-cue.ts`             | The sound engine and recordings; which cue a change of game view or of the lobby calls for      |
 | `src/paint/paint-commands.ts`                                    | Clear, Trim and Trim to hint, shared by the page's paint tools and the VR wrist menu            |
 | `src/keyboard/shortcuts.ts`                                      | Every keyboard shortcut: the help card lists it, the handlers match keys against it             |
 | `src/map/shown-detail.ts`                                        | What each map detail level shows, for the page map and the VR globe                             |

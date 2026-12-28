@@ -1,7 +1,8 @@
 /**
  * Game sounds: a spray while painting and an eraser rubbing while erasing,
  * the last-ten-seconds countdown, a soft marimba pair for a round starting
- * and for a round finishing early, a chicken for a pass, a whoosh for Clear,
+ * and for a round finishing early, a marimba note for each person joining or
+ * leaving the lobby, a chicken for a pass, a whoosh for Clear,
  * a splat for filling a country, and applause for the final results. One per-device switch (`soundOn` in
  * settings) silences everything.
  *
@@ -92,7 +93,7 @@ const COUNTDOWN_START_GAIN = 0.25
 
 const ONE_SHOT_VOLUME = { chicken: 0.45, clear: 0.5, splat: 0.5, applause: 0.6 }
 type OneShot = keyof typeof ONE_SHOT_VOLUME
-const VOLUME = { countdown: 0.6, cue: 0.3 }
+const VOLUME = { countdown: 0.6, cue: 0.3, leave: 0.2 }
 
 const URLS = {
   spray: sprayUrl,
@@ -123,6 +124,18 @@ export enum Chime {
   FALLING = "FALLING"
 }
 
+/** Semitones above the first join note: two octaves of a major pentatonic scale, where any notes sound well together. */
+const JOIN_SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
+const FIRST_JOIN_NOTE = 392
+const LEAVE_NOTE = 262
+const JOIN_SPACING: Seconds = 0.13
+/** Notes that would wait longer than this are dropped, so a crowd arriving together is a run of about five. */
+const JOIN_QUEUE: Seconds = 0.6
+
+/** The note, in Hz, for someone joining when `others` people are already there: a step higher each, up to a top note. */
+export const joinNote = (others: number): number =>
+  FIRST_JOIN_NOTE * 2 ** (JOIN_SCALE[Math.min(others, JOIN_SCALE.length - 1)]! / 12)
+
 interface Voice {
   source: AudioBufferSourceNode
   gain: GainNode
@@ -138,6 +151,7 @@ class SoundEngine {
     undefined
   private ticking: Voice | undefined = undefined
   private pendingCountdown: number | undefined = undefined
+  private nextJoinAt: Seconds = 0
 
   /** Create the audio context and start loading; call from a user gesture. */
   unlock(): void {
@@ -319,8 +333,25 @@ class SoundEngine {
     notes.forEach((frequency, i) => this.mallet(frequency, time + i * 0.14))
   }
 
+  /** A soft marimba note for someone joining the lobby; people joining together are spaced out. */
+  join(others: number): void {
+    const ctx = this.ready()
+    if (!ctx) return
+    const soonest = ctx.currentTime + 0.01
+    const at = Math.max(soonest, this.nextJoinAt)
+    if (at - soonest > JOIN_QUEUE) return
+    this.nextJoinAt = at + JOIN_SPACING
+    this.mallet(joinNote(others), at)
+  }
+
+  /** One low, quiet marimba note for someone leaving the lobby. */
+  leave(): void {
+    const ctx = this.ready()
+    if (ctx) this.mallet(LEAVE_NOTE, ctx.currentTime + 0.01, VOLUME.leave)
+  }
+
   /** A mallet tone: a sine with two quickly decaying overtones. */
-  private mallet(frequency: number, at: Seconds): void {
+  private mallet(frequency: number, at: Seconds, volume = VOLUME.cue): void {
     const ctx = this.ctx!
     for (const [multiplier, amplitude, decay] of [
       [1, 1, 0.9],
@@ -332,7 +363,7 @@ class SoundEngine {
       oscillator.type = "sine"
       oscillator.frequency.value = frequency * multiplier
       gain.gain.setValueAtTime(0, at)
-      gain.gain.linearRampToValueAtTime(VOLUME.cue * amplitude, at + 0.004)
+      gain.gain.linearRampToValueAtTime(volume * amplitude, at + 0.004)
       gain.gain.exponentialRampToValueAtTime(0.0001, at + decay)
       oscillator.connect(gain).connect(this.master!)
       oscillator.start(at)

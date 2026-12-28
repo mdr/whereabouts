@@ -141,6 +141,10 @@ class Listening {
     await this.#expectHolds(`the ${clip} sound not stopped`, duration, clipsStopped, (clips) => !clips.includes(clip))
   }
 
+  async expectJoinNote(message: string): Promise<void> {
+    await this.#expect(message, "one note", cueNotes, (notes) => notes.length === 1)
+  }
+
   async expectRisingCue(message: string): Promise<void> {
     await this.#expect(
       message,
