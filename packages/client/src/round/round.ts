@@ -3,7 +3,7 @@
  * starting it, its detail, the Fill tool, the hint's band, and showing and
  * framing the answer at the reveal.
  */
-import { useEffect } from "preact/hooks"
+import { useEffect, useLayoutEffect } from "preact/hooks"
 import type { HintBand } from "@whereabouts/shared/hints"
 import type { Box, LatLon } from "@whereabouts/shared/geo"
 import { outlineId, type CommonsFile, type OutlineId, type WikiTitle } from "@whereabouts/shared/ids"
@@ -66,11 +66,15 @@ export const useRoundMap = (
     start?: () => void
   }
 ): void => {
+  // A layout effect, to come before the dev drawer marks the answer: children's effects run before this hook's.
+  useLayoutEffect(() => {
+    if (painting) paint.gameMap.clearReveal()
+  }, [round, painting, paint])
+
   useEffect(() => {
     if (!painting || !question) return
     paint.reset(question.answer)
     start?.()
-    paint.gameMap.clearReveal()
     paint.gameMap.camera.resetView(startRegion(question))
     paint.tool.value = startOnPan.value ? Tool.PAN : Tool.PAINT
     // oxlint-disable-next-line react/exhaustive-deps -- A round starts afresh once, not whenever the question or paint objects are rebuilt.

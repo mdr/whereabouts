@@ -162,6 +162,22 @@ export class MapPanel extends PageObject {
     await this.waitUntilSettled()
   }
 
+  /** The answer is marked: a point, or a place's outline. */
+  async expectAnswerMarked(): Promise<void> {
+    await expect
+      .poll(
+        () =>
+          this.#page.evaluate(async () => {
+            const source = window.testHooks.map!.map.getSource("reveal") as unknown as {
+              getData(): Promise<GeoJSON.FeatureCollection>
+            }
+            return (await source.getData()).features.length
+          }),
+        "the answer is marked on the map"
+      )
+      .toBeGreaterThan(0)
+  }
+
   /** The share of the answer (its marker, or a country's outline) on screen between `top` and `bottom`. */
   async answerShareBetween(top: Px, bottom: Px): Promise<number> {
     return this.#page.evaluate(
