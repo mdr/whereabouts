@@ -8,21 +8,19 @@
 import { countryFill, FillShapeType, type FillShape } from "@whereabouts/shared/paint/fill"
 import type { Borders } from "@whereabouts/shared/borders"
 import type { FlagCode } from "@whereabouts/shared/ids"
-import type { H3Cell, H3Resolution } from "@whereabouts/shared/h3"
+import type { H3Cell } from "@whereabouts/shared/h3"
+import { scoringResolution } from "@whereabouts/shared/scoring/scoring-grid"
 import { AnswerType, answerCentre, type FlagQuestion, type Outlines } from "@whereabouts/shared/questions"
 import { kmToDegrees, toRadians, type LatLon, type MultiPolygon, type Ring } from "@whereabouts/shared/geo"
 import type { Km } from "@whereabouts/shared/units"
 import { FillType, type FillTarget, type Filler } from "./fill-target"
-
-/** A country's flag code and the finest resolution it was filled for. */
-type FillKey = `${FlagCode}:${H3Resolution}`
 
 export class CountryFiller implements Filler {
   readonly type = FillType.COUNTRY
   private readonly targets = new Map<FlagCode, FillTarget>()
   private readonly shapes = new Map<FlagCode, FillShape>()
   private readonly cursors = new Map<FlagCode, GeoJSON.MultiPolygon>()
-  private readonly fills = new Map<FillKey, H3Cell[]>()
+  private readonly fills = new Map<FlagCode, H3Cell[]>()
 
   private readonly borders: Borders
   private readonly outlines: Outlines
@@ -48,7 +46,7 @@ export class CountryFiller implements Filler {
       target = {
         id: question.clue.flag,
         outline: this.outline(question),
-        cells: (finestResolution) => this.cells(question, finestResolution)
+        cells: () => this.cells(question)
       }
       this.targets.set(question.clue.flag, target)
     }
@@ -72,13 +70,12 @@ export class CountryFiller implements Filler {
     return cursor
   }
 
-  /** The cells filling the country on a layer of this finest resolution, compacted. */
-  cells(question: FlagQuestion, finestResolution: H3Resolution): H3Cell[] {
-    const key: FillKey = `${question.clue.flag}:${finestResolution}`
-    let cells = this.fills.get(key)
+  /** The cells filling the country, compacted. */
+  cells(question: FlagQuestion): H3Cell[] {
+    let cells = this.fills.get(question.clue.flag)
     if (!cells) {
-      cells = countryFill(this.shape(question), finestResolution)
-      this.fills.set(key, cells)
+      cells = countryFill(this.shape(question), scoringResolution(question.answer))
+      this.fills.set(question.clue.flag, cells)
     }
     return cells
   }

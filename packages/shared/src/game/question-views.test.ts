@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { CATALOGUE } from "../catalogue/catalogue.ts"
 import { playedRound, questionPicture, questionView, revealOf } from "./question-views.ts"
-import { h3Resolution } from "../h3.ts"
 import { playerColour } from "../colours.ts"
 import { playerId, playerName } from "../ids.ts"
 import { REVEAL_PHOTOS, revealPhoto } from "../catalogue/photos.ts"
@@ -112,7 +111,6 @@ describe("revealOf", () => {
         guess: {
           type: RoundGuessType.PAINTED,
           paint: { cells: {}, floor: 0 },
-          resolution: h3Resolution(5),
           parts: { type: AnswerType.POINT, A: 0.9, B: 0.8 }
         }
       }

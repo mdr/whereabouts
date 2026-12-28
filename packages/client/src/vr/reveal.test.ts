@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vite-plus/test"
 import { PaintLayer } from "@whereabouts/shared/paint/paint"
-import { h3Resolution } from "@whereabouts/shared/h3"
 import type { LatLon } from "@whereabouts/shared/geo"
 import { colouredPaint, framing } from "./reveal"
 import { latLonToLocal } from "./globe/sphere"
 import { VrAnswerType, VrPaintsType, type VrReveal, type VrRound } from "./view/view"
 
 const makeLayer = (at?: LatLon, km = 50): PaintLayer => {
-  const layer = new PaintLayer(h3Resolution(4))
+  const layer = new PaintLayer()
   if (at) layer.stamp(at, km, 1)
   return layer
 }

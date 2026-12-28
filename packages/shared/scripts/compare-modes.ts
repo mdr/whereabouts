@@ -9,7 +9,7 @@
 import type { LatLon, LonLat } from "../src/geo.ts"
 import * as h3 from "../src/h3.ts"
 import { buildDistribution, scoreDistribution, type Distribution } from "../src/scoring/scoring.ts"
-import { resolutionForTolerance } from "../src/paint/paint.ts"
+import { resolutionForTolerance } from "../src/scoring/scoring-grid.ts"
 import { regionCells, regionFit, scoreArea } from "../src/scoring/regions.ts"
 import { COUNTRIES, PLACES, type PointPlace, type ScoredQuestion } from "./catalogue.ts"
 

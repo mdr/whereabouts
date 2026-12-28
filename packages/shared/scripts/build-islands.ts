@@ -11,7 +11,7 @@ import { NATURAL_EARTH_URL, parseFeatures } from "./natural-earth.ts"
 import { polygonAreaKm2, polygonsOf, simplified } from "./outline.ts"
 
 const NE_URL = `${NATURAL_EARTH_URL}/ne_50m_land.geojson`
-/** Smaller holds hardly a cell at the finest painting resolution. */
+/** Smaller is hardly worth a click. */
 const MIN_KM2 = 50
 /** Greenland, the largest island, is 2.1 million km²; Australia, the smallest continent, 7.6 million. */
 const MAX_KM2 = 3e6

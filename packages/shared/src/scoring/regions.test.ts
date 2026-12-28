@@ -10,7 +10,7 @@ import {
   latLngToCell
 } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
-import { resolutionForTolerance } from "../paint/paint.ts"
+import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
 import { AnswerType, QuestionType, promptOf, type PointAnswer } from "../questions.ts"
 import {
@@ -63,7 +63,7 @@ const coat = (cells: H3Cell[], floor = 0.05): Distribution =>
     floor
   )
 
-/** Paint a region the way a player would: at the question's painting resolution. */
+/** Paint exactly the region's cells on its scoring grid. */
 const paintRegion = (area: Area): Distribution => coat(regionCells(area, resolutionForTolerance(area.tolerance)))
 
 describe("region questions", () => {

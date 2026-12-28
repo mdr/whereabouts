@@ -5,7 +5,7 @@
  */
 import { z } from "zod"
 import { kmToDegrees, toRadians, wrapLongitude, type LatLon, type MultiPolygon } from "./geo.ts"
-import { cellBoundaryLatLng, cellToLatLng, type H3Cell, type H3Resolution } from "./h3.ts"
+import { cellBoundaryLatLng, cellToLatLng, h3Resolution, type H3Cell } from "./h3.ts"
 import { keepCells } from "./paint/land.ts"
 import type { Degrees, Km } from "./units.ts"
 
@@ -23,6 +23,8 @@ export interface HintBand {
   from: Degrees
   to: Degrees
 }
+
+const FINEST_RESOLUTION = h3Resolution(15)
 
 /** Hints a host may allow per game. */
 export const MAX_HINTS = 3
@@ -122,12 +124,11 @@ export const inHintBand = (band: HintBand, point: LatLon): boolean => {
     : point.lon >= band.from || point.lon <= band.to
 }
 
-/** The paint without its cells wholly outside the band, split at the band's edges down to `finestResolution`. */
-export const trimToHint = (
-  cells: ReadonlyMap<H3Cell, number>,
-  band: HintBand,
-  finestResolution: H3Resolution
-): Map<H3Cell, number> => keepCells(cells, (cell) => cellMeetsBand(cell, band), finestResolution)
+/** The paint without its cells wholly outside the band, split at the band's edges (see keepCells). */
+export const trimToHint = (cells: ReadonlyMap<H3Cell, number>, band: HintBand): Map<H3Cell, number> => {
+  const meetsBand = (cell: H3Cell): boolean => cellMeetsBand(cell, band)
+  return keepCells(cells, { meets: meetsBand, keeps: meetsBand }, FINEST_RESOLUTION)
+}
 
 const cellMeetsBand = (cell: H3Cell, band: HintBand): boolean => {
   const corners = cellBoundaryLatLng(cell)

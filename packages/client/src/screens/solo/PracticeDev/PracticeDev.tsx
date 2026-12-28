@@ -4,6 +4,7 @@ import type { LatLon } from "@whereabouts/shared/geo"
 import { Phase, RoundGuessType, type GameView } from "@whereabouts/shared/protocol/views"
 import { DEFAULT_KERNEL, buildDistribution } from "@whereabouts/shared/scoring/scoring"
 import { scoreAnswer, scoredAnswer } from "@whereabouts/shared/scoring/regions"
+import { onGrid } from "@whereabouts/shared/scoring/scoring-grid"
 import { PracticeGameService } from "../../../game-service/practice-game-service"
 import { useGameService } from "../../../game-service/use-game-service"
 import { paintLayer } from "../../../round/reveal-paint"
@@ -43,10 +44,10 @@ export const PracticeDev = ({ view }: { view: GameView }) => {
     view.phase === Phase.REVEAL ? view.reveal.results.find((r) => r.playerId === view.you.id)?.guess : undefined
   const painted = useMemo(
     () =>
-      guess?.type === RoundGuessType.PAINTED
-        ? buildDistribution(paintLayer(guess.resolution, guess.paint).toCells(), guess.paint.floor)
+      guess?.type === RoundGuessType.PAINTED && scored
+        ? onGrid(buildDistribution(paintLayer(guess.paint).toCells(), guess.paint.floor), scored)
         : undefined,
-    [guess]
+    [guess, scored]
   )
   const rescored = useMemo(
     () => (guess && scored ? scoreAnswer(painted, scored, DEFAULT_KERNEL) : undefined),

@@ -6,10 +6,11 @@
 import { batch, computed, signal, type ReadonlySignal } from "@preact/signals"
 import { FILL_DENSITY } from "@whereabouts/shared/paint/fill"
 import { paintBlobs } from "@whereabouts/shared/paint/blobs"
-import { PaintLayer, paintResolution, type PaintedAnswer } from "@whereabouts/shared/paint/paint"
+import { PaintLayer } from "@whereabouts/shared/paint/paint"
+import type { GridAnswer } from "@whereabouts/shared/scoring/scoring-grid"
 import { paintAmount, trimLand, trimSea, type LandMask, type WaterMask } from "@whereabouts/shared/paint/land"
 import { trimToHint, type HintBand } from "@whereabouts/shared/hints"
-import { h3Resolution, type H3Cell } from "@whereabouts/shared/h3"
+import type { H3Cell } from "@whereabouts/shared/h3"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { StrokeTool, Tool } from "./tool"
 import type { FillTarget, FillType, Filler } from "./fill-target"
@@ -19,6 +20,8 @@ import { ANALYTICS_CODES, WEB_LOG_CODES } from "@whereabouts/shared/telemetry/we
 import type { Telemetry } from "../telemetry/telemetry"
 
 const HISTORY_LIMIT = 50
+/** Cells all the undo and redo steps may hold between them: finely painted rounds would hold millions. */
+const HISTORY_CELL_BUDGET = 300_000
 const SETTLE: Ms = 200
 
 export enum FillChange {
@@ -66,7 +69,6 @@ export class PaintModel {
   readonly isEmpty = following(this.version, () => this.layer.isEmpty)
   /** The layer's size and resolutions, for the dev panel. */
   readonly stats = following(this.version, () => ({
-    resolution: this.layer.resolution,
     size: this.layer.size,
     resolutionCounts: this.layer.resolutionCounts()
   }))
@@ -88,7 +90,7 @@ export class PaintModel {
   private readonly _canRedo = signal(false)
   readonly canRedo: ReadonlySignal<boolean> = this._canRedo
 
-  private _layer = new PaintLayer(h3Resolution(4))
+  private _layer = new PaintLayer()
   private readonly fillers = new Map<FillType, Filler>()
   private filler: Filler | undefined = undefined
   /** What is filled, by its id, with the cells each was filled with. */
@@ -129,8 +131,8 @@ export class PaintModel {
     this.version.value++
   }
 
-  /** Start a fresh layer sized for a question's answer. */
-  reset(answer: PaintedAnswer): void {
+  /** Start a fresh layer for a question. */
+  reset(answer: GridAnswer): void {
     const { tolerance } = answer
     this.telemetry.logger.info(WEB_LOG_CODES.paint.reset, "paint started afresh", {
       hadPaint: !this._layer.isEmpty,
@@ -139,17 +141,14 @@ export class PaintModel {
     })
     batch(() => {
       this.tolerance.value = tolerance
-      this._layer = new PaintLayer(paintResolution(answer))
+      this._layer = new PaintLayer()
       this.fills = new Map()
       this.version.value++
       this.clearHistory()
     })
   }
 
-  /**
-   * Replace the paint with these cells (at the layer's resolution or
-   * coarser), as a fresh start: nothing filled and nothing to undo.
-   */
+  /** Replace the paint with these cells, as a fresh start: nothing filled and nothing to undo. */
   restore(cells: Record<H3Cell, number>): void {
     this.telemetry.logger.info(WEB_LOG_CODES.paint.restored, "paint restored from the server", {
       hadPaint: !this._layer.isEmpty,
@@ -157,7 +156,7 @@ export class PaintModel {
       restoredCells: Object.keys(cells).length
     })
     batch(() => {
-      this._layer = PaintLayer.fromRecord(this._layer.resolution, cells)
+      this._layer = PaintLayer.fromRecord(cells)
       this.fills = new Map()
       this.version.value++
       this.clearHistory()
@@ -221,7 +220,7 @@ export class PaintModel {
       this.fills.delete(target.id)
       change = FillChange.UNFILLED
     } else {
-      const cells = target.cells(this._layer.resolution)
+      const cells = target.cells()
       this._layer.addCoat(cells, FILL_DENSITY)
       this.fills.set(target.id, cells)
       change = FillChange.FILLED
@@ -238,17 +237,17 @@ export class PaintModel {
    * the share of the paint's mass removed: 0 when there was none at sea.
    */
   trimSea(mask: LandMask): number {
-    return this.keepOnly(TrimKind.SEA, trimSea(this._layer.cells, mask, this._layer.resolution))
+    return this.keepOnly(TrimKind.SEA, trimSea(this._layer.cells, mask))
   }
 
   /** Drop the paint on dry land, for a lake or sea, as trimSea drops it at sea. */
   trimLand(mask: WaterMask): number {
-    return this.keepOnly(TrimKind.LAND, trimLand(this._layer.cells, mask, this._layer.resolution))
+    return this.keepOnly(TrimKind.LAND, trimLand(this._layer.cells, mask))
   }
 
   /** Drop the paint outside a hint's band, as trimSea drops it at sea. */
   trimToHint(band: HintBand): number {
-    return this.keepOnly(TrimKind.HINT, trimToHint(this._layer.cells, band, this._layer.resolution))
+    return this.keepOnly(TrimKind.HINT, trimToHint(this._layer.cells, band))
   }
 
   private keepOnly(trim: TrimKind, kept: Map<H3Cell, number>): number {
@@ -278,9 +277,9 @@ export class PaintModel {
     this.stroking.value = tool
   }
 
-  /** Negative strength erases. */
-  stamp(at: LatLon, radius: Km, strength: number): void {
-    this._layer.stamp(at, radius, strength)
+  /** Negative strength erases. Cells are no closer than `minSpacing`. */
+  stamp(at: LatLon, radius: Km, strength: number, minSpacing?: Km): void {
+    this._layer.stamp(at, radius, strength, minSpacing)
     this.changed()
   }
 
@@ -309,9 +308,21 @@ export class PaintModel {
 
   private pushHistory(): void {
     this.undoStack.push(this.snapshot())
-    if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift()
     this.redoStack = []
+    this.boundHistory()
     this.syncHistoryFlags()
+  }
+
+  /** Drop the oldest steps over the limits, always keeping one. */
+  private boundHistory(): void {
+    let cells = [...this.undoStack, ...this.redoStack].reduce((sum, step) => sum + step.cells.size, 0)
+    while (
+      this.undoStack.length + this.redoStack.length > 1 &&
+      (this.undoStack.length + this.redoStack.length > HISTORY_LIMIT || cells > HISTORY_CELL_BUDGET)
+    ) {
+      const stack = this.undoStack.length > 0 ? this.undoStack : this.redoStack
+      cells -= stack.shift()!.cells.size
+    }
   }
 
   private clearHistory(): void {
@@ -330,6 +341,7 @@ export class PaintModel {
     if (!previous) return false
     this.redoStack.push(this.snapshot())
     this.restoreSnapshot(previous)
+    this.boundHistory()
     this.syncHistoryFlags()
     this.changed()
     return true
@@ -340,6 +352,7 @@ export class PaintModel {
     if (!next) return
     this.undoStack.push(this.snapshot())
     this.restoreSnapshot(next)
+    this.boundHistory()
     this.syncHistoryFlags()
     this.changed()
     this.telemetry.analytics.track(ANALYTICS_CODES.paint.redone, "redid", { undoSteps: this.undoStack.length })

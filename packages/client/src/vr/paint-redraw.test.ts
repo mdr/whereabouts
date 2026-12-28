@@ -1,13 +1,12 @@
 import { describe, expect, it, vi, type Mock } from "vite-plus/test"
 import { signal, type Signal } from "@preact/signals"
-import { h3Resolution } from "@whereabouts/shared/h3"
 import { PaintLayer } from "@whereabouts/shared/paint/paint"
 import type { Globe } from "./globe/globe"
 import { PaintRedraw } from "./paint-redraw"
 import { VrPaintsType, VrViewType, type VrPaints, type VrReveal, type VrRound, type VrView } from "./view/view"
 
 const layerWithPaint = (lat: number): PaintLayer => {
-  const layer = new PaintLayer(h3Resolution(4))
+  const layer = new PaintLayer()
   layer.stamp({ lat, lon: 0 }, 50, 1)
   return layer
 }
@@ -62,7 +61,7 @@ describe("PaintRedraw", () => {
 
   it("at the reveal draws the players' paint the table picks, and draws again when the pick changes", () => {
     const { redraw, showPaint } = makeRedraw()
-    const { round } = makeRound(new PaintLayer(h3Resolution(4)))
+    const { round } = makeRound(new PaintLayer())
     const north = { layer: layerWithPaint(40), colour: "#00ff00" }
     const south = { layer: layerWithPaint(-40), colour: "#0000ff" }
     const everyone = revealOf(round, { type: VrPaintsType.PLAYERS, paints: [north, south] })

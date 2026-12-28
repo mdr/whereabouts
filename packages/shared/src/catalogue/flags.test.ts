@@ -3,7 +3,7 @@ import { insidePolygon } from "../geo.ts"
 import { cellArea, cellToLatLng, gridDisk, latLngToCell } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 import { CATALOGUE, isFlagQuestion, outlinesFrom } from "./catalogue.ts"
-import { resolutionForTolerance } from "../paint/paint.ts"
+import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { buildDistribution, scoreDistribution, type Distribution } from "../scoring/scoring.ts"
 import {
   AnswerType,

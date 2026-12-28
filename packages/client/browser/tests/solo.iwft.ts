@@ -45,6 +45,16 @@ test("solo", async ({ browser }) => {
     await shortcuts.expectClosed()
   })
 
+  await test.step("zoomed right in, paint is as fine as the brush, whatever the question", async () => {
+    const zoom = await practiceRoundPage.map.zoomTo(14)
+    await practiceRoundPage.map.dab({ across: 0.5, down: 0.45 })
+    // Finer than any question's scoring grid.
+    await practiceRoundPage.map.expectPaintFinerThan(8)
+    await practiceRoundPage.paintTools.undoWithKeyboard()
+    await practiceRoundPage.map.expectYourPaintCells({ exactly: 0 })
+    await practiceRoundPage.map.zoomTo(zoom)
+  })
+
   const back = await test.step("paint two blobs, undo and redo the second", async () => {
     await practiceRoundPage.map.drag({ across: 0.5, down: 0.45 }, { distance: 120, steps: 20 })
     await practiceRoundPage.map.dab({ across: 0.7, down: 0.54 })

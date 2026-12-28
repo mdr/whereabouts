@@ -80,10 +80,7 @@ export const Reveal = ({
     if (borders)
       for (const result of reveal.results)
         if (result.guess.type === RoundGuessType.PAINTED)
-          countries.set(
-            result.playerId,
-            mainCountry(borders, paintLayer(result.guess.resolution, result.guess.paint).toCells())
-          )
+          countries.set(result.playerId, mainCountry(borders, paintLayer(result.guess.paint).toCells()))
     return countries
     // oxlint-disable-next-line react/exhaustive-deps -- Keyed on the reveal's index, as the view is rebuilt on every update.
   }, [borders, reveal.index])

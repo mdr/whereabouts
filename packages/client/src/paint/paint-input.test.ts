@@ -85,6 +85,13 @@ afterEach(() => {
 })
 
 describe("a paint stroke", () => {
+  it("keeps a stamp's cells at least 3 px apart on screen", () => {
+    const { stamp, mouse } = setup()
+    mouse("mousedown", 0)
+    // The fake camera has 1 m to the pixel.
+    expect(stamp.mock.calls[0]![3]).toBeCloseTo(0.003)
+  })
+
   it("paints along a drag", () => {
     const { stamp, mouse } = setup()
     mouse("mousedown", 0)

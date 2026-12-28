@@ -1,5 +1,5 @@
 /** What the Fill tool fills, and how it finds it. */
-import type { H3Cell, H3Resolution } from "@whereabouts/shared/h3"
+import type { H3Cell } from "@whereabouts/shared/h3"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { Km } from "@whereabouts/shared/units"
 
@@ -14,8 +14,8 @@ export interface FillTarget {
   id: string
   /** For the cursor. */
   outline: GeoJSON.MultiPolygon
-  /** The cells that fill it on a layer of this finest resolution. */
-  cells: (finestResolution: H3Resolution) => H3Cell[]
+  /** The cells that fill it, at its own scoring grid whatever the round asks. */
+  cells: () => H3Cell[]
 }
 
 /** Finds what the Fill tool would fill at a point, or a small one within `reach` of it. */

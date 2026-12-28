@@ -1,11 +1,21 @@
 /**
  * The Fill tool's islands, on an island round: the landmass under the
- * pointer (islands.json), filled as a country is. An island round's answer
- * is the same polygon, so filling the right island scores about 999.
+ * pointer (islands.json), filled as a country is, on the grid its own size
+ * gives. An island round's answer is the same polygon, so filling the right island scores about 999.
  */
 import { countryFill, FillShapeType, type FillShape } from "@whereabouts/shared/paint/fill"
-import type { H3Cell, H3Resolution } from "@whereabouts/shared/h3"
-import { boxAround, inBox, insidePolygon, type Box, type LatLon, type Polygon } from "@whereabouts/shared/geo"
+import type { H3Cell } from "@whereabouts/shared/h3"
+import { AnswerType } from "@whereabouts/shared/questions"
+import { regionToleranceKm, scoringResolution } from "@whereabouts/shared/scoring/scoring-grid"
+import {
+  boxAround,
+  inBox,
+  insidePolygon,
+  polygonAreaKm2,
+  type Box,
+  type LatLon,
+  type Polygon
+} from "@whereabouts/shared/geo"
 import { FillType, type FillTarget, type Filler } from "./fill-target"
 
 interface Island {
@@ -36,23 +46,18 @@ export class IslandFiller implements Filler {
 }
 
 const islandTarget = (id: string, { polygon, box }: Island): FillTarget => {
-  const fills = new Map<H3Resolution, H3Cell[]>()
+  let fill: H3Cell[] | undefined = undefined
   const [west, south, east, north] = box
   const shape: FillShape = {
     type: FillShapeType.OUTLINE,
     outline: [polygon],
     answer: { lat: (south + north) / 2, lon: (west + east) / 2 }
   }
+  const resolution = (): ReturnType<typeof scoringResolution> =>
+    scoringResolution({ type: AnswerType.AREA, tolerance: regionToleranceKm(polygonAreaKm2(polygon)) })
   return {
     id,
     outline: { type: "MultiPolygon", coordinates: [polygon] },
-    cells: (finestResolution) => {
-      let cells = fills.get(finestResolution)
-      if (!cells) {
-        cells = countryFill(shape, finestResolution)
-        fills.set(finestResolution, cells)
-      }
-      return cells
-    }
+    cells: () => (fill ??= countryFill(shape, resolution()))
   }
 }

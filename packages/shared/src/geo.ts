@@ -45,6 +45,21 @@ export const insidePolygon = (polygon: Polygon, { lat, lon }: LatLon): boolean =
 /** 3D position on the Earth sphere. */
 export type Xyz = readonly [x: Km, y: Km, z: Km]
 
+/** A ring's area on the sphere (the spherical excess, as in d3-geo). */
+export const ringAreaKm2 = (ring: Ring): SquareKm => {
+  let sum = 0
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [lon1, lat1] = ring[i]!
+    const [lon2, lat2] = ring[i + 1]!
+    sum += toRadians(lon2 - lon1) * (2 + Math.sin(toRadians(lat1)) + Math.sin(toRadians(lat2)))
+  }
+  return Math.abs((sum * EARTH_RADIUS * EARTH_RADIUS) / 2)
+}
+
+/** A polygon's area: its outer ring less its holes. */
+export const polygonAreaKm2 = ([outer = [], ...holes]: Polygon): SquareKm =>
+  ringAreaKm2(outer) - holes.reduce((sum, hole) => sum + ringAreaKm2(hole), 0)
+
 export const toRadians = (degrees: Degrees): Radians => (degrees * Math.PI) / 180
 
 export const toDegrees = (radians: Radians): Degrees => (radians * 180) / Math.PI

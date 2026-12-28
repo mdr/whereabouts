@@ -17,6 +17,8 @@ import type { Degrees, Km, Px } from "@whereabouts/shared/units"
 
 /** How near a point a small country's answer counts as under it, for the Fill tool. */
 const FILL_SMALL: Px = 12
+/** The closest a stamp's cells are on screen: any finer would cost much and show nothing. */
+const MIN_CELL_SPACING: Px = 3
 
 /** Add a listener, and return what removes it. */
 const listen = <K extends keyof WindowEventMap>(
@@ -272,6 +274,10 @@ export class PaintInput {
     return this.gameMap.camera.pixelsToKm(this.brushRadius.value, lat)
   }
 
+  private minCellSpacing(lat: Degrees): Km {
+    return this.gameMap.camera.pixelsToKm(MIN_CELL_SPACING, lat)
+  }
+
   // ---- strokes: shared by mouse and touch -----------------------------------
 
   private beginStroke(point: Point): void {
@@ -311,7 +317,7 @@ export class PaintInput {
       return
     }
     this.gameMap.setCursorFootprint(
-      this.model.layer.stampCells(latLon(lngLat), this.groundBrushRadius(lngLat.lat)),
+      this.model.layer.stampCells(latLon(lngLat), this.groundBrushRadius(lngLat.lat), this.minCellSpacing(lngLat.lat)),
       this.tool.value === Tool.ERASE
     )
   }
@@ -329,7 +335,12 @@ export class PaintInput {
   private stampAt(lngLat: LngLat, tool: StrokeTool): void {
     const sign = tool === Tool.ERASE ? -1 : 1
     // Stamps overlap along a stroke, so scale each one down.
-    this.model.stamp(latLon(lngLat), this.groundBrushRadius(lngLat.lat), sign * this.strength.value * 0.3)
+    this.model.stamp(
+      latLon(lngLat),
+      this.groundBrushRadius(lngLat.lat),
+      sign * this.strength.value * 0.3,
+      this.minCellSpacing(lngLat.lat)
+    )
   }
 
   private strokeTo(point: Point): void {

@@ -15,7 +15,8 @@ import type { LatLon, LonLat } from "../src/geo.ts"
 import * as h3 from "../src/h3.ts"
 import type { OutlineId } from "../src/ids.ts"
 import { PASS_SCORE, buildDistribution, type Distribution } from "../src/scoring/scoring.ts"
-import { PaintLayer, resolutionForTolerance } from "../src/paint/paint.ts"
+import { PaintLayer, cellSpacing } from "../src/paint/paint.ts"
+import { scoringResolution } from "../src/scoring/scoring-grid.ts"
 import { regionCells, regionFit, scoreArea } from "../src/scoring/regions.ts"
 import { COUNTRIES as AREAS, type ScoredQuestion } from "./catalogue.ts"
 
@@ -204,7 +205,7 @@ const disc = (centre: LatLon, km: number, resolution: h3.H3Resolution): h3.H3Cel
  */
 const brushed = (q: ScoredQuestion, resolution: h3.H3Resolution, R: number, extra?: Extra): Distribution => {
   const inside = new Set(regionCells(q, resolution))
-  const layer = new PaintLayer(resolution)
+  const layer = new PaintLayer()
   const brush = R / 6
   const lats = [...inside].map((cell) => h3.cellToLatLng(cell)[0])
   const lons = [...inside].map((cell) => h3.cellToLatLng(cell)[1])
@@ -215,7 +216,8 @@ const brushed = (q: ScoredQuestion, resolution: h3.H3Resolution, R: number, extr
     const count = Math.max(1, Math.round(km / (brush / 4)))
     for (let i = 0; i <= count; i++) {
       const lon = lon0 + ((lon1 - lon0) * i) / count
-      if (inside.has(h3.latLngToCell(lat, lon, resolution))) layer.stamp({ lat, lon }, brush, 0.3)
+      if (inside.has(h3.latLngToCell(lat, lon, resolution)))
+        layer.stamp({ lat, lon }, brush, 0.3, cellSpacing(resolution))
     }
   }
   const step = brush / 111
@@ -230,7 +232,7 @@ const brushed = (q: ScoredQuestion, resolution: h3.H3Resolution, R: number, extr
 }
 
 const cases = (q: ScoredQuestion): [string, Distribution][] => {
-  const resolution = resolutionForTolerance(q.tolerance)
+  const resolution = scoringResolution(q)
   const cells = regionCells(q, resolution)
   const R = Math.sqrt(area(cells) / Math.PI)
   const moved = (km: number): h3.H3Cell[] => regionCells(shifted(q, km), resolution)
@@ -372,7 +374,7 @@ let nearWins = 0
 const nearScores: number[] = []
 for (const [countryLabel, near, far] of NEIGHBOURS) {
   const q = byLabel(countryLabel)
-  const resolution = resolutionForTolerance(q.tolerance)
+  const resolution = scoringResolution(q)
   const score = (name: string): number => scoreArea(even(regionCells(byLabel(name), resolution)), q).score
   const nearEntries = near.map((name): [string, number] => [name, score(name)])
   const farEntries = far.map((name): [string, number] => [name, score(name)])
@@ -386,7 +388,7 @@ for (const [countryLabel, near, far] of NEIGHBOURS) {
 if (nearWins < NEIGHBOURS.length) misses++
 
 const exact = AREAS.map((q) => {
-  const resolution = resolutionForTolerance(q.tolerance)
+  const resolution = scoringResolution(q)
   const painted = even(regionCells(q, resolution))
   return { label: q.label, score: scoreArea(painted, q).score, fit: regionFit(painted, q) }
 }).sort((a, b) => a.score - b.score)

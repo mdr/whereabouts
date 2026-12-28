@@ -1,10 +1,11 @@
 /** Scoring one player's round: the score, its parts, and the facts the awards read. */
 import { FactsType, type RoundFacts } from "../awards/player-facts.ts"
 import { explainPoint, isHedge } from "./explain.ts"
-import { PaintLayer, paintResolution } from "../paint/paint.ts"
+import { PaintLayer } from "../paint/paint.ts"
 import { RoundGuessType, type PaintSubmission, type RoundGuess, type SpeedBonus } from "../protocol/views.ts"
 import { AnswerType } from "../questions.ts"
 import { regionMisfit, scoreAnswer, type ScoredAnswer } from "./regions.ts"
+import { onGrid } from "./scoring-grid.ts"
 import { buildDistribution, type Kernel } from "./scoring.ts"
 import { speedFactor } from "./speed.ts"
 import type { Instant, Ms, Points } from "../units.ts"
@@ -61,9 +62,8 @@ export const scoreRound = (
   { startedAt, roundLength, speedBonus }: RoundTiming
 ): ScoredRound => {
   const submittedPaint = paint && Object.keys(paint.cells).length > 0 ? paint : undefined
-  const resolution = paintResolution(answer)
-  const cells = submittedPaint ? [...PaintLayer.fromRecord(resolution, submittedPaint.cells).toCells()] : []
-  const painted = submittedPaint ? buildDistribution(cells, submittedPaint.floor) : undefined
+  const cells = submittedPaint ? [...PaintLayer.fromRecord(submittedPaint.cells).toCells()] : []
+  const painted = submittedPaint ? onGrid(buildDistribution(cells, submittedPaint.floor), answer) : undefined
   const { score: accuracy, parts } = scoreAnswer(painted, answer, kernel)
   const lockedAfter = lockedAt === undefined ? undefined : lockedAt - startedAt
   const timing = { label, lockedAfter, roundLength }
@@ -79,7 +79,7 @@ export const scoreRound = (
       : undefined
   const score = speed ? speed.accuracy * speed.factor : accuracy
   const base = { ...timing, score }
-  const guess: RoundGuess = { type: RoundGuessType.PAINTED, paint: submittedPaint, resolution, parts }
+  const guess: RoundGuess = { type: RoundGuessType.PAINTED, paint: submittedPaint, parts }
   const area = cells.reduce((sum, cell) => sum + cell.area, 0)
   if (answer.type === AnswerType.AREA) {
     const misfit = regionMisfit(painted, answer)

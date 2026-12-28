@@ -41,7 +41,7 @@ export interface ScoringCase {
   question: CaseQuestion
   kernel: KernelId | RegionKernel
   floor: number
-  /** The paint layer's finest resolution. */
+  /** The finest resolution in the paint. */
   resolution: number
   score: Points
   parts: AnswerParts

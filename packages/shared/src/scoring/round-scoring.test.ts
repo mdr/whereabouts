@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
-import { PaintLayer, resolutionForTolerance } from "../paint/paint.ts"
+import { PaintLayer, cellSpacing } from "../paint/paint.ts"
+import { resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
+import { cellToChildren, h3Cell, h3Resolution } from "../h3.ts"
 import { RoundGuessType, type PaintSubmission } from "../protocol/views.ts"
 import { FactsType } from "../awards/player-facts.ts"
 import { AnswerType } from "../questions.ts"
@@ -20,8 +22,8 @@ const T0 = 1_000_000
 const TIMING = { startedAt: T0, roundLength: 60_000, speedBonus: false }
 
 const paintAround = (answer: ScoredAnswer, lat: number, lon: number): PaintSubmission => {
-  const layer = new PaintLayer(resolutionForTolerance(answer.tolerance))
-  layer.stamp({ lat, lon }, answer.tolerance / 2, 1)
+  const layer = new PaintLayer()
+  layer.stamp({ lat, lon }, answer.tolerance / 2, 1, cellSpacing(scoringResolution(answer)))
   return { cells: layer.toRecord(), floor: 0.05 }
 }
 
@@ -52,6 +54,24 @@ describe("scoreRound", () => {
     if (round.facts.type !== FactsType.POINT) throw new Error("point facts expected")
     expect(round.facts.area).toBeGreaterThan(0)
     expect(round.facts.point.miss).toBeLessThan(paris.tolerance)
+  })
+
+  it("scores paint finer than the grid as the same paint on it", () => {
+    for (const answer of [paris, germany]) {
+      const resolution = scoringResolution(answer)
+      const at = answer.type === AnswerType.POINT ? answer.at : answer.centre
+      const layer = new PaintLayer()
+      layer.stamp(at, answer.tolerance, 1, cellSpacing(resolution))
+      const finer = Object.fromEntries(
+        Object.entries(layer.toRecord()).flatMap(([cell, intensity]) =>
+          cellToChildren(h3Cell(cell), h3Resolution(resolution + 2)).map((child) => [child, intensity])
+        )
+      )
+      const on = score(answer, makeDraft({ cells: layer.toRecord(), floor: 0.05 }))
+      const under = score(answer, makeDraft({ cells: finer, floor: 0.05 }))
+      expect(on.score).toBeGreaterThan(500)
+      expect(under.score).toBeCloseTo(on.score, 1)
+    }
   })
 
   it("splits a tight miss's lost points into the spread of the paint and the cost of missing", () => {

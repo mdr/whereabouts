@@ -381,13 +381,20 @@ changes: [docs/code-map.md](docs/code-map.md)):
   enlarges on click; the enlarged view zooms with the wheel or a pinch and
   pans by dragging.
 - **Paint** is stored on sparse H3 hexagons (`src/paint/paint.ts`) at mixed
-  resolutions. The finest resolution is chosen per question so a cell edge is
-  at most a quarter of the tolerance; each brush stroke then uses the coarsest
-  resolution that still fits about five cells across the brush, so painting a
-  continent at world zoom writes a few hundred large cells rather than tens of
-  thousands of tiny ones. Intensity is a density and densities add where
-  resolutions overlap. Erasing splits a coarser cell that straddles the brush
-  edge into its children first, so only the part under the brush goes.
+  resolutions. No question limits how fine it is: each brush stroke uses the
+  coarsest resolution that still fits about five cells across the brush, but
+  never cells closer than 3 px on screen, so painting a continent at world zoom
+  writes a few hundred large cells rather than tens of thousands of tiny ones,
+  and zooming in always paints finer. Intensity is a density and densities add
+  where resolutions overlap. Erasing splits a coarser cell that straddles the
+  brush edge into its children first, so only the part under the brush goes.
+  Undo keeps up to 50 steps and 300,000 cells between them. An upload is
+  compacted to 6,000 cells, merging whole sets of seven sibling cells first and
+  then the finest level at a time.
+- **Scoring grid** (`src/scoring/scoring-grid.ts`): each question is scored on
+  one resolution, a cell edge at most a quarter of its tolerance (resolution 5
+  or finer for a point). Finer paint is merged into it first, so games,
+  practice, the score review and the scripts score it alike.
 - **World floor** spreads a chosen share of the mass evenly over the whole
   planet. Its kernel integrals have a closed form, so it costs no cells.
 - **Scoring** (`src/scoring/scoring.ts`) is the Gaussian-kernel proper scoring rule
@@ -446,8 +453,8 @@ changes: [docs/code-map.md](docs/code-map.md)):
   chunk. Scoring (`scoreArea`) is `0.4 x shape + 0.6 x nearness`, a sum like
   the point rule's mixture of kernels, so credit for covering the country and
   for being near it add up:
-  - **shape** compares the paint with the country cell by cell at the
-    painting resolution, `1000 - 500 (sum (p - q)^2 / a / sum q^2 / a + 2 m^2)`
+  - **shape** compares the paint with the country cell by cell on its scoring
+    grid, `1000 - 500 (sum (p - q)^2 / a / sum q^2 / a + 2 m^2)`
     with p and q the paint's and the country's mass in each of the country's
     cells of area a, and m the paint's mass off the country. Off the country
     only the amount counts, not where it is: that is nearness's business.
@@ -491,7 +498,9 @@ Trim sea uses a land mask (`packages/shared/land.json`, built by
 the H3 cells about 17 km across that touch land, about 110 KB gzipped,
 fetched on the first press. Most sea paint within 10 km of land stays,
 and none beyond about 20 km does. It is one undoable step and says
-how much it removed. It is the player's choice, not a free gain: a blob
+how much it removed. A trim splits a painted cell at most two levels down, and
+no finer than the mask; finer paint is kept or dropped whole. It is the
+player's choice, not a free gain: a blob
 centred on a coastal answer loses its sea side and can score lower (up to
 about 85 points in testing), while island answers often gain.
 
@@ -512,7 +521,8 @@ country under it with an even coat; fill several if unsure, each weighted by
 its area, and click a filled one to take it off. The outline under the
 pointer is the country a click would fill, dotted when it would unfill, and
 the map still drags. A country scored as a shape is filled with the outline
-it is scored by, so filling the right one scores about 999; any other is
+it is scored by, on that country's own grid whatever the round asks, so
+filling the right one scores about 999; any other is
 filled with its land from `borders.json`, and a flag round asked as a point
 scores like an even coat of the country (Russia about 880, Malta about 980).
 See `packages/shared/src/paint/fill.ts`.
@@ -524,7 +534,7 @@ about 100 KB gzipped, fetched on the first island round). Each is simplified
 as an island answer's outline is, so filling the right island scores about 999.
 
 The outline under the pointer is the brush footprint: the exact hex cells the next stamp will touch, at the
-resolution the layer picks for that brush size, so at world zoom you see the
+resolution the layer picks for that brush size and zoom, so at world zoom you see the
 large cells you are about to lay down. It is dotted when erasing.
 On a touchscreen one finger uses the current tool (so it paints, or pans
 with the Pan tool) and two fingers always pan and zoom; a pinch that

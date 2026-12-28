@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs"
 import { cellToChildren, cellToParent, polygonToCells, polygonToCellsExperimental, POLYGON_TO_CELLS_FLAGS } from "h3-js"
 import { FeatureType } from "../src/questions.ts"
-import { resolutionForTolerance } from "../src/paint/paint.ts"
+import { resolutionForTolerance } from "../src/scoring/scoring-grid.ts"
 import type { StoredPlace, Outlines } from "./write-catalogue.ts"
 
 const json = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")) as T

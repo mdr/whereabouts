@@ -4,7 +4,7 @@ import outlinesJson from "@whereabouts/shared/outlines.json"
 import { CATALOGUE, outlinesFrom } from "@whereabouts/shared/catalogue/catalogue"
 import type { LatLon, Polygon } from "@whereabouts/shared/geo"
 import { FILL_DENSITY } from "@whereabouts/shared/paint/fill"
-import { PaintLayer, resolutionForTolerance } from "@whereabouts/shared/paint/paint"
+import { PaintLayer } from "@whereabouts/shared/paint/paint"
 import { FeatureType, QuestionType, type FeatureQuestion } from "@whereabouts/shared/questions"
 import { scoreAnswer, scoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { DEFAULT_KERNEL, buildDistribution } from "@whereabouts/shared/scoring/scoring"
@@ -24,9 +24,8 @@ const BAFFIN_ISLAND: LatLon = { lat: 68, lon: -72 }
 /** The island's round, scored as if painted with only what the Fill tool fills at `point`. */
 const scoreFilledAt = (label: string, point: LatLon): number => {
   const answer = scoredAnswer(island(label).answer, outlines)
-  const resolution = resolutionForTolerance(answer.tolerance)
-  const layer = new PaintLayer(resolution)
-  layer.addCoat(filler.targetAt(point)!.cells(resolution), FILL_DENSITY)
+  const layer = new PaintLayer()
+  layer.addCoat(filler.targetAt(point)!.cells(), FILL_DENSITY)
   return scoreAnswer(buildDistribution(layer.toCells(), 0.05), answer, DEFAULT_KERNEL).score
 }
 

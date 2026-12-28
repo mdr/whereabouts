@@ -2,7 +2,8 @@ import { expect } from "vite-plus/test"
 import { Game } from "../game.ts"
 import { viewIn } from "../view-in.ts"
 import type { QuestionBank } from "../round-picking.ts"
-import { PaintLayer, resolutionForTolerance } from "../../paint/paint.ts"
+import { PaintLayer, cellSpacing } from "../../paint/paint.ts"
+import { resolutionForTolerance } from "../../scoring/scoring-grid.ts"
 import {
   AnswerType,
   ClueType,
@@ -81,8 +82,9 @@ export const paintAt = (
   lat: number,
   lon: number
 ): { cells: Record<H3Cell, number>; floor: number } => {
-  const layer = new PaintLayer(resolutionForTolerance(question.answer.tolerance))
-  layer.stamp({ lat, lon }, question.answer.tolerance / 2, 1)
+  const layer = new PaintLayer()
+  const { tolerance } = question.answer
+  layer.stamp({ lat, lon }, tolerance / 2, 1, cellSpacing(resolutionForTolerance(tolerance)))
   return { cells: layer.toRecord(), floor: 0.05 }
 }
 

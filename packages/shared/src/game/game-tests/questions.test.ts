@@ -3,7 +3,8 @@ import { latLngToCell } from "../../h3.ts"
 import { type Game, ROUND_GRACE } from "../game.ts"
 import { viewIn } from "../view-in.ts"
 import type { QuestionBank } from "../round-picking.ts"
-import { PaintLayer, resolutionForTolerance } from "../../paint/paint.ts"
+import { PaintLayer } from "../../paint/paint.ts"
+import { resolutionForTolerance } from "../../scoring/scoring-grid.ts"
 import { PASS_SCORE } from "../../scoring/scoring.ts"
 import { AnswerType, ClueType, FLAG_POINT_PROMPT, QuestionType, promptOf, type Question } from "../../questions.ts"
 import { CATALOGUE, outlinesFrom } from "../../catalogue/catalogue.ts"
@@ -57,7 +58,7 @@ describe("the question mix", () => {
     game.start(tokA, now)
     while (game.phase !== Phase.RESULTS) {
       const { tolerance } = viewIn(viewOf(game, tokA, now), Phase.GUESSING).round.question.answer
-      const layer = new PaintLayer(resolutionForTolerance(tolerance))
+      const layer = new PaintLayer()
       layer.stamp({ lat: 10, lon: 10 }, tolerance, 1)
       game.setPaint(tokA, { cells: layer.toRecord(), floor: 0.05 })
       game.lock(tokB, now)

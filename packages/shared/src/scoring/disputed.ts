@@ -57,7 +57,7 @@ const undisputedPart = (point: WeightedPoint, disputed: GridCells): WeightedPoin
 
 /**
  * The paint without what lies on the disputed land, judged at `resolution`
- * (the painting resolution). Undefined when nothing else is painted.
+ * (the scoring resolution). Undefined when nothing else is painted.
  */
 export const withoutDisputed = (
   painted: Distribution,

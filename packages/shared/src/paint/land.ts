@@ -3,10 +3,9 @@
  * 7 km across) that touch land, compacted (land.json, built by
  * scripts/build-land.ts). A painted cell of any resolution is "near land"
  * when it overlaps the mask; trimming keeps only those, so sea paint more
- * than about 7 km from land goes. Paint is never finer than its question's
- * painting resolution, so the painted cell holding an answer always holds
- * land too: no answer is
- * trimmed, even one between islands (a test checks every answer).
+ * than about 7 km from land goes. The mask holds the cell of every answer, so paint
+ * on an answer is never trimmed, even one between islands (a test checks every
+ * answer).
  *
  * Trimming is the player's choice, like the eraser, not a free gain: a blob
  * centred on a coastal answer loses its sea side and leans inland, which the
@@ -62,18 +61,14 @@ export class LandMask {
 /**
  * The paint without its cells out at sea. A cell coarser than the mask that
  * is partly at sea (a big brush at world zoom lays cells 100 km across) is
- * split into its children that are near land, at the same density: the
- * mask's resolution, or the layer's finest (`finestResolution`) if that is
- * coarser, since paint is never finer than its layer. Where a split child
- * meets a painted cell of its own, their densities add, as overlapping
- * cells always do.
+ * split into its children that are near land, at the same density (see
+ * keepCells). Where a split child meets a painted cell of its own, their
+ * densities add, as overlapping cells always do.
  */
-export const trimSea = (
-  cells: ReadonlyMap<H3Cell, number>,
-  mask: LandMask,
-  finestResolution: H3Resolution
-): Map<H3Cell, number> =>
-  keepCells(cells, (cell) => mask.nearLand(cell), h3Resolution(Math.min(mask.resolution, finestResolution)))
+export const trimSea = (cells: ReadonlyMap<H3Cell, number>, mask: LandMask): Map<H3Cell, number> => {
+  const nearLand = (cell: H3Cell): boolean => mask.nearLand(cell)
+  return keepCells(cells, { meets: nearLand, keeps: nearLand }, mask.resolution)
+}
 
 /**
  * The mask behind "Trim land", in a lake or sea round: the H3 resolution-6 cells
@@ -132,37 +127,47 @@ export class WaterMask {
 const MIN_WET_SHARE = 0.4
 
 /** The paint without its cells on dry land, split as trimSea splits. */
-export const trimLand = (
-  cells: ReadonlyMap<H3Cell, number>,
-  mask: WaterMask,
-  finestResolution: H3Resolution
-): Map<H3Cell, number> => {
-  const target = h3Resolution(Math.min(mask.resolution, finestResolution))
-  // A cell coarser than the target is split if it has any water, and its children judged.
-  const keep = (cell: H3Cell): boolean =>
-    getResolution(cell) < target ? mask.nearWater(cell) : mask.wetShare(cell) >= MIN_WET_SHARE
-  return keepCells(cells, keep, target)
+export const trimLand = (cells: ReadonlyMap<H3Cell, number>, mask: WaterMask): Map<H3Cell, number> =>
+  keepCells(
+    cells,
+    // A cell is split if it has any water, and its children judged by how much.
+    { meets: (cell) => mask.nearWater(cell), keeps: (cell) => mask.wetShare(cell) >= MIN_WET_SHARE },
+    mask.resolution
+  )
+
+/** The most levels a trim splits a cell by: further would be thousands of cells for one. */
+const SPLIT_LEVELS = 2
+
+/** How a trim judges a cell. */
+export interface Trim {
+  /** Whether any of a cell to be split is wanted. */
+  meets: (cell: H3Cell) => boolean
+  /** Whether a cell that is not split, or a piece of one, stays. */
+  keeps: (cell: H3Cell) => boolean
 }
 
 /**
- * The paint in the cells `keep` accepts. A cell coarser than `target` that
- * `keep` accepts only some children of is split into those children.
+ * The paint in the cells a trim keeps. A cell is split at most SPLIT_LEVELS
+ * levels, and no finer than `finest`: one the trim wants only some pieces of
+ * becomes those pieces. A cell already that fine is judged as it is.
  */
 export const keepCells = (
   cells: ReadonlyMap<H3Cell, number>,
-  keep: (h: H3Cell) => boolean,
-  target: H3Resolution
+  { meets, keeps }: Trim,
+  finest: H3Resolution
 ): Map<H3Cell, number> => {
   const kept = new Map<H3Cell, number>()
   const add = (h: H3Cell, v: number): Map<H3Cell, number> => kept.set(h, (kept.get(h) ?? 0) + v)
   for (const [h, v] of cells) {
-    if (!keep(h)) continue
-    if (getResolution(h) >= target) {
-      add(h, v)
+    const resolution = getResolution(h)
+    const target = Math.min(resolution + SPLIT_LEVELS, finest)
+    if (resolution >= target) {
+      if (keeps(h)) add(h, v)
       continue
     }
-    const children = cellToChildren(h, target)
-    const wanted = children.filter(keep)
+    if (!meets(h)) continue
+    const children = cellToChildren(h, h3Resolution(target))
+    const wanted = children.filter(keeps)
     if (wanted.length === children.length) add(h, v)
     else for (const c of wanted) add(c, v)
   }

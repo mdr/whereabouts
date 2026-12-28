@@ -5,7 +5,8 @@ import outlinesJson from "../../outlines.json" with { type: "json" }
 import { Borders } from "../borders.ts"
 import { CATALOGUE, isFlagQuestion, outlinesFrom } from "../catalogue/catalogue.ts"
 import { countryFill, FILL_CELL_BUDGET, FILL_DENSITY, FillShapeType, type FillShape } from "./fill.ts"
-import { PaintLayer, resolutionForTolerance } from "./paint.ts"
+import { PaintLayer } from "./paint.ts"
+import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { AnswerType, answerCentre, type FlagQuestion } from "../questions.ts"
 import { scoreAnswer, scoredAnswer } from "../scoring/regions.ts"
 import { DEFAULT_KERNEL, buildDistribution } from "../scoring/scoring.ts"
@@ -26,7 +27,7 @@ const fillAndScore = (code: string, finestResolution?: number): { score: number;
       ? { type: FillShapeType.OUTLINE, outline: a.polygons, answer: a.centre }
       : borders.fillShape(question)
   const cells = countryFill(shape, h3Resolution(resolution))
-  const layer = new PaintLayer(h3Resolution(resolution))
+  const layer = new PaintLayer()
   layer.addCoat(cells, FILL_DENSITY)
   const painted = buildDistribution(layer.toCells(), 0.05)
   return { score: scoreAnswer(painted, a, DEFAULT_KERNEL).score, cells }
@@ -89,7 +90,7 @@ describe("countryFill", () => {
 
 describe("coats", () => {
   it("takes a coat back off, leaving other paint alone", () => {
-    const layer = new PaintLayer(h3Resolution(6))
+    const layer = new PaintLayer()
     const coat = [latLngToCell(48, 2, h3Resolution(4))]
     layer.stamp({ lat: 48, lon: 2 }, 5, 0.5) // brush paint, finer, inside the coat's cell
     const before = new Map(layer.cells)
@@ -101,7 +102,7 @@ describe("coats", () => {
   })
 
   it("takes a coat off the pieces of a cell the eraser split", () => {
-    const layer = new PaintLayer(h3Resolution(6))
+    const layer = new PaintLayer()
     const coat = [latLngToCell(48, 2, h3Resolution(3))]
     layer.addCoat(coat, FILL_DENSITY)
     layer.erase({ lat: 48, lon: 2 }, 5, 0.1) // a small erase splits the coarse cell

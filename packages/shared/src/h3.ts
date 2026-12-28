@@ -21,7 +21,7 @@ export const H3CellSchema = z
 export type H3Cell = z.infer<typeof H3CellSchema>
 export const h3Cell = (text: string): H3Cell => H3CellSchema.parse(text)
 
-export const H3ResolutionSchema = z.number().int().min(0).max(15).brand<"H3Resolution">()
+const H3ResolutionSchema = z.number().int().min(0).max(15).brand<"H3Resolution">()
 export type H3Resolution = z.infer<typeof H3ResolutionSchema>
 export const h3Resolution = (value: number): H3Resolution => H3ResolutionSchema.parse(value)
 
@@ -57,6 +57,8 @@ export const cellToParent = (cell: H3Cell, resolution: H3Resolution): H3Cell =>
   brandCell(h3.cellToParent(cell, resolution))
 export const cellToChildren = (cell: H3Cell, resolution: H3Resolution): H3Cell[] =>
   brandCells(h3.cellToChildren(cell, resolution))
+export const cellToChildrenSize = (cell: H3Cell, resolution: H3Resolution): number =>
+  h3.cellToChildrenSize(cell, resolution)
 export const getResolution = (cell: H3Cell): H3Resolution => h3.getResolution(cell) as H3Resolution
 export const cellToLatLng = (cell: H3Cell): [lat: Degrees, lng: Degrees] => h3.cellToLatLng(cell)
 export const cellBoundaryLatLng = (cell: H3Cell): [lat: Degrees, lng: Degrees][] => h3.cellToBoundary(cell)

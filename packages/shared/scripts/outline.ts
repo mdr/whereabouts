@@ -1,9 +1,20 @@
 // Outline helpers shared by build-regions.ts and build-features.ts: areas,
 // the parts of a place that are kept, simplification, and the tolerances.
 import { cellArea, cellToLatLng, polygonToCells, UNITS } from "h3-js"
-import type { LatLon, LonLat, MultiPolygon, Polygon, Ring } from "../src/geo.ts"
+import {
+  polygonAreaKm2,
+  ringAreaKm2,
+  type LatLon,
+  type LonLat,
+  type MultiPolygon,
+  type Polygon,
+  type Ring
+} from "../src/geo.ts"
 import type { Geometry } from "./natural-earth.ts"
 import { regionScoringResolution } from "../src/scoring/regions.ts"
+import { TOLERANCE_FRACTION, regionToleranceKm } from "../src/scoring/scoring-grid.ts"
+
+export { polygonAreaKm2, regionToleranceKm, ringAreaKm2 }
 
 interface LabelProperties {
   LABEL_X: number
@@ -18,7 +29,6 @@ interface Part {
 /** Islands this big can carry the outline on to land within CHAIN_KM of them; smaller ones only join it. */
 const MIN_PART_KM2 = 1500
 const CHAIN_KM = 500
-const TOLERANCE_FRACTION = 0.2
 const SIMPLIFY_DEG = 0.015
 /** Countries smaller than this are asked as a point: too small to paint the shape of. */
 export const POINT_BELOW_KM2 = 10_000
@@ -49,19 +59,6 @@ const gapKm = (a: Polygon, b: Polygon): number => {
 
 export const cellsOf = (polygon: Polygon, resolution: number): string[] => polygonToCells(polygon, resolution, true)
 export const areaOf = (cells: string[]): number => cells.reduce((sum, cell) => sum + cellArea(cell, UNITS.km2), 0)
-
-/** A ring's area on the sphere, km² (the spherical excess, as in d3-geo). */
-export const ringAreaKm2 = (ring: Ring): number => {
-  const radiansPerDegree = Math.PI / 180
-  let sum = 0
-  for (let i = 0; i < ring.length - 1; i++) {
-    const [lon1, lat1] = ring[i]!
-    const [lon2, lat2] = ring[i + 1]!
-    sum +=
-      (lon2 - lon1) * radiansPerDegree * (2 + Math.sin(lat1 * radiansPerDegree) + Math.sin(lat2 * radiansPerDegree))
-  }
-  return Math.abs((sum * EARTH_RADIUS_KM * EARTH_RADIUS_KM) / 2)
-}
 
 /** Whether [lon, lat] is inside a ring (ray casting, in degrees: fine at island scale). */
 const inRing = ([x, y]: LonLat, ring: Ring): boolean => {
@@ -95,10 +92,6 @@ export const islandAnswer = (properties: LabelProperties, polygons: MultiPolygon
   const [lon, lat] = largest[0]![0]!
   return { lat: round4(lat), lon: round4(lon) }
 }
-
-/** A polygon's area, km²: its outer ring less its holes. */
-export const polygonAreaKm2 = ([outer = [], ...holes]: Polygon): number =>
-  ringAreaKm2(outer) - holes.reduce((sum, hole) => sum + ringAreaKm2(hole), 0)
 
 export const polygonsOf = (geometry: Geometry): MultiPolygon =>
   geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates
@@ -222,10 +215,6 @@ export const pointToleranceKm = (areaKm2: number, spreadKm: number, islands: boo
   )
   return Math.max(MIN_POINT_TOLERANCE_KM, Math.round(tolerance / 5) * 5)
 }
-
-/** A painted place's tolerance, km: TOLERANCE_FRACTION of its equivalent radius, rounded to 5 km. */
-export const regionToleranceKm = (areaKm2: number): number =>
-  Math.max(5, Math.round((TOLERANCE_FRACTION * Math.sqrt(areaKm2 / Math.PI)) / 5) * 5)
 
 /** Land all within this of its centre is a blob a player clicks: asked as a point, however it is shaped. */
 const POINT_WITHIN_KM = 50

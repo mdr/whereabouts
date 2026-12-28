@@ -7,7 +7,8 @@
  */
 import { compactRecord } from "@whereabouts/shared/paint/compact"
 import { countryFill, FILL_DENSITY, FillShapeType } from "@whereabouts/shared/paint/fill"
-import { PaintLayer, resolutionForTolerance } from "@whereabouts/shared/paint/paint"
+import { PaintLayer, cellSpacing } from "@whereabouts/shared/paint/paint"
+import { resolutionForTolerance } from "@whereabouts/shared/scoring/scoring-grid"
 import { encodePaint } from "@whereabouts/shared/paint/paint-wire"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { Outline } from "@whereabouts/shared/questions"
@@ -66,12 +67,12 @@ const offset = (at: LatLon, eastKm: number, northKm: number): LatLon => ({
 })
 
 /** One stroke: a wandering line a few brush widths long. */
-const scribble = (layer: PaintLayer, random: Random, start: LatLon, radius: Km): void => {
+const scribble = (layer: PaintLayer, random: Random, start: LatLon, radius: Km, minSpacing: Km): void => {
   const length = between(random, 3, 8) * radius
   let heading = random() * 2 * Math.PI
   let at = start
   for (let travelled = 0; travelled < length; travelled += STAMP_STEP * radius) {
-    layer.stamp(at, radius, STAMP_STRENGTH)
+    layer.stamp(at, radius, STAMP_STRENGTH, minSpacing)
     heading += between(random, -0.5, 0.5)
     at = offset(at, Math.cos(heading) * STAMP_STEP * radius, Math.sin(heading) * STAMP_STEP * radius)
   }
@@ -86,8 +87,8 @@ const upload = (cells: Record<string, number>, atMs: number): Upload => {
   }
 }
 
-const fillPlan = (random: Random, layer: PaintLayer, outline: Outline, answer: LatLon): PaintPlan => {
-  const filled = countryFill({ type: FillShapeType.OUTLINE, outline, answer }, layer.resolution)
+const fillPlan = (random: Random, tolerance: Km, outline: Outline, answer: LatLon): PaintPlan => {
+  const filled = countryFill({ type: FillShapeType.OUTLINE, outline, answer }, resolutionForTolerance(tolerance))
   const cells = Object.fromEntries(filled.map((cell) => [cell, FILL_DENSITY]))
   const atMs = between(random, 3000, 10_000)
   return { uploads: [upload(cells, atMs)], lockAtMs: atMs + between(random, 1000, 5000) }
@@ -104,7 +105,7 @@ const strokesPlan = (random: Random, layer: PaintLayer, centre: LatLon, toleranc
     if (stroke === zoomedAt) at = offset(centre, between(random, -3, 3) * brush, between(random, -3, 3) * brush)
     const radius = zoomedAt !== undefined && stroke >= zoomedAt ? brush / 3 : brush
     const start = offset(at, between(random, -1, 1) * radius, between(random, -1, 1) * radius)
-    scribble(layer, random, start, radius)
+    scribble(layer, random, start, radius, cellSpacing(resolutionForTolerance(tolerance)))
     clock += between(random, 500, 1500)
     uploads.push(upload(layer.toRecord(), clock + UPLOAD_DELAY_MS))
     clock += between(random, 1000, 3000)
@@ -114,9 +115,9 @@ const strokesPlan = (random: Random, layer: PaintLayer, centre: LatLon, toleranc
 
 /** A player's uploads for one round, times from the round's start. */
 export const typicalPlan = (random: Random, { tolerance, answer, outline }: Asked): PaintPlan => {
-  const layer = new PaintLayer(resolutionForTolerance(tolerance))
+  const layer = new PaintLayer()
   const target = answer ?? { lat: between(random, -50, 60), lon: between(random, -170, 170) }
-  if (outline && random() < FILL_SHARE) return fillPlan(random, layer, outline, target)
+  if (outline && random() < FILL_SHARE) return fillPlan(random, tolerance, outline, target)
   const error = GUESS_ERROR * tolerance
   const centre = offset(target, between(random, -error, error), between(random, -error, error))
   return strokesPlan(random, layer, centre, tolerance)

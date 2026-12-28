@@ -1,10 +1,11 @@
 import { EARTH_RADIUS, greatCircleDistance, toDegrees, toRadians, type LatLon } from "../geo.ts"
 import { cellArea, cellToLatLng } from "../h3.ts"
-import { PaintLayer, paintResolution } from "../paint/paint.ts"
+import { PaintLayer, cellSpacing } from "../paint/paint.ts"
 import { AnswerType, answerCentre, shuffle, type PointAnswer } from "../questions.ts"
 import type { Degrees, Km, SquareKm } from "../units.ts"
 import { insideRegion, regionCells, type Area, type ScoredAnswer } from "./regions.ts"
 import { GuessType } from "./score-verdict.ts"
+import { scoringResolution } from "./scoring-grid.ts"
 
 type PointGuess =
   | GuessType.BULLSEYE
@@ -75,12 +76,15 @@ const painting = (
   random: () => number
 ): {
   layer: PaintLayer
+  /** No finer than the question's grid. */
+  minSpacing: Km
   between: (low: number, high: number) => number
   blob: (tolerancesAway: number, tolerancesAcross: number, strength?: number) => void
 } => {
   const between = (low: number, high: number): number => low + (high - low) * random()
   const tolerance = answer.tolerance
-  const layer = new PaintLayer(paintResolution(answer))
+  const layer = new PaintLayer()
+  const minSpacing = cellSpacing(scoringResolution(answer))
   /** A rough patch `tolerancesAcross` tolerances across, `tolerancesAway` tolerances from the answer in a random direction. */
   const blob = (tolerancesAway: number, tolerancesAcross: number, strength = 1): void => {
     const centre = offset(answerCentre(answer), tolerancesAway * tolerance, random() * 360)
@@ -90,18 +94,19 @@ const painting = (
       inside: (point) => greatCircleDistance(centre, point) <= radiusKm,
       area: Math.PI * radiusKm * radiusKm,
       brush: Math.max(0.3 * tolerance, radiusKm * between(0.45, 0.7)),
-      strength
+      strength,
+      minSpacing
     })
   }
-  return { layer, between, blob }
+  return { layer, minSpacing, between, blob }
 }
 
 const paintRegionGuess = (area: Area, type: RegionGuess, random: () => number): ReviewGuess => {
-  const { layer, between, blob } = painting(area, random)
+  const { layer, minSpacing, between, blob } = painting(area, random)
   const tolerance = area.tolerance
   // A region's tolerance is a fifth of its radius: R is about its radius.
   const R = 5
-  const cells = regionCells(area, layer.resolution)
+  const cells = regionCells(area, scoringResolution(area))
   const centres = cells.map((cell) => {
     const [lat, lon] = cellToLatLng(cell)
     return { lat, lon }
@@ -116,7 +121,8 @@ const paintRegionGuess = (area: Area, type: RegionGuess, random: () => number): 
       inside: (point) => keep(point) && insideRegion(area, point),
       area: Math.max(kept.length * oneCell, Math.PI * tolerance * tolerance),
       brush: between(0.2, 0.32) * across,
-      strength
+      strength,
+      minSpacing
     })
   }
   switch (type) {
@@ -167,6 +173,7 @@ interface Patch {
   /** The brush's radius. */
   brush: Km
   strength: number
+  minSpacing: Km
 }
 
 /**
@@ -182,7 +189,12 @@ const scribble = (layer: PaintLayer, random: () => number, patch: Patch): void =
     let at = patch.sample()
     let heading = random() * 360
     for (let strokeDabs = 6 + Math.floor(random() * 14); strokeDabs > 0 && dabs > 0; strokeDabs--, dabs--) {
-      layer.stamp(at, patch.brush * (0.85 + 0.3 * random()), patch.strength * (0.75 + 0.35 * random()))
+      layer.stamp(
+        at,
+        patch.brush * (0.85 + 0.3 * random()),
+        patch.strength * (0.75 + 0.35 * random()),
+        patch.minSpacing
+      )
       heading += (random() - 0.5) * 60
       at = offset(at, step, heading)
       if (!patch.inside(at)) heading += 140 + random() * 80

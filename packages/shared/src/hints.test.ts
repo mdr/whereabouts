@@ -16,8 +16,8 @@ import { roundHintBand } from "./game/question-views.ts"
 import { AnswerType, answerCentre, type Outline } from "./questions.ts"
 
 const OUTLINES = outlinesFrom(outlinesJson)
-import { PaintLayer, resolutionForTolerance } from "./paint/paint.ts"
-import { cellToLatLng, h3Resolution, latLngToCell, type H3Cell } from "./h3.ts"
+import { PaintLayer } from "./paint/paint.ts"
+import { cellToLatLng, h3Resolution, latLngToCell, type H3Cell, getRes0Cells, getResolution } from "./h3.ts"
 import type { Degrees } from "./units.ts"
 
 describe("hintBand", () => {
@@ -114,11 +114,11 @@ describe("trimToHint", () => {
     return { lat, lon }
   }
 
-  it("keeps the paint in the band, cut down to the layer's finest cells at its edges", () => {
-    const layer = new PaintLayer(resolutionForTolerance(150))
+  it("keeps the paint in the band, cut down two levels at its edges", () => {
+    const layer = new PaintLayer()
     layer.stamp({ lat: 30, lon: 10 }, 1500, 1)
     const band = { axis: HintAxis.LATITUDE, from: 28, to: 34 }
-    const kept = trimToHint(layer.cells, band, layer.resolution)
+    const kept = trimToHint(layer.cells, band)
     expect(kept.size).toBeGreaterThan(0)
     expect(kept.size).toBeLessThan(layer.cells.size * 4)
     const lats = [...kept.keys()].map((cell) => latLon(cell).lat)
@@ -132,6 +132,13 @@ describe("trimToHint", () => {
     ).toBe(true)
   })
 
+  it("splits a coarse cell two levels at most, however narrow the band", () => {
+    const world = new Map(getRes0Cells().map((cell) => [cell, 1]))
+    const kept = trimToHint(world, { axis: HintAxis.LATITUDE, from: 51.4, to: 51.6 })
+    expect(kept.size).toBeLessThan(world.size * 49)
+    for (const cell of kept.keys()) expect(getResolution(cell)).toBeLessThanOrEqual(2)
+  })
+
   it("keeps a longitude band across 180° as one band", () => {
     const resolution = h3Resolution(3)
     const cells = new Map([
@@ -139,7 +146,7 @@ describe("trimToHint", () => {
       [latLngToCell(0, -179, resolution), 1],
       [latLngToCell(0, 0, resolution), 1]
     ])
-    const kept = trimToHint(cells, { axis: HintAxis.LONGITUDE, from: 175, to: -175 }, resolution)
+    const kept = trimToHint(cells, { axis: HintAxis.LONGITUDE, from: 175, to: -175 })
     expect([...kept.keys()].map((cell) => Math.round(latLon(cell).lon)).sort()).toEqual([-179, 179])
   })
 })

@@ -11,14 +11,15 @@ import { paintBlobs } from "../src/paint/blobs.ts"
 import { PaintLayer } from "../src/paint/paint.ts"
 import { KERNELS, buildDistribution, scoreDistribution } from "../src/scoring/scoring.ts"
 import { regionFit, scoreArea } from "../src/scoring/regions.ts"
-import { h3Resolution } from "../src/h3.ts"
 import { areaOf, questionById } from "./catalogue.ts"
+import { AnswerType } from "../src/questions.ts"
+import { onGrid } from "../src/scoring/scoring-grid.ts"
 import { CaseQuestionType, decodeCase } from "../src/scoring/scoring-case.ts"
 
 const text = readFileSync(process.argv[2] ?? 0, "utf8")
 const scoringCase = await decodeCase(text)
 const caseQuestion = scoringCase.question
-const layer = PaintLayer.fromRecord(h3Resolution(scoringCase.resolution), scoringCase.cells)
+const layer = PaintLayer.fromRecord(scoringCase.cells)
 const painted = buildDistribution(layer.toCells(), scoringCase.floor)
 const fixed = (value: number, places = 1): string => value.toFixed(places)
 
@@ -46,7 +47,8 @@ if (caseQuestion.type === CaseQuestionType.REGION) {
   console.log(`coverage ${fixed(fit.coverage * 100)}%, precision ${fixed(fit.precision * 100)}%`)
 } else {
   for (const kernel of KERNELS) {
-    const rescored = scoreDistribution(painted, caseQuestion.answer, caseQuestion.tolerance, kernel)
+    const merged = onGrid(painted, { type: AnswerType.POINT, tolerance: caseQuestion.tolerance })
+    const rescored = scoreDistribution(merged, caseQuestion.answer, caseQuestion.tolerance, kernel)
     console.log(
       `now: ${fixed(rescored.score).padStart(7)} A=${fixed(rescored.A, 4)} B=${fixed(rescored.B, 4)}  ${kernel.id}${kernel.id === scoringCase.kernel ? " (copied with)" : ""}`
     )

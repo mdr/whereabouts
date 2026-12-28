@@ -4,8 +4,16 @@ import { testTelemetry, type TestTelemetry } from "../telemetry/test-telemetry"
 import { ANALYTICS_CODES, WEB_LOG_CODES } from "@whereabouts/shared/telemetry/web-codes"
 import { FILL_DENSITY } from "@whereabouts/shared/paint/fill"
 import { LandMask } from "@whereabouts/shared/paint/land"
-import { resolutionForTolerance } from "@whereabouts/shared/paint/paint"
-import { cellToChildren, finerResolution, latLngToCell, type H3Cell } from "@whereabouts/shared/h3"
+import { cellSpacing } from "@whereabouts/shared/paint/paint"
+import { resolutionForTolerance } from "@whereabouts/shared/scoring/scoring-grid"
+import {
+  cellToChildren,
+  finerResolution,
+  gridDisk,
+  h3Resolution,
+  latLngToCell,
+  type H3Cell
+} from "@whereabouts/shared/h3"
 import type { LatLon } from "@whereabouts/shared/geo"
 import { Tool } from "./tool"
 import { FillChange, PaintModel, TrimKind } from "./paint-model"
@@ -28,7 +36,7 @@ const makeModel = (): PaintModel => {
 const FRANCE: FillTarget = {
   id: "fr",
   outline: { type: "MultiPolygon", coordinates: [] },
-  cells: (resolution) => [latLngToCell(PARIS.lat, PARIS.lon, resolution)]
+  cells: () => [latLngToCell(PARIS.lat, PARIS.lon, RESOLUTION)]
 }
 
 /** A country filler that finds France everywhere. */
@@ -42,7 +50,7 @@ const cellAt = ({ lat, lon }: LatLon): H3Cell => latLngToCell(lat, lon, RESOLUTI
 
 const paintStroke = (model: PaintModel, ...at: LatLon[]): void => {
   model.beginStroke(Tool.PAINT)
-  for (const point of at) model.stamp(point, 20, 1)
+  for (const point of at) model.stamp(point, 20, 1, cellSpacing(RESOLUTION))
   model.endStroke()
 }
 
@@ -103,6 +111,32 @@ describe("PaintModel", () => {
       expect(model.canUndo.value).toBe(false)
       expect(model.layer.cells.has(cellAt({ lat: 0, lon: 0 }))).toBe(true)
       expect(model.layer.cells.has(cellAt({ lat: 1, lon: 0 }))).toBe(false)
+    })
+
+    it("drops the oldest steps once together they hold too many cells", () => {
+      const model = makeModel()
+      // Each fill's step holds all the fills before it, 3,000 cells apiece.
+      let next: FillTarget = FRANCE
+      model.useFiller(makeFiller({ targetAt: () => next }))
+      model.offerFill(FillType.COUNTRY)
+      for (let lon = 0; lon < 20; lon++) {
+        const cells = gridDisk(latLngToCell(0, lon * 10, h3Resolution(7)), 31)
+        next = { ...FRANCE, id: `${lon}`, cells: () => cells }
+        model.fillAt(PARIS, 1)
+      }
+      let steps = 0
+      for (; model.canUndo.value; steps++) model.undo()
+      expect(steps).toBeGreaterThan(1)
+      expect(steps).toBeLessThan(20)
+    })
+
+    it("always keeps a step, however big", { timeout: 20_000 }, () => {
+      const model = makeModel()
+      const cells = gridDisk(latLngToCell(0, 0, h3Resolution(9)), 320)
+      model.restore(Object.fromEntries(cells.map((cell) => [cell, 1])))
+      model.clear()
+      model.undo()
+      expect(model.layer.size).toBe(cells.length)
     })
 
     it("takes back an abandoned stroke, leaving nothing to redo", () => {
@@ -304,11 +338,11 @@ describe("PaintModel", () => {
       expect(model.canRedo.value).toBe(false)
     })
 
-    it("drops cells finer than the layer", () => {
+    it("keeps cells however fine", () => {
       const model = makeModel()
       const [finer] = cellToChildren(cellAt(PARIS), finerResolution(RESOLUTION))
       model.restore({ [finer!]: 1 })
-      expect(model.layer.isEmpty).toBe(true)
+      expect([...model.layer.cells.keys()]).toEqual([finer])
     })
 
     it("forgets what was filled", () => {
@@ -322,12 +356,11 @@ describe("PaintModel", () => {
   })
 
   describe("reset", () => {
-    it("starts empty at the question's resolution, with no history", () => {
+    it("starts empty, with no history", () => {
       const model = makeModel()
       paintStroke(model, PARIS)
       model.reset({ type: AnswerType.AREA, tolerance: 10 })
       expect(model.layer.isEmpty).toBe(true)
-      expect(model.layer.resolution).toBe(resolutionForTolerance(10))
       expect(model.tolerance.value).toBe(10)
       expect(model.canUndo.value).toBe(false)
     })

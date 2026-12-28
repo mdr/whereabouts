@@ -55,7 +55,7 @@ import {
   type PointAnswer
 } from "../questions.ts"
 import type { OutlineId } from "../ids.ts"
-import { resolutionForTolerance } from "../paint/paint.ts"
+import { onGrid, resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
 import { withoutDisputed } from "./disputed.ts"
 import { GridCells } from "./grid-cells.ts"
 import {
@@ -89,11 +89,7 @@ export const scoredAnswer = (answer: Answer, outlines: Outlines): ScoredAnswer =
 /** The paint that counts against an area: none on its disputed land. Undefined when none is left. */
 const countedPaint = (painted: Distribution, area: Area): Distribution | undefined =>
   area.disputed && area.disputedPolygons
-    ? withoutDisputed(
-        painted,
-        { outline: area.disputed, polygons: area.disputedPolygons },
-        resolutionForTolerance(area.tolerance)
-      )
+    ? withoutDisputed(painted, { outline: area.disputed, polygons: area.disputedPolygons }, scoringResolution(area))
     : painted
 
 /** The share of the score that is shape; the rest is nearness. */
@@ -127,7 +123,7 @@ export interface AreaScore {
 }
 
 /**
- * Nearness is scored one H3 resolution coarser than painting, with cells up
+ * Nearness is scored one H3 resolution coarser than the grid, with cells up
  * to half the tolerance across: far finer than its narrowest Gaussian, and
  * much faster.
  */
@@ -216,13 +212,14 @@ export const scoreAnswer = (
   kernel: Kernel
 ): { score: Points; parts: AnswerParts } => {
   if (!painted) return { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, A: PASS_SCORE.A, B: PASS_SCORE.B } }
+  const merged = onGrid(painted, answer)
   if (answer.type === AnswerType.AREA) {
-    const counted = countedPaint(painted, answer)
+    const counted = countedPaint(merged, answer)
     if (!counted) return scoreAnswer(undefined, answer, kernel)
     const { score, shape, nearness } = scoreArea(counted, answer)
     return { score, parts: { type: AnswerType.AREA, shape, nearness } }
   }
-  const { score, A, B } = scoreDistribution(painted, answer.at, answer.tolerance, kernel)
+  const { score, A, B } = scoreDistribution(merged, answer.at, answer.tolerance, kernel)
   return { score, parts: { type: AnswerType.POINT, A, B } }
 }
 
@@ -323,9 +320,9 @@ const leaning = (centre: LatLon, cells: [H3Cell, number][]): LatLon | undefined 
 }
 
 interface Region {
-  /** The painting resolution. */
+  /** The scoring resolution. */
   resolution: H3Resolution
-  /** The country's cells at the painting resolution, with their areas. */
+  /** The country's cells at the scoring resolution, with their areas. */
   cells: Map<H3Cell, SquareKm>
   area: SquareKm
   grid: GridCells
@@ -333,11 +330,11 @@ interface Region {
 
 const regions = new Map<OutlineId, Region>()
 
-/** The country's cells at the painting resolution, with their areas. */
+/** The country's cells at the scoring resolution, with their areas. */
 const regionAt = (area: Area): Region => {
   let region = regions.get(area.outline)
   if (!region) {
-    const resolution = resolutionForTolerance(area.tolerance)
+    const resolution = scoringResolution(area)
     const cells = new Map<H3Cell, SquareKm>()
     let totalArea = 0
     for (const cell of regionCells(area, resolution)) {
@@ -352,21 +349,21 @@ const regionAt = (area: Area): Region => {
 }
 
 /**
- * The paint's mass per cell at the painting resolution: finer cells merged
+ * The paint's mass per cell at the scoring resolution: finer cells merged
  * into their parents, coarser ones (a big brush) over the country shared
  * among the cells beneath them by area. What is off the country may stay in
  * coarse cells: only its total and roughly where it is count. The world floor
  * is left out.
  */
 const paintMass = (painted: Distribution, area: Area): Map<H3Cell, number> => {
-  const { resolution: paintResolution, grid } = regionAt(area)
+  const { resolution, grid } = regionAt(area)
   const mass = new Map<H3Cell, number>()
   const add = (cell: H3Cell, amount: number): void => {
     mass.set(cell, (mass.get(cell) ?? 0) + amount)
   }
   for (const point of painted.points) {
     if (!point.cell) continue
-    if (getResolution(point.cell) > paintResolution) add(cellToParent(point.cell, paintResolution), point.p)
+    if (getResolution(point.cell) > resolution) add(cellToParent(point.cell, resolution), point.p)
     else grid.share(point.cell, point.p, add)
   }
   return mass

@@ -61,8 +61,9 @@ The player's paint `p` and the country `q` are both distributions over H3
 cells: the paint's mass in each cell, and the country spread evenly by area.
 The country's tolerance `r` is a fifth of its equivalent radius,
 `R = sqrt(area / π)`: 30 km for Ireland, 65 km for Germany, 330 km for
-Brazil. It sets the painting resolution (as for points) and the nearness
-kernel's widths.
+Brazil. It sets the scoring grid (as for points) and the nearness
+kernel's widths. Paint may be any fineness: what is finer than the grid is
+merged into it before scoring.
 
 ```
 score = 0.4 × shape + 0.6 × nearness
@@ -72,8 +73,8 @@ A sum, like the point rule's mixture of kernels, so credit for covering the
 country and for being near it add up. Paint density is not capped: how
 heavily each candidate is painted is how a player hedges.
 
-**Shape** compares the paint with the country cell by cell, at the painting
-resolution (cell edge at most `r / 4`), on the country's cells, and charges
+**Shape** compares the paint with the country cell by cell, on the scoring
+grid (cell edge at most `r / 4`), on the country's cells, and charges
 paint off the country by its amount `m` alone:
 
 ```
@@ -96,7 +97,7 @@ country sits on the same scale as a small one, under Gaussians 5, 10, 20 and
 40 tolerances wide (one, two, four and eight radii), weighted 1 : 1 : 2 : 2.
 Each Gaussian is normalised and clamped at 0 on its own (decision 3). It
 gives partial coverage, spill and misses credit by how near they are, fading
-like the point rule. It runs one H3 resolution coarser than painting, which
+like the point rule. It runs one H3 resolution coarser than the grid, which
 is finer than its narrowest Gaussian.
 
 A pass scores 250, as for points.
@@ -391,10 +392,10 @@ comes up.
 
 Scoring 16 brushed paints at the end of a round, compacted as the client
 sends them, takes 57 to 184 ms (Brazil, Canada, Germany, France, Indonesia),
-4 to 12 ms a paint; the whole world painted evenly about 220 ms. Coarse paint
-cells off the country are not split to the painting resolution: only their
-total mass counts, and a world painted at world zoom would otherwise mean
-millions of cells.
+4 to 12 ms a paint; the whole world painted evenly about 220 ms. A coarse
+paint cell is split only where the country (or its disputed land) has cells
+beneath it, and stays whole elsewhere: splitting a world painted at world zoom,
+or one continent-sized cell over a lake, would mean millions of cells.
 
 ## Recalibrating
 

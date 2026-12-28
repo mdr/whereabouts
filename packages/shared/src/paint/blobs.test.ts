@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
-import { h3Resolution } from "../h3.ts"
 import { paintBlobs } from "./blobs.ts"
-import { PaintLayer, resolutionForTolerance } from "./paint.ts"
+import { PaintLayer } from "./paint.ts"
 
 describe("paintBlobs", () => {
   it("reports no blobs for an empty layer", () => {
-    expect(paintBlobs(new PaintLayer(resolutionForTolerance(100)))).toEqual([])
+    expect(paintBlobs(new PaintLayer())).toEqual([])
   })
 
   it("reports blobs with fractions summing to one", () => {
-    const layer = new PaintLayer(resolutionForTolerance(100))
+    const layer = new PaintLayer()
     layer.stamp({ lat: 27, lon: 78 }, 60, 1)
     layer.stamp({ lat: 51.5, lon: -0.1 }, 60, 0.5)
     const blobs = paintBlobs(layer)
@@ -20,7 +19,7 @@ describe("paintBlobs", () => {
   })
 
   it("blobs still sum to one when fine and coarse cells overlap", () => {
-    const layer = new PaintLayer(h3Resolution(8))
+    const layer = new PaintLayer()
     layer.stamp({ lat: 27, lon: 78 }, 800, 1) // coarse
     layer.stamp({ lat: 27, lon: 78 }, 3, 1) // fine, on top
     layer.stamp({ lat: -30, lon: 140 }, 3, 1) // fine, elsewhere

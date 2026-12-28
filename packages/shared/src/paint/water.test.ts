@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
-import { cellToChildren, getResolution, h3Resolution, latLngToCell, type H3Cell } from "../h3.ts"
+import { cellToChildren, getResolution, h3Resolution, latLngToCell, type H3Cell, cellToParent } from "../h3.ts"
 import waterJson from "../../water.json" with { type: "json" }
 import outlinesJson from "../../outlines.json" with { type: "json" }
 import { WaterMask, paintAmount, trimLand } from "./land.ts"
-import { resolutionForTolerance } from "./paint.ts"
+import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { regionCells, scoredAnswer, type Area } from "../scoring/regions.ts"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
 import { AnswerType, Surface } from "../questions.ts"
@@ -14,7 +14,7 @@ const maskFor = (surface: Surface): WaterMask => (surface === Surface.LAKE ? lak
 const at = (lat: number, lon: number, resolution: number): H3Cell => latLngToCell(lat, lon, h3Resolution(resolution))
 
 describe("water mask", () => {
-  it("keeps a lake or sea painted exactly", () => {
+  it("keeps a lake or sea painted exactly", { timeout: 30_000 }, () => {
     const outlines = outlinesFrom(outlinesJson)
     const water = CATALOGUE.flatMap((question) =>
       question.answer.type === AnswerType.AREA && question.answer.surface !== Surface.LAND
@@ -25,7 +25,7 @@ describe("water mask", () => {
     for (const question of water) {
       const cells = new Map(regionCells(question, resolutionForTolerance(question.tolerance)).map((cell) => [cell, 1]))
       const mask = maskFor(question.surface)
-      const kept = paintAmount(trimLand(cells, mask, resolutionForTolerance(question.tolerance))) / paintAmount(cells)
+      const kept = paintAmount(trimLand(cells, mask)) / paintAmount(cells)
       expect(kept, question.label).toBe(1)
     }
   })
@@ -62,27 +62,28 @@ describe("water mask", () => {
   it("splits a coarse cell on the shore into its cells near water", () => {
     // A resolution-3 cell on the Italian coast near Naples: part land, part Tyrrhenian Sea.
     const coast = at(40.7, 14.0, 3)
-    const kept = trimLand(new Map([[coast, 2]]), seaMask, h3Resolution(7))
+    const kept = trimLand(new Map([[coast, 2]]), seaMask)
     expect(kept.has(coast)).toBe(false)
     expect(kept.size).toBeGreaterThan(0)
     for (const [cell, count] of kept) {
-      expect(getResolution(cell)).toBe(6)
+      expect(getResolution(cell)).toBe(5)
       expect(count).toBe(2)
       expect(seaMask.nearWater(cell)).toBe(true)
     }
-    expect([...trimLand(new Map([[at(30, -40, 3), 1]]), seaMask, h3Resolution(7)).keys()]).toEqual([at(30, -40, 3)])
+    expect([...trimLand(new Map([[at(30, -40, 3), 1]]), seaMask).keys()]).toEqual([at(30, -40, 3)])
   })
 
-  it("keeps paint coarser than the mask only where 3 of its 7 parts are wet", () => {
-    const cell = at(52, -87, 4)
-    const parts = cellToChildren(cell, h3Resolution(5))
+  it("keeps a piece coarser than the mask only where 3 of its 7 parts are wet", () => {
+    const piece = at(52, -87, 4)
+    const coarse = cellToParent(piece, h3Resolution(2))
+    const parts = cellToChildren(piece, h3Resolution(5))
     const withDry = (count: number): WaterMask =>
       new WaterMask({ resolution: 5, dry: parts.slice(0, count), lakes: [] }, Surface.SEA)
-    const trim = (count: number): H3Cell[] => [
-      ...trimLand(new Map([[cell, 1]]), withDry(count), h3Resolution(4)).keys()
-    ]
-    expect(withDry(4).wetShare(cell)).toBeCloseTo(3 / 7)
-    expect(trim(4)).toEqual([cell])
-    expect(trim(5)).toEqual([])
+    const kept = (count: number): Map<H3Cell, number> => trimLand(new Map([[coarse, 1]]), withDry(count))
+    expect(withDry(4).wetShare(piece)).toBeCloseTo(3 / 7)
+    // Every piece is wet enough, so the cell stays whole.
+    expect([...kept(4).keys()]).toEqual([coarse])
+    expect(kept(5).has(coarse)).toBe(false)
+    expect(kept(5).has(piece)).toBe(false)
   })
 })

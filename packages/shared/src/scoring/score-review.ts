@@ -9,7 +9,8 @@
  * more. Seeded by the set number, so everyone reviewing a set sees the same.
  */
 import { seededUnit } from "../hints.ts"
-import type { PaintLayer } from "../paint/paint.ts"
+import { compactRecord, finestResolution } from "../paint/compact.ts"
+import { PaintLayer } from "../paint/paint.ts"
 import { AnswerType, ClueType, QuestionType, shuffle, type Outlines, type Question } from "../questions.ts"
 import { poolOf } from "../catalogue/catalogue.ts"
 import { guessPainter, type ReviewGuess } from "./review-painting.ts"
@@ -75,21 +76,23 @@ export const scoreGuess = (
   kernel: Kernel
 ): Pick<ScoringCase, "score" | "parts"> => scoreAnswer(buildDistribution(layer.toCells(), REVIEW_FLOOR), answer, kernel)
 
-/** A guess and its score as a scoring case's text, for the export. */
+/** A guess and its score as a scoring case's text, for the export: compacted, as a game would score it. */
 export const guessCase = (
   question: Question,
   answer: ScoredAnswer,
   layer: PaintLayer,
   kernel: ChoosableKernel
-): Promise<string> =>
-  encodeCase({
+): Promise<string> => {
+  const cells = compactRecord(layer.toRecord())
+  return encodeCase({
     question: caseQuestion(question, answer),
     kernel: answer.type === AnswerType.AREA ? RegionKernel.REGION : kernel.id,
     floor: REVIEW_FLOOR,
-    resolution: layer.resolution,
-    ...scoreGuess(answer, layer, kernel),
-    cells: layer.toRecord()
+    resolution: finestResolution(cells),
+    ...scoreGuess(answer, PaintLayer.fromRecord(cells), kernel),
+    cells
   })
+}
 
 /** A question as a scoring case names it. */
 export const caseQuestion = (question: Question, answer: ScoredAnswer): CaseQuestion => ({

@@ -102,7 +102,7 @@ export const InGame = ({ view }: { view: InPlayGameView }) => {
   const painted = useMemo(
     () =>
       reveal?.question.type === QuestionType.FLAG && borders && mine?.guess.type === RoundGuessType.PAINTED
-        ? mainCountry(borders, paintLayer(mine.guess.resolution, mine.guess.paint).toCells())
+        ? mainCountry(borders, paintLayer(mine.guess.paint).toCells())
         : undefined,
     // oxlint-disable-next-line react/exhaustive-deps -- Keyed on the reveal's index; the view is rebuilt on every update.
     [borders, reveal?.index, mine?.guess.type]

@@ -2,7 +2,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test"
 import { act, renderHook, type RenderHookResult } from "@testing-library/preact"
 import { signal, type Signal } from "@preact/signals"
-import { h3Resolution } from "@whereabouts/shared/h3"
 import { PaintLayer } from "@whereabouts/shared/paint/paint"
 import type { GuessingYouView, InPlayGameView, GuessingGameView } from "@whereabouts/shared/protocol/views"
 import { ConnectionStatus, type ConnectionState } from "../game-service/connection-state"
@@ -14,7 +13,7 @@ const CELL = "85283473fffffff"
 const makePaint = (
   cells: Record<string, number> = { [CELL]: 1 }
 ): { layer: PaintLayer; floor: Signal<number>; version: Signal<number> } => ({
-  layer: PaintLayer.fromRecord(h3Resolution(5), cells),
+  layer: PaintLayer.fromRecord(cells),
   floor: signal(0.05),
   version: signal(0)
 })

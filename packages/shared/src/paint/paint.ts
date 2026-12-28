@@ -2,12 +2,13 @@
  * Sparse paint layer on H3 hexagons, at mixed resolutions.
  *
  * Cells are near-equal-area within a resolution, so intensity is a density and
- * converts to probability mass with only a per-cell area factor. A layer has a
- * finest resolution, chosen per question so a cell edge is at most a quarter
- * of the tolerance (finer for a point, see paintResolution); each brush stroke then picks the coarsest resolution that
- * still fits a few cells across the brush. Painting a continent at world zoom
- * writes a few hundred large cells rather than tens of thousands of tiny ones,
- * and the cost of a stamp is roughly constant whatever the zoom.
+ * converts to probability mass with only a per-cell area factor. Each brush
+ * stroke picks the coarsest resolution that still fits a few cells across the
+ * brush, but no finer than the caller's smallest spacing (a few screen pixels,
+ * on the map). Painting a continent at world zoom writes a few hundred large
+ * cells rather than tens of thousands of tiny ones, and the cost of a stamp is
+ * roughly constant whatever the zoom. No question limits it: scoring merges
+ * paint onto its own grid (scoring/scoring-grid.ts).
  *
  * Densities at different resolutions simply add where they overlap. Erasing
  * splits any coarser cell that straddles the brush edge into its children
@@ -26,6 +27,7 @@ import {
   gridDistance,
   latLngToCell,
   cellEntries,
+  coarserResolution,
   finerResolution,
   h3Resolution,
   type H3Cell,
@@ -34,38 +36,12 @@ import {
 import { chordDistanceSq, toXyz, type LatLon, type Ring } from "../geo.ts"
 import { unwrapAntimeridian } from "./cell-outline.ts"
 import type { Degrees, Km, SquareKm } from "../units.ts"
-import { AnswerType } from "../questions.ts"
 
 /** Cells across the brush radius a stamp aims for; sets the stamp resolution. */
 const TARGET_RINGS = 5
 /** Safety cap on rings per stamp; unreachable in practice now that the resolution adapts. */
 const MAX_RINGS = 40
-
-export const resolutionForTolerance = (tolerance: Km): H3Resolution => {
-  const target = tolerance / 4
-  for (let resolution = 0; resolution <= 10; resolution++) {
-    if (edgeLength(h3Resolution(resolution)) <= target) return h3Resolution(Math.max(1, resolution))
-  }
-  return h3Resolution(10)
-}
-
-/**
- * A point's tolerance is generous, so cells sized from it alone could be
- * wider than a small country: a point's cells are at least this fine.
- */
-const POINT_RESOLUTION = h3Resolution(5)
-
-/** What sizes a question's paint: its kind of answer and its tolerance. */
-export interface PaintedAnswer {
-  type: AnswerType
-  tolerance: Km
-}
-
-/** The finest resolution a question's paint may use. */
-export const paintResolution = ({ type, tolerance }: PaintedAnswer): H3Resolution => {
-  const resolution = resolutionForTolerance(tolerance)
-  return type === AnswerType.POINT && resolution < POINT_RESOLUTION ? POINT_RESOLUTION : resolution
-}
+const FINEST_RESOLUTION = h3Resolution(15)
 
 /** Centre-to-centre distance between neighbouring cells. */
 export const cellSpacing = (resolution: H3Resolution): Km => edgeLength(resolution) * Math.sqrt(3)
@@ -102,8 +78,6 @@ const safeGridDistance = (a: H3Cell, b: H3Cell): number | undefined => {
 const CIRCUMRADIUS_FACTOR = 1.1 * Math.sqrt(2 / (3 * Math.sqrt(3)))
 
 export class PaintLayer {
-  /** Finest resolution this layer may use, from the question's tolerance. */
-  readonly resolution: H3Resolution
   readonly cells = new Map<H3Cell, number>()
   private boundaryCache = new Map<H3Cell, Ring>()
   private areaCache = new Map<H3Cell, SquareKm>()
@@ -111,35 +85,31 @@ export class PaintLayer {
   /** Incremented on every change; cheap dirty-check for renderers. */
   version = 0
 
-  constructor(resolution: H3Resolution) {
-    this.resolution = resolution
+  /**
+   * The coarsest resolution that still puts about TARGET_RINGS cells across the
+   * brush radius, made coarser while its cells are closer than `minSpacing`.
+   */
+  stampResolution(radius: Km, minSpacing: Km = 0): H3Resolution {
+    let resolution = h3Resolution(0)
+    while (resolution < FINEST_RESOLUTION && cellSpacing(resolution) > radius / TARGET_RINGS)
+      resolution = finerResolution(resolution)
+    while (resolution > 0 && cellSpacing(resolution) < minSpacing) resolution = coarserResolution(resolution)
+    return resolution
   }
 
   /**
-   * The coarsest resolution (not finer than the layer's) that still puts
-   * about TARGET_RINGS cells across the brush radius.
+   * How a stamp of this radius would be laid out. A brush smaller than half a
+   * cell is a single cell (zero rings).
    */
-  stampResolution(radius: Km): H3Resolution {
-    for (let resolution = 0; resolution < this.resolution; resolution++) {
-      if (cellSpacing(h3Resolution(resolution)) <= radius / TARGET_RINGS) return h3Resolution(resolution)
-    }
-    return this.resolution
-  }
-
-  /**
-   * How a stamp of this radius would be laid out. At the layer's finest
-   * resolution a brush smaller than half a cell is a single cell (zero rings),
-   * so zoomed right in the smallest brush paints exactly one hex.
-   */
-  stampPlan(radius: Km): { resolution: H3Resolution; rings: number } {
-    const resolution = this.stampResolution(radius)
+  stampPlan(radius: Km, minSpacing: Km = 0): { resolution: H3Resolution; rings: number } {
+    const resolution = this.stampResolution(radius, minSpacing)
     const rings = Math.min(MAX_RINGS, Math.max(0, Math.round(radius / cellSpacing(resolution))))
     return { resolution, rings }
   }
 
   /** The cells a stamp of this radius at `at` would touch, for previewing its footprint. */
-  stampCells(at: LatLon, radius: Km): H3Cell[] {
-    const { resolution, rings } = this.stampPlan(radius)
+  stampCells(at: LatLon, radius: Km, minSpacing: Km = 0): H3Cell[] {
+    const { resolution, rings } = this.stampPlan(radius, minSpacing)
     return gridDisk(latLngToCell(at.lat, at.lon, resolution), rings)
   }
 
@@ -148,9 +118,9 @@ export class PaintLayer {
    * added at the centre; the edge ring receives about a tenth of that.
    * Negative strength erases (see `erase`).
    */
-  stamp(at: LatLon, radius: Km, strength: number): StampResult {
-    if (strength < 0) return this.erase(at, radius, -strength)
-    const { resolution, rings } = this.stampPlan(radius)
+  stamp(at: LatLon, radius: Km, strength: number, minSpacing: Km = 0): StampResult {
+    if (strength < 0) return this.erase(at, radius, -strength, minSpacing)
+    const { resolution, rings } = this.stampPlan(radius, minSpacing)
     const centre = latLngToCell(at.lat, at.lon, resolution)
     const byDistance = gridDiskDistances(centre, rings)
     const denominator = (rings + 0.5) * (rings + 0.5)
@@ -174,8 +144,8 @@ export class PaintLayer {
    * time, so paint outside the brush survives. Density is conserved by the
    * split, and only cells touching the brush are ever split.
    */
-  erase(at: LatLon, radius: Km, strength: number): StampResult {
-    const { resolution: eraseResolution, rings } = this.stampPlan(radius)
+  erase(at: LatLon, radius: Km, strength: number, minSpacing: Km = 0): StampResult {
+    const { resolution: eraseResolution, rings } = this.stampPlan(radius, minSpacing)
     const spacing = cellSpacing(eraseResolution)
     const reach = (rings + 0.5) * spacing
     const denominator = (rings + 0.5) * (rings + 0.5)
@@ -217,7 +187,7 @@ export class PaintLayer {
     return { resolution: eraseResolution, rings, cells: touched }
   }
 
-  /** Add an even coat of `v` over these cells (a Fill: at or coarser than the layer, disjoint). */
+  /** Add an even coat of `v` over these cells (a Fill: disjoint). */
   addCoat(cells: readonly H3Cell[], intensity: number): void {
     for (const cell of cells) this.add(cell, intensity)
     this.version++
@@ -326,16 +296,10 @@ export class PaintLayer {
     return out
   }
 
-  /**
-   * Rebuild a layer from its wire form. Cells may be at `resolution` or coarser;
-   * finer cells are dropped because they would undercut the tolerance-based
-   * resolution the question was scored at.
-   */
-  static fromRecord(resolution: H3Resolution, cells: Record<H3Cell, number>): PaintLayer {
-    const layer = new PaintLayer(resolution)
-    for (const [cell, intensity] of cellEntries(cells)) {
-      if (intensity > 0 && getResolution(cell) <= resolution) layer.cells.set(cell, intensity)
-    }
+  /** Rebuild a layer from its wire form. */
+  static fromRecord(cells: Record<H3Cell, number>): PaintLayer {
+    const layer = new PaintLayer()
+    for (const [cell, intensity] of cellEntries(cells)) if (intensity > 0) layer.cells.set(cell, intensity)
     layer.version++
     return layer
   }

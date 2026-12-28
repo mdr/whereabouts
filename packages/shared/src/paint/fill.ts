@@ -4,11 +4,11 @@
  * of the cells whose centres are in the country, so filling several
  * countries weighs each by its area, as covering them by hand would.
  *
- * The cells are all at one resolution: as fine as the layer allows, within
- * FILL_CELL_BUDGET. A country round fills at its own resolution (Bulgaria
- * 410 cells, Chile 3106), so a correct fill scores about 999; filling Russia
- * on a small country's fine grid would be millions of cells, so a big
- * country gets coarser cells. They are not compacted (seven merged into
+ * The cells are all at one resolution: the country's own scoring grid, or
+ * coarser to fit FILL_CELL_BUDGET, whatever the round asks. So a country round
+ * fills at its own resolution (Bulgaria
+ * 410 cells, Chile 3106), so a correct fill scores about 999; a big country
+ * gets coarser cells. They are not compacted (seven merged into
  * their parent): a parent is a hexagon turned about 19° from its children,
  * so merged cells drew with gaps between them, about 3% of the fill, though
  * the score, which spreads a parent over its children, never saw them. A

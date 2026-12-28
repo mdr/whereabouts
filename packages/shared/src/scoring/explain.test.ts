@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { cellArea, cellToLatLng, gridDisk, type H3Cell, h3Resolution, latLngToCell } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 import { explainPoint, isHedge, type PointExplanation } from "./explain.ts"
-import { resolutionForTolerance } from "../paint/paint.ts"
+import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { regionCells, regionMisfit, scoreArea, scoredAnswer, type Area, type RegionMisfit } from "./regions.ts"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
 import { AnswerType } from "../questions.ts"

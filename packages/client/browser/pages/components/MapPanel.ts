@@ -1,5 +1,6 @@
 import { PageObject } from "../steps.ts"
 import { expect, type CDPSession, type Page } from "@playwright/test"
+import { getResolution, h3Cell } from "@whereabouts/shared/h3"
 import type {} from "../../../src/test-hooks.ts"
 import { mapViewTestIds } from "../../../src/ui/map/MapView/MapViewTestIds.ts"
 import { hudTestIds } from "../../../src/ui/map/Hud/HudTestIds.ts"
@@ -14,7 +15,7 @@ import {
   stillTrueFor,
   type Bounds
 } from "../support.ts"
-import type { Ms, Px } from "@whereabouts/shared/units"
+import type { Ms, Px, Zoom } from "@whereabouts/shared/units"
 import { PaintFocusType } from "../../../src/map/paint-focus.ts"
 
 /** A spot on the map, as fractions of its width and height from the top left. */
@@ -238,6 +239,27 @@ export class MapPanel extends PageObject {
 
   async expectYourPaintMass(bounds: Bounds): Promise<void> {
     await expectNumber("the mass of your own paint, in km²", () => this.yourPaintMass(), bounds)
+  }
+
+  /** Jump the view to `zoom`, on the same centre. */
+  async zoomTo(zoom: Zoom): Promise<Zoom> {
+    const before = await this.#page.evaluate((to) => {
+      const { map } = window.testHooks.map!
+      const from = map.getZoom()
+      map.jumpTo({ zoom: to })
+      return from
+    }, zoom)
+    await this.waitUntilSettled()
+    return before
+  }
+
+  /** Every cell of your paint is finer than `resolution`. */
+  async expectPaintFinerThan(resolution: number): Promise<void> {
+    await expectNumber(
+      "the coarsest H3 resolution of your paint",
+      async () => Math.min(...(await this.yourPaintCellIds()).map((cell) => getResolution(h3Cell(cell)))),
+      { greaterThan: resolution }
+    )
   }
 
   /** Which cells your paint is in. */

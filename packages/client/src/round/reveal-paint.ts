@@ -2,7 +2,6 @@ import { PaintLayer } from "@whereabouts/shared/paint/paint"
 import { colourCss, type CssColour } from "@whereabouts/shared/colours"
 import { playerRamp } from "../map/player-ramp"
 import type { PlayerId } from "@whereabouts/shared/ids"
-import type { H3Resolution } from "@whereabouts/shared/h3"
 import { RoundGuessType, type PaintSubmission, type RoundResultView } from "@whereabouts/shared/protocol/views"
 
 /** A player's paint at a reveal, in their colour and marked as theirs, ready to draw. */
@@ -16,21 +15,16 @@ export interface PlayerPaint {
 const layers = new WeakMap<PaintSubmission, PaintLayer>()
 const coloured = new WeakMap<PaintSubmission, PlayerPaint>()
 
-export const paintLayer = (resolution: H3Resolution, paint: PaintSubmission): PaintLayer => {
+export const paintLayer = (paint: PaintSubmission): PaintLayer => {
   let layer = layers.get(paint)
-  if (!layer) layers.set(paint, (layer = PaintLayer.fromRecord(resolution, paint.cells)))
+  if (!layer) layers.set(paint, (layer = PaintLayer.fromRecord(paint.cells)))
   return layer
 }
 
-const playerPaint = (
-  player: PlayerId,
-  resolution: H3Resolution,
-  paint: PaintSubmission,
-  colour: CssColour
-): PlayerPaint => {
+const playerPaint = (player: PlayerId, paint: PaintSubmission, colour: CssColour): PlayerPaint => {
   const cached = coloured.get(paint)
   if (cached?.colour === colour) return cached
-  const layer = paintLayer(resolution, paint)
+  const layer = paintLayer(paint)
   const features = layer
     .toGeoJSON()
     .features.map((feature) => ({ ...feature, properties: { ...feature.properties, ...playerRamp(colour), player } }))
@@ -45,6 +39,6 @@ export const paintsOf = (results: RoundResultView[]): PlayerPaint[] =>
     .reverse()
     .flatMap((result) =>
       result.guess.type === RoundGuessType.PAINTED
-        ? [playerPaint(result.playerId, result.guess.resolution, result.guess.paint, colourCss(result.colour))]
+        ? [playerPaint(result.playerId, result.guess.paint, colourCss(result.colour))]
         : []
     )
