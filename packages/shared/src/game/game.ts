@@ -3,7 +3,6 @@
  * and poll `nextWakeAt()` to know when to call `tick`. Every mutator returns
  * whether anything changed so the transport layer can rebroadcast views.
  */
-import { DEFAULT_KERNEL } from "../scoring/scoring.ts"
 import type { Question } from "../questions.ts"
 import { playerView } from "./player-view.ts"
 import { playedRound, revealOf } from "./question-views.ts"
@@ -39,7 +38,6 @@ const DEFAULT_CONFIG: GameConfig = {
   roundLength: 60_000,
   mix: DEFAULT_MIX,
   mapDetail: MapDetail.MINIMAL,
-  kernelId: DEFAULT_KERNEL.id,
   hints: DEFAULT_HINTS,
   speedBonus: false
 }
@@ -313,7 +311,7 @@ export class Game {
     if (!playsRound(seat.role, state.round)) return fail("sitting this round out")
     const current = state.submissions.get(token)
     if (isLocked(current)) return OK_SAME
-    const paint = current?.paint ?? { cells: {}, floor: 1 }
+    const paint = current?.paint ?? { cells: {} }
     state.submissions.set(token, {
       type: SubmissionType.LOCKED,
       paint,

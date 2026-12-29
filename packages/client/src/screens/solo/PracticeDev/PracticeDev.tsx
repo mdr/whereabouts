@@ -44,7 +44,7 @@ export const PracticeDev = ({ view }: { view: GameView }) => {
   const painted = useMemo(
     () =>
       guess?.type === RoundGuessType.PAINTED && scored
-        ? paintAsScored(buildDistribution(paintLayer(guess.paint).toCells(), guess.paint.floor), scored)
+        ? paintAsScored(buildDistribution(paintLayer(guess.paint).toCells()), scored)
         : undefined,
     [guess, scored]
   )

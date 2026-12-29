@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test"
 import { PaintLayer } from "../paint/paint.ts"
 import { CaseQuestionType, ScoringRule, decodeCase, encodeCase, type ScoringCase } from "./scoring-case.ts"
 import { flagCode, questionId } from "../ids.ts"
-import { KernelId } from "./scoring.ts"
 
 const sample = (): ScoringCase => {
   const layer = new PaintLayer()
@@ -18,8 +17,7 @@ const sample = (): ScoringCase => {
       answer: { lat: 48.8584, lon: 2.2945 },
       tolerance: 25
     },
-    kernel: ScoringRule.AVERAGE_MISS,
-    floor: 0.05,
+    rule: ScoringRule.AVERAGE_MISS,
     resolution: 6,
     score: 412.3,
     parts: { type: AnswerType.POINT, nearness: 412.3 },
@@ -32,9 +30,8 @@ describe("scoring cases", () => {
     const scoringCase = sample()
     const back = await decodeCase(await encodeCase(scoringCase))
     expect(back.question).toEqual(scoringCase.question)
-    expect([back.kernel, back.floor, back.resolution, back.score, back.parts]).toEqual([
-      scoringCase.kernel,
-      scoringCase.floor,
+    expect([back.rule, back.resolution, back.score, back.parts]).toEqual([
+      scoringCase.rule,
       scoringCase.resolution,
       scoringCase.score,
       scoringCase.parts
@@ -66,12 +63,12 @@ describe("scoring cases", () => {
   it("read cases copied before their words were upper case, and leave out an earlier rule's parts", async () => {
     const text = (await encodeCase(sample()))
       .replace("question: PHOTO", "question: photo")
-      .replace("kernel: AVERAGE_MISS", "kernel: multi-equal")
+      .replace("rule: AVERAGE_MISS", "kernel: multi-equal floor=0.05")
       .replace(/^score: .*$/m, "score: 412.3 A=0.5312 B=0.6501")
     const back = await decodeCase(text)
-    expect([back.question.type, back.kernel, back.score, back.parts]).toEqual([
+    expect([back.question.type, back.rule, back.score, back.parts]).toEqual([
       CaseQuestionType.PHOTO,
-      KernelId.MULTI_EQUAL,
+      undefined,
       412.3,
       undefined
     ])

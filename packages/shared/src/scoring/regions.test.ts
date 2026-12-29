@@ -24,7 +24,7 @@ import {
   type Area
 } from "./regions.ts"
 import { scorePoint } from "./average-miss.ts"
-import { PASS_SCORE, buildDistribution, coarsenDistribution, scoreDistribution, type Distribution } from "./scoring.ts"
+import { PASS_SCORE, buildDistribution, coarsenDistribution, type Distribution } from "./scoring.ts"
 import type { Points } from "../units.ts"
 
 const OUTLINES = outlinesFrom(outlinesJson)
@@ -46,14 +46,13 @@ const pointOf = (wiki: string): PointAnswer => {
   return answer
 }
 
-/** An even coat of paint over `cells`, with the usual 5% world floor. */
-const coat = (cells: H3Cell[], floor = 0.05): Distribution =>
+/** An even coat of paint over `cells`. */
+const coat = (cells: H3Cell[]): Distribution =>
   buildDistribution(
     cells.map((cell) => {
       const [lat, lon] = cellToLatLng(cell)
       return { lat, lon, intensity: 1, area: cellArea(cell), h3: cell }
-    }),
-    floor
+    })
   )
 
 /** Paint exactly the region's cells on its scoring grid. */
@@ -82,7 +81,7 @@ describe("region questions", () => {
 
   it("painting the country as it is scores close to 1000", () => {
     // A spread of shapes and sizes: big, small, long, in two parts, and
-    // islands. All 150 take too long for CI; pnpm calibrate paints every one.
+    // islands. All 150 take too long for CI.
     const sample = [
       "germany-region",
       "canada-region",
@@ -146,7 +145,7 @@ describe("nearness and coverage", () => {
   const score = (d: Distribution): Points => scoreArea(d, germany).score
 
   /** Each part's share of the paint, spread evenly over its cells. */
-  const shares = (parts: [H3Cell[], number][], floor = 0.05): Distribution => {
+  const shares = (parts: [H3Cell[], number][]): Distribution => {
     const density = new Map<H3Cell, number>()
     for (const [cells, share] of parts) {
       const d = share / area(cells)
@@ -156,8 +155,7 @@ describe("nearness and coverage", () => {
       [...density].map(([cell, intensity]) => {
         const [lat, lon] = cellToLatLng(cell)
         return { lat, lon, intensity, area: cellArea(cell), h3: cell }
-      }),
-      floor
+      })
     )
   }
   /** Germany grown ring by ring until it covers `times` its area. */
@@ -195,11 +193,6 @@ describe("nearness and coverage", () => {
     expect(right.score).toBeLessThan(520)
     const near = scoreArea(coat(poland), germany)
     expect(near.score).toBeCloseTo(near.nearness * (1 - (0.5 * (1 - near.coverage) * near.nearness) / 1000), 9)
-  })
-
-  it("leaves the world floor out", () => {
-    expect(score(coat(cells, 0.05))).toBeCloseTo(1000, 6)
-    expect(score(coat(poland, 0.5))).toBeCloseTo(score(coat(poland, 0)), 6)
   })
 
   it("spilling half the paint just past the border costs little", () => {
@@ -290,8 +283,7 @@ describe("nearness and coverage", () => {
         const km =
           Math.hypot(lat - germany.centre.lat, (lon - germany.centre.lon) * Math.cos((lat * Math.PI) / 180)) * 111
         return { lat, lon, intensity: Math.max(0.5, 1.5 - km / R), area: cellArea(cell), h3: cell }
-      }),
-      0.05
+      })
     )
     expect(score(uneven)).toBeGreaterThan(950)
   })
@@ -302,16 +294,10 @@ describe("coarsenDistribution", () => {
     const answer = { lat: 48.8584, lon: 2.2945 }
     const d = coat(regionCells(byId("france-region"), h3Resolution(5)))
     const coarse = coarsenDistribution(d, h3Resolution(4))
-    const mass = (distribution: typeof d): number =>
-      distribution.points.reduce((sum, p) => sum + p.p, 0) + distribution.floor
+    const mass = (distribution: typeof d): number => distribution.points.reduce((sum, p) => sum + p.p, 0)
     expect(mass(coarse)).toBeCloseTo(1, 9)
     expect(coarse.points.length).toBeLessThan(d.points.length / 4)
-    for (const tolerance of [60, 150]) {
-      const diff = Math.abs(
-        scoreDistribution(coarse, answer, tolerance).score - scoreDistribution(d, answer, tolerance).score
-      )
-      expect(diff).toBeLessThan(5)
-    }
+    expect(Math.abs(scorePoint(coarse, answer) - scorePoint(d, answer))).toBeLessThan(5)
   })
 })
 

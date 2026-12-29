@@ -25,15 +25,15 @@ const TIMING = { startedAt: T0, roundLength: 60_000, speedBonus: false }
 const paintAround = (answer: ScoredAnswer, lat: number, lon: number): PaintSubmission => {
   const layer = new PaintLayer()
   layer.stamp({ lat, lon }, answerScale(answer) / 2, 1, cellSpacing(scoringResolution(answer)))
-  return { cells: layer.toRecord(), floor: 0.05 }
+  return { cells: layer.toRecord() }
 }
 
 const paintAll = (area: Area): PaintSubmission => {
   const resolution = resolutionForTolerance(area.tolerance)
-  return { cells: Object.fromEntries(regionCells(area, resolution).map((cell) => [cell, 1])), floor: 0.05 }
+  return { cells: Object.fromEntries(regionCells(area, resolution).map((cell) => [cell, 1])) }
 }
 
-const EMPTY: PaintSubmission = { cells: {}, floor: 1 }
+const EMPTY: PaintSubmission = { cells: {} }
 interface Guess {
   paint: PaintSubmission
   lockedAt: number | undefined
@@ -68,8 +68,8 @@ describe("scoreRound", () => {
           cellToChildren(h3Cell(cell), h3Resolution(resolution + 2)).map((child) => [child, intensity])
         )
       )
-      const on = score(answer, makeDraft({ cells: layer.toRecord(), floor: 0.05 }))
-      const under = score(answer, makeDraft({ cells: finer, floor: 0.05 }))
+      const on = score(answer, makeDraft({ cells: layer.toRecord() }))
+      const under = score(answer, makeDraft({ cells: finer }))
       expect(on.score).toBeGreaterThan(500)
       expect(under.score).toBeCloseTo(on.score, 1)
     }
@@ -92,7 +92,7 @@ describe("scoreRound", () => {
     const france = answerOf("france-region") as Area
     const paintOf = (area: Area): PaintSubmission => {
       const resolution = resolutionForTolerance(france.tolerance)
-      return { cells: Object.fromEntries(regionCells(area, resolution).map((cell) => [cell, 1])), floor: 0.05 }
+      return { cells: Object.fromEntries(regionCells(area, resolution).map((cell) => [cell, 1])) }
     }
     const nextDoor = (painted: Area): boolean | undefined => {
       const round = score(france, makeDraft(paintOf(painted)))
@@ -108,7 +108,7 @@ describe("scoreRound", () => {
     it("is not next door when a tenth or more of the paint is on the country", () => {
       const resolution = resolutionForTolerance(france.tolerance)
       const both = [...regionCells(france, resolution), ...regionCells(germany, resolution)]
-      const round = score(france, makeDraft({ cells: Object.fromEntries(both.map((cell) => [cell, 1])), floor: 0.05 }))
+      const round = score(france, makeDraft({ cells: Object.fromEntries(both.map((cell) => [cell, 1])) }))
       expect(round.facts).toMatchObject({ type: FactsType.AREA, region: { nextDoor: false } })
     })
   })

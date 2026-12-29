@@ -75,6 +75,6 @@ export const withoutDisputed = (
   if (!dropped) return painted
   const mass = kept.reduce((sum, point) => sum + point.p, 0)
   if (mass <= 0) return undefined
-  const scale = (1 - painted.floor) / mass
-  return { points: kept.map((point) => ({ ...point, p: point.p * scale })), floor: painted.floor }
+  const scale = 1 / mass
+  return { points: kept.map((point) => ({ ...point, p: point.p * scale })) }
 }

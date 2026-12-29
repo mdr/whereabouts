@@ -14,7 +14,7 @@ const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
 export const LiveScore = ({ question, answer }: { question: Question; answer: ScoredAnswer }) => {
   const paint = usePaint()
-  const painted = buildDistribution(paint.settledCells.value, paint.floor.value)
+  const painted = buildDistribution(paint.settledCells.value)
   const { score, parts } = scoreAnswer(painted, answer)
   return (
     <Card title="Live score">
@@ -34,7 +34,7 @@ export const LiveScore = ({ question, answer }: { question: Question; answer: Sc
   )
 }
 
-/** Where the paint is against the country (the world floor left out). */
+/** Where the paint is against the country. */
 const RegionFitFacts = ({ painted, answer, label }: { painted: Distribution; answer: Area; label: string }) => {
   const { coverage, precision } = regionFit(painted, answer)
   return (

@@ -61,7 +61,7 @@ export const scoreRound = (
 ): ScoredRound => {
   const submittedPaint = paint && Object.keys(paint.cells).length > 0 ? paint : undefined
   const cells = submittedPaint ? [...PaintLayer.fromRecord(submittedPaint.cells).toCells()] : []
-  const painted = submittedPaint ? paintAsScored(buildDistribution(cells, submittedPaint.floor), answer) : undefined
+  const painted = submittedPaint ? paintAsScored(buildDistribution(cells), answer) : undefined
   const { score: accuracy, parts } = scoreAsScored(painted, answer)
   const lockedAfter = lockedAt === undefined ? undefined : lockedAt - startedAt
   const timing = { label, lockedAfter, roundLength }

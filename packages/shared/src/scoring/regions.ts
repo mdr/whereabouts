@@ -186,7 +186,7 @@ export const scoreAsScored = (
 /**
  * How the paint sits against the country: coverage feeds into the score,
  * precision only explains it on the reveal. Precision: the share of the paint
- * (leaving out the world floor) that is on the country. Coverage: the share
+ * that is on the country. Coverage: the share
  * of the country that got at least half its fair share of that paint, the
  * density it would have spread evenly over the whole country, with partial
  * credit below; so an exact paint covers all of it, and so does a 50/50
@@ -195,10 +195,8 @@ export const scoreAsScored = (
 export const regionFit = (allPaint: Distribution, area: Area): { coverage: number; precision: number } => {
   const painted = countedPaint(allPaint, area)
   if (!painted) return { coverage: 0, precision: 0 }
-  const paintedMass = 1 - painted.floor
   const { coverage, onMass } = coverageOf(paintMass(painted, area), area)
-  if (paintedMass <= 0 || onMass <= 0) return { coverage: 0, precision: 0 }
-  return { coverage, precision: onMass / paintedMass }
+  return { coverage, precision: onMass }
 }
 
 const coverageOf = (mass: Map<H3Cell, number>, area: Area): { coverage: number; onMass: number } => {
@@ -318,8 +316,7 @@ const regionAt = (area: Area): Region => {
  * The paint's mass per cell at the scoring resolution: finer cells merged
  * into their parents, coarser ones (a big brush) over the country shared
  * among the cells beneath them by area. What is off the country may stay in
- * coarse cells: only its total and roughly where it is count. The world floor
- * is left out.
+ * coarse cells: only its total and roughly where it is count.
  */
 const paintMass = (painted: Distribution, area: Area): Map<H3Cell, number> => {
   const { resolution, grid } = regionAt(area)

@@ -43,7 +43,6 @@ import {
   type SpectatorView,
   type YouPlaying
 } from "@whereabouts/shared/roles"
-import { KernelId } from "@whereabouts/shared/scoring/scoring"
 import { h3Cell } from "@whereabouts/shared/h3"
 import { FEATURE_TYPE_DISPLAY_INFO } from "./question-types"
 
@@ -55,7 +54,6 @@ interface ViewBase {
     roundLength: number
     mix: QuestionMix
     mapDetail: MapDetail
-    kernelId: KernelId
     hints: number
     speedBonus: boolean
   }
@@ -70,7 +68,6 @@ const viewBase = (): ViewBase => ({
     roundLength: 60_000,
     mix: mixOf({ [QuestionType.LANDMARK]: 5 }),
     mapDetail: MapDetail.MINIMAL,
-    kernelId: KernelId.MULTI_EQUAL,
     hints: 0,
     speedBonus: false
   },
@@ -186,7 +183,7 @@ export const makeStanding = (over: Partial<FinalStanding> = {}): FinalStanding =
 /** A point-round guess with a little paint. */
 export const makePainted = (): RoundGuess => ({
   type: RoundGuessType.PAINTED,
-  paint: { cells: { [h3Cell("85283473fffffff")]: 1 }, floor: 0.05 },
+  paint: { cells: { [h3Cell("85283473fffffff")]: 1 } },
   parts: { type: AnswerType.POINT, nearness: 0 }
 })
 

@@ -22,7 +22,7 @@ const scoreFilledAt = (code: string, point: LatLon): number => {
   const target = filler.targetAt(point, 0)!
   const layer = new PaintLayer()
   layer.addCoat(target.cells(), FILL_DENSITY)
-  return scoreAnswer(buildDistribution(layer.toCells(), 0.05), answer).score
+  return scoreAnswer(buildDistribution(layer.toCells()), answer).score
 }
 
 describe("CountryFiller", () => {

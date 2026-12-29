@@ -16,7 +16,7 @@ import {
   h3Resolution,
   type H3Cell
 } from "../h3.ts"
-import { cellPoint, type Distribution } from "./scoring.ts"
+import { cellPoint, coarsenDistribution, type Distribution } from "./scoring.ts"
 
 /**
  * Matched to the average miss's CURVE, as 1 / (CURVE - 1): splitting strength
@@ -24,10 +24,14 @@ import { cellPoint, type Distribution } from "./scoring.ts"
  */
 const STRENGTH_POWER = 2
 
+/** Finer paint is merged first, about 1.4 km along an edge: overlaps are split down to the finest cell, which costs more the finer it is. */
+const FINEST_RESOLUTION = h3Resolution(7)
+
 /** The paint with each spot's share of it by its strength to a power, overlapping cells added up first. */
 export const weighedByStrength = (painted: Distribution): Distribution => {
   const strengths = new Map<H3Cell, number>()
-  for (const { cell, p } of painted.points) if (cell) strengths.set(cell, p / cellArea(cell))
+  for (const { cell, p } of coarsenDistribution(painted, FINEST_RESOLUTION).points)
+    if (cell) strengths.set(cell, p / cellArea(cell))
 
   const above = new Set<H3Cell>()
   for (const cell of strengths.keys()) {
@@ -53,6 +57,5 @@ export const weighedByStrength = (painted: Distribution): Distribution => {
   }
   for (const cell of new Set([...strengths.keys()].map((cell) => cellToParent(cell, h3Resolution(0))))) visit(cell, 0)
 
-  const mass = 1 - painted.floor
-  return { points: weights.map(([cell, weight]) => cellPoint(cell, (mass * weight) / total)), floor: painted.floor }
+  return { points: weights.map(([cell, weight]) => cellPoint(cell, weight / total)) }
 }

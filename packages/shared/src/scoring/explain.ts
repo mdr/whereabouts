@@ -19,7 +19,7 @@ export interface PointExplanation {
   spot: LatLon
   /** From there to the answer. */
   miss: Km
-  /** The share of the paint, the world floor left out, within NEAR_TOLERANCES tolerances of the answer. */
+  /** The share of the paint within NEAR_TOLERANCES tolerances of the answer. */
   nearShare: number
 }
 
@@ -37,7 +37,7 @@ export const explainPoint = (painted: Distribution, answer: LatLon, tolerance: K
     coarse = coarsenDistribution(painted, resolution)
   }
   // Without cells, none is split: fast, and close enough to rank spots.
-  const patches: Distribution = { points: coarse.points.map(({ cell: _, ...point }) => point), floor: painted.floor }
+  const patches: Distribution = { points: coarse.points.map(({ cell: _, ...point }) => point) }
   const ranked = coarse.points
     .map((point) => {
       const spot = point.cell ? latLngOf(point.cell) : fromXyz(point.xyz)
@@ -60,12 +60,11 @@ export const explainPoint = (painted: Distribution, answer: LatLon, tolerance: K
   for (const point of painted.points) {
     if (chordDistance(point.xyz, answerXyz) <= NEAR_TOLERANCES * tolerance) near += point.p
   }
-  const paintedMass = 1 - painted.floor
   return {
     best,
     spot,
     miss: greatCircleDistance(spot, answer),
-    nearShare: paintedMass > 0 ? near / paintedMass : 0
+    nearShare: near
   }
 }
 

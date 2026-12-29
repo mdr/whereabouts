@@ -30,6 +30,6 @@ describe("H3 cells and resolutions", () => {
 
   it("come out of a paint upload checked", () => {
     const cell = latLngToCell(0, 0, h3Resolution(5))
-    expect(decodePaint(encodePaint({ cells: { [cell]: 1 }, floor: 0.05 }))?.cells).toEqual({ [cell]: 1 })
+    expect(decodePaint(encodePaint({ cells: { [cell]: 1 } }))?.cells).toEqual({ [cell]: 1 })
   })
 })

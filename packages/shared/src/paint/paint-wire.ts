@@ -1,6 +1,5 @@
 /**
- * Paint on the wire, in binary: the floor as a float64, then for each cell
- * its 64-bit H3 index (lower and upper uint32) and its intensity (float32),
+ * Paint on the wire, in binary: for each cell its 64-bit H3 index (lower and upper uint32) and its intensity (float32),
  * all little-endian. A third the size of the same paint as JSON, and the
  * cell count follows from the length, so an oversized upload is refused
  * before any of it is read.
@@ -9,7 +8,6 @@ import { cellEntries, cellFromSplitLong, cellToSplitLong, type H3Cell } from "..
 import { PAINT_CELL_BUDGET } from "./compact.ts"
 import type { PaintSubmission } from "../protocol/views.ts"
 
-const HEADER_BYTES = 8
 const CELL_BYTES = 12
 
 /** Far beyond any real brush, so scoring's intensity x area can neither overflow nor underflow into NaN. */
@@ -18,10 +16,9 @@ const MAX_INTENSITY = 1e9
 
 export const encodePaint = (paint: PaintSubmission): Uint8Array => {
   const entries = cellEntries(paint.cells)
-  const view = new DataView(new ArrayBuffer(HEADER_BYTES + entries.length * CELL_BYTES))
-  view.setFloat64(0, paint.floor, true)
+  const view = new DataView(new ArrayBuffer(entries.length * CELL_BYTES))
   entries.forEach(([cell, intensity], i) => {
-    const at = HEADER_BYTES + i * CELL_BYTES
+    const at = i * CELL_BYTES
     const [lower, upper] = cellToSplitLong(cell)
     view.setUint32(at, lower, true)
     view.setUint32(at + 4, upper, true)
@@ -32,20 +29,18 @@ export const encodePaint = (paint: PaintSubmission): Uint8Array => {
 
 /** The paint in these bytes, or undefined unless every cell is real and the whole is within bounds. */
 export const decodePaint = (bytes: Uint8Array): PaintSubmission | undefined => {
-  const count = (bytes.byteLength - HEADER_BYTES) / CELL_BYTES
-  if (!Number.isInteger(count) || count < 0 || count > PAINT_CELL_BUDGET) return undefined
+  const count = bytes.byteLength / CELL_BYTES
+  if (!Number.isInteger(count) || count > PAINT_CELL_BUDGET) return undefined
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const floor = view.getFloat64(0, true)
-  if (!(floor >= 0 && floor <= 1)) return undefined
   const cells: Record<H3Cell, number> = {}
   for (let i = 0; i < count; i++) {
-    const at = HEADER_BYTES + i * CELL_BYTES
+    const at = i * CELL_BYTES
     const cell = cellFromSplitLong(view.getUint32(at, true), view.getUint32(at + 4, true))
     const intensity = view.getFloat32(at + 8, true)
     if (cell === undefined || !(intensity >= MIN_INTENSITY && intensity <= MAX_INTENSITY)) return undefined
     cells[cell] = intensity
   }
-  return { cells, floor }
+  return { cells }
 }
 
 /** Binary paint as text, to travel inside JSON (the reveal). */

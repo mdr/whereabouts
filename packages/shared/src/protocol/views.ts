@@ -19,10 +19,9 @@ import type { AnswerParts } from "../scoring/regions.ts"
 import type { Instant, Km, Points } from "../units.ts"
 import type { GameConfig } from "./config.ts"
 
-/** Sparse paint: H3 cell index -> intensity. Plus the uniform world floor. */
+/** Sparse paint: H3 cell index -> intensity. */
 export interface PaintSubmission {
   cells: Record<H3Cell, number>
-  floor: number
 }
 
 export enum Phase {

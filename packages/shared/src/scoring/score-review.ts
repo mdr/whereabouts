@@ -22,8 +22,6 @@ export enum ReviewCaseType {
   PAIR = "PAIR"
 }
 
-/** The practice default: what the guesses would score with. */
-const REVIEW_FLOOR = 0.05
 /** Changes when the same set number would give different cases, so verdicts on the old ones stay apart. */
 export const REVIEW_VERSION = 7
 
@@ -71,15 +69,14 @@ export const reviewCases = (set: number, catalogue: readonly Question[], outline
 
 /** A guess's score, as practice would give it. */
 export const scoreGuess = (answer: ScoredAnswer, layer: PaintLayer): Pick<ScoringCase, "score" | "parts"> =>
-  scoreAnswer(buildDistribution(layer.toCells(), REVIEW_FLOOR), answer)
+  scoreAnswer(buildDistribution(layer.toCells()), answer)
 
 /** A guess and its score as a scoring case's text, for the export: compacted, as a game would score it. */
 export const guessCase = (question: Question, answer: ScoredAnswer, layer: PaintLayer): Promise<string> => {
   const cells = compactRecord(layer.toRecord())
   return encodeCase({
     question: caseQuestion(question, answer),
-    kernel: ScoringRule.AVERAGE_MISS,
-    floor: REVIEW_FLOOR,
+    rule: ScoringRule.AVERAGE_MISS,
     resolution: finestResolution(cells),
     ...scoreGuess(answer, PaintLayer.fromRecord(cells)),
     cells

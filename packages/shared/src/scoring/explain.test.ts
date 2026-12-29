@@ -15,8 +15,7 @@ const coat = (cells: H3Cell[]): Distribution =>
     cells.map((cell) => {
       const [lat, lon] = cellToLatLng(cell)
       return { lat, lon, intensity: 1, area: cellArea(cell), h3: cell }
-    }),
-    0.05
+    })
   )
 
 describe("explaining a place's score", () => {
@@ -81,7 +80,7 @@ describe("the share of paint near the answer", () => {
   })
 
   it("is none for no paint at all", () => {
-    const nothing = buildDistribution([], 1)
+    const nothing = buildDistribution([])
     expect(explainPoint(nothing, answer, tolerance, 0).nearShare).toBe(0)
   })
 })

@@ -56,7 +56,6 @@ const following = <T>(version: ReadonlySignal<number>, read: () => T): ReadonlyS
   })
 
 export class PaintModel {
-  readonly floor = signal(0.05)
   /** Increments whenever the paint changes (see `changed`); cheap dependency for panels. */
   readonly version = signal(0)
   /**

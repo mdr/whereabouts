@@ -18,22 +18,20 @@ const text = readFileSync(process.argv[2] ?? 0, "utf8")
 const scoringCase = await decodeCase(text)
 const caseQuestion = scoringCase.question
 const layer = PaintLayer.fromRecord(scoringCase.cells)
-const painted = buildDistribution(layer.toCells(), scoringCase.floor)
+const painted = buildDistribution(layer.toCells())
 const fixed = (value: number, places = 1): string => value.toFixed(places)
 
 console.log(
   `${caseQuestion.type} ${caseQuestion.id}: ${caseQuestion.label}${caseQuestion.flag ? ` (flag ${caseQuestion.flag})` : ""}`
 )
-console.log(
-  `answer ${caseQuestion.answer.lat}, ${caseQuestion.answer.lon}; tolerance ${caseQuestion.tolerance} km; floor ${scoringCase.floor}`
-)
+console.log(`answer ${caseQuestion.answer.lat}, ${caseQuestion.answer.lon}; tolerance ${caseQuestion.tolerance} km`)
 console.log(
   `paint: ${layer.size} cells, finest resolution ${scoringCase.resolution}, ${layer
     .resolutionCounts()
     .map(([resolution, count]) => `resolution ${resolution}: ${count}`)
     .join(", ")}`
 )
-console.log(`copied with: ${scoringCase.score} under ${scoringCase.kernel}`, scoringCase.parts)
+console.log(`copied with: ${scoringCase.score} under ${scoringCase.rule ?? "an earlier rule"}`, scoringCase.parts)
 
 if (caseQuestion.type === CaseQuestionType.REGION) {
   const question = questionById(caseQuestion.id)

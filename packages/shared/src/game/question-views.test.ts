@@ -110,7 +110,7 @@ describe("revealOf", () => {
         score: 900,
         guess: {
           type: RoundGuessType.PAINTED,
-          paint: { cells: {}, floor: 0 },
+          paint: { cells: {} },
           parts: { type: AnswerType.POINT, nearness: 900 }
         }
       }

@@ -58,7 +58,7 @@ const cellMiss = (cell: H3Cell, answer: LatLon): number => {
   return miss / total
 }
 
-/** The paint's average miss from a point. The world floor is left out. */
+/** The paint's average miss from a point. */
 const averageMiss = (painted: Distribution, answer: LatLon): number => {
   let miss = 0
   let total = 0

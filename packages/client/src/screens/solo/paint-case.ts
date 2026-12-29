@@ -13,14 +13,12 @@ export const paintCase = (
   question: Question,
   answer: ScoredAnswer
 ): ScoringCase => {
-  const floor = paint.floor.value
   const cells = compactRecord(paint.layer.toRecord())
   return {
     question: caseQuestion(question, answer),
-    kernel: ScoringRule.AVERAGE_MISS,
-    floor,
+    rule: ScoringRule.AVERAGE_MISS,
     resolution: finestResolution(cells),
-    ...scoreAnswer(buildDistribution(PaintLayer.fromRecord(cells).toCells(), floor), answer),
+    ...scoreAnswer(buildDistribution(PaintLayer.fromRecord(cells).toCells()), answer),
     cells
   }
 }

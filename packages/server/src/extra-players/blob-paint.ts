@@ -8,5 +8,5 @@ import type { Km } from "@whereabouts/shared/units"
 export const blobPaint = (tolerance: Km, at: LatLon, radius: Km): PaintSubmission => {
   const layer = new PaintLayer()
   layer.stamp(at, radius, 1, cellSpacing(resolutionForTolerance(tolerance)))
-  return { cells: layer.toRecord(), floor: 0.05 }
+  return { cells: layer.toRecord() }
 }

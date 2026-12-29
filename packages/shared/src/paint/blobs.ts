@@ -3,7 +3,7 @@ import { cellToParent, getResolution, gridDisk, h3Resolution, type H3Cell } from
 import type { PaintLayer } from "./paint.ts"
 
 export interface Blob {
-  /** Fraction of painted mass (excludes the floor). */
+  /** Fraction of painted mass. */
   fraction: number
   cells: number
   centroid: LatLon

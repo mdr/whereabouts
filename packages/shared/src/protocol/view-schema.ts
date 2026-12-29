@@ -19,14 +19,13 @@ import {
 } from "../ids.ts"
 import { HintAxisSchema } from "../hints.ts"
 import { Role, YouRoleType } from "../roles.ts"
-import { KernelIdSchema } from "../scoring/scoring.ts"
 import { H3CellSchema } from "../h3.ts"
 import { MapDetailSchema, MixSchema } from "./config.ts"
 import { Phase, PictureType, RoundGuessType } from "./views.ts"
 import { AnswerType, ClueType, FeatureType, QuestionType, Surface } from "../questions.ts"
 import { DegreesSchema, InstantSchema, KmSchema, MsSchema, PointsSchema } from "../units.ts"
 
-const PaintSchema = z.strictObject({ cells: z.record(H3CellSchema, z.number()), floor: z.number() })
+const PaintSchema = z.strictObject({ cells: z.record(H3CellSchema, z.number()) })
 
 const LatLonSchema = z.strictObject({ lat: DegreesSchema, lon: DegreesSchema })
 
@@ -153,7 +152,6 @@ const ViewShape = {
     roundLength: MsSchema.optional(),
     mix: MixSchema,
     mapDetail: MapDetailSchema,
-    kernelId: KernelIdSchema,
     hints: z.number().int().optional(),
     speedBonus: z.boolean()
   }),

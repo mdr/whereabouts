@@ -31,7 +31,7 @@ const fillAndScore = (code: string, finestResolution?: number): { score: number;
   const cells = countryFill(shape, h3Resolution(resolution))
   const layer = new PaintLayer()
   layer.addCoat(cells, FILL_DENSITY)
-  const painted = buildDistribution(layer.toCells(), 0.05)
+  const painted = buildDistribution(layer.toCells())
   return { score: scoreAnswer(painted, a).score, cells }
 }
 

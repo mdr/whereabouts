@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 import { MapDetail, mixOf, type GameConfig } from "@whereabouts/shared/protocol/config"
 import { QuestionType } from "@whereabouts/shared/questions"
-import { KernelId } from "@whereabouts/shared/scoring/scoring"
 import { changedSetup, setupTiles, SetupTileType } from "./setup-tiles"
 
 const config = (overrides: Partial<GameConfig> = {}): GameConfig => ({
@@ -9,7 +8,6 @@ const config = (overrides: Partial<GameConfig> = {}): GameConfig => ({
   roundLength: 60_000,
   hints: 1,
   mapDetail: MapDetail.MINIMAL,
-  kernelId: KernelId.SINGLE,
   speedBonus: false,
   ...overrides
 })

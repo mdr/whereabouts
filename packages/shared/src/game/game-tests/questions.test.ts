@@ -62,7 +62,7 @@ describe("the question mix", () => {
       const tolerance = answerScale(viewIn(viewOf(game, tokA, now), Phase.GUESSING).round.question.answer)
       const layer = new PaintLayer()
       layer.stamp({ lat: 10, lon: 10 }, tolerance, 1)
-      game.setPaint(tokA, { cells: layer.toRecord(), floor: 0.05 })
+      game.setPaint(tokA, { cells: layer.toRecord() })
       game.lock(tokB, now)
       check()
       now += 60_000 + ROUND_GRACE
@@ -82,7 +82,7 @@ describe("the question mix", () => {
     expect(JSON.stringify(viewIn(viewOf(game, tokA, T0), Phase.GUESSING).round)).not.toContain("[[")
     const resolution = resolutionForTolerance(answerScale(question.answer))
     const cells = Object.fromEntries(regionCells(areaOf(germany), resolution).map((cell) => [cell, 1]))
-    expect(game.setPaint(tokA, { cells, floor: 0.05 }).ok).toBe(true)
+    expect(game.setPaint(tokA, { cells }).ok).toBe(true)
     game.tick(T0 + 60_000 + ROUND_GRACE)
     const reveal = viewIn(viewOf(game, tokB, T0 + 60_000), Phase.REVEAL).reveal
     expect(outlineOf(reveal.question)).toBe("germany-region")
@@ -109,7 +109,7 @@ describe("the question mix", () => {
     if (monaco.answer.type !== AnswerType.POINT) throw new Error("Monaco is asked as a point")
     const { at } = monaco.answer
     const cell = latLngToCell(at.lat, at.lon, scoringResolution({ type: AnswerType.POINT }))
-    expect(game.setPaint(tokA, { cells: { [cell]: 1 }, floor: 0.05 }).ok).toBe(true)
+    expect(game.setPaint(tokA, { cells: { [cell]: 1 } }).ok).toBe(true)
     game.tick(T0 + 60_000 + ROUND_GRACE)
     const reveal = viewIn(viewOf(game, tokB, T0 + 60_000), Phase.REVEAL).reveal
     expect(reveal.label).toBe("Monaco")

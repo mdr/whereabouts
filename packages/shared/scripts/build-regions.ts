@@ -13,8 +13,8 @@
 // MIN_PART_KM2 chained to it within CHAIN_KM, and every smaller island within
 // CHAIN_KM of those (so Sicily, Crete and the Aegean stay; the Canaries and
 // Svalbard go), except the PAINTED_WHOLE, which keep all their land. The
-// tolerance is a fifth of the country's equivalent radius, sqrt(area / pi):
-// the scale the region kernel was calibrated at. Outlines are simplified to
+// tolerance is a fifth of the country's equivalent radius, sqrt(area / pi).
+// Outlines are simplified to
 // about SIMPLIFY_DEG (Douglas-Peucker), far finer than any tolerance, and
 // rounded to match. A smaller country is painted too when spread over islands
 // or long (spreadLand); the rest are asked as a point, as is a country whose land the scoring cells mostly

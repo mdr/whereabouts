@@ -8,7 +8,7 @@ import { PASS_SCORE, buildDistribution, type Distribution } from "./scoring.ts"
 const paris: LatLon = { lat: 48.86, lon: 2.35 }
 const north = (km: Km): LatLon => ({ lat: paris.lat + km / 111.2, lon: paris.lon })
 
-const shares = (parts: [H3Cell[], number][], floor = 0): Distribution =>
+const shares = (parts: [H3Cell[], number][]): Distribution =>
   buildDistribution(
     parts.flatMap(([cells, share]) => {
       const total = cells.reduce((sum, cell) => sum + cellArea(cell), 0)
@@ -16,8 +16,7 @@ const shares = (parts: [H3Cell[], number][], floor = 0): Distribution =>
         const [lat, lon] = cellToLatLng(cell)
         return { lat, lon, intensity: share / total, area: cellArea(cell), h3: cell }
       })
-    }),
-    floor
+    })
   )
 const dot = ({ lat, lon }: LatLon): H3Cell[] => [latLngToCell(lat, lon, h3Resolution(6))]
 const dotScore = (km: Km): Points => scorePoint(shares([[dot(north(km)), 1]]), paris)
@@ -61,10 +60,6 @@ describe("scoring a point", () => {
       scorePoint(shares([[gridDisk(latLngToCell(paris.lat, paris.lon, h3Resolution(resolution)), rings), 1]]), paris)
     // A cell, and the same area to within a few percent in cells a step finer.
     expect(Math.abs(blob(3, 0) - blob(4, 1))).toBeLessThan(15)
-  })
-
-  it("leaves the world floor out", () => {
-    expect(scorePoint(shares([[dot(paris), 1]], 0.05), paris)).toBeGreaterThan(995)
   })
 
   it("scores paint over the whole world below a pass", () => {

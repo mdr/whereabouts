@@ -2,9 +2,8 @@
 
 A geography game where you answer by **painting how sure you are** on a
 world map instead of dropping a pin: a tight spot when you know, a wider
-spread to hedge. The scoring is a proper scoring rule, so painting your
-honest belief scores best, and a confident guess a little off still earns
-partial credit.
+spread or a second spot to hedge. The nearer your paint is to the answer, the
+better it scores, and a guess a little off still earns most of the marks.
 
 Play at https://whereabouts-game.fly.dev: host a game and share its
 four-letter code (up to 24 players and 24 spectators), or practise solo. On
@@ -106,7 +105,6 @@ supports, including whether page elements can show inside a session.
 Outside passthrough the headset shows the moon, to the globe's scale, mapped with NASA's Lunar Reconnaissance Orbiter colour map (credit: NASA's Scientific Visualization Studio, [SVS 4720](https://svs.gsfc.nasa.gov/4720), public domain).
 
 Server environment overrides for playtesting: `ROUNDS`, `ROUND_MS`,
-`KERNEL` (`SINGLE`, `MULTI_EQUAL` or `MULTI_WEIGHTED`; the server refuses to start on anything else),
 `PORT`, `STATIC_DIR`, and `CONNECTIONS_PER_ADDRESS` for browser tests, which all
 reach the server from one address.
 
@@ -243,7 +241,7 @@ changes: [docs/code-map.md](docs/code-map.md)):
   15). The kinds are landmarks (photos), place names (cities and capitals),
   countries (by name) and flags (by flag): the same 194 countries with the
   same answer either way, painted whole or, for a small country, asked as a
-  point (see docs/country-scoring.md), islands, lakes and seas,
+  point (see docs/scoring.md), islands, lakes and seas,
   and US states (painted whole like countries). A flag round's reveal
   shows the flag of the country under the pointer (tapped, on a phone), and
   under each player the country most of their paint was in ("Peru 62%",
@@ -263,7 +261,7 @@ changes: [docs/code-map.md](docs/code-map.md)):
   about ten of the answer's distance scales wide (1,500 km for a point), with
   the answer away from its edges. A band
   narrows one direction only (painting a whole band right round the world
-  scores about 525, against 250 for a pass), so knowing where along it to
+  scores less than a pass), so knowing where along it to
   look still counts. One per round at most, so two bands never box the
   answer in; the band is the same for everyone that round, private while
   guessing, and the reveal marks who used one. Practice hints are unlimited.
@@ -279,10 +277,10 @@ changes: [docs/code-map.md](docs/code-map.md)):
 - Rounds default to 60 seconds. Whatever is painted at the deadline is the guess;
   "Done" freezes it early, and the round ends as soon as every active
   player is done. With nothing painted the button reads "Pass": it scores a
-  fixed 250, the same as a blank at the deadline, and stops the round
-  waiting on you. That is half what a uniform wash over the whole world
-  earns (about 500), so even the vaguest honest guess beats passing, but
-  well above a confident guess in the wrong place (near 0). Once done, the button
+  fixed 200, the same as a blank at the deadline, and stops the round
+  waiting on you. Paint anywhere near the right part of the world usually
+  beats it; paint over most of the world, or a confident guess on the wrong
+  continent, does not. Once done, the button
   becomes "Keep editing", which takes Done back while the round is still
   running.
 - Sounds, behind one per-device switch that starts on (a speaker button in
@@ -398,41 +396,22 @@ changes: [docs/code-map.md](docs/code-map.md)):
   quarter of its tolerance, and fine enough to give it at least 200 cells, as a scattered place's tolerance comes from its total land.
   Finer paint is merged into it first, so games,
   practice, the score review and the scripts score it alike.
-- **World floor** spreads a chosen share of the mass evenly over the whole
-  planet. Its kernel integrals have a closed form, so it costs no cells.
-- **Scoring** (`src/scoring/scoring.ts`) is the Gaussian-kernel proper scoring rule
-  from the design note: `score = 500 (1 + 2A - B)` with
-  `k(a,b) = 2^-(d/r)^2`, `d` the chord distance on the Earth sphere and `r`
-  the answer's distance scale (below, its tolerance).
-  Games and practice both use a mixture of that Gaussian at `r`, `4r` and
-  `16r` with equal weights (`DEFAULT_KERNEL`), so a confident guess a few
-  tolerances off still earns partial credit (818 at one tolerance, 631 at
-  two, 486 at four, against 500, 63 and 0 for the single Gaussian).
-  Each painted cell is treated as a Gaussian patch with the hexagon's second
-  moment rather than a point mass, so a coarse cell scores like the fine cells
-  it stands for: the kernel between two Gaussian patches is another Gaussian
-  with a wider width and smaller amplitude. For `A`, cells much larger than
-  the tolerance and near the answer are split into children first, since a
-  narrow kernel can tell a peaked patch from a flat hexagon. `B` keeps the
-  patch form; in the regime where a cell is a few times the tolerance it runs
-  about 10% high, worth roughly 15 points, the price of not refining pairs.
-  `B` is summed only over pairs within four kernel widths, using a 3D grid hash.
+- **Scoring** (`src/scoring/average-miss.ts`; the reasons and how to change it
+  are in [docs/scoring.md](docs/scoring.md)): each bit of paint misses the
+  answer by `d / (d + 500 km)`, and a guess scores
+  `1000 (1 - (average miss) ^ 1.5)`. For a point answer paint counts by its
+  strength squared, so thin paint over a wide area doesn't outweigh a strong
+  centre.
 - **Colour theme**: "dark ops", a near-black ocean and slate land with paint
   glowing from teal to white and an amber answer marker. The theme recolours
   the basemap layers in place; two playtested alternatives (viridis, paper
   map) remain in `src/map/themes.ts` for reference.
-- **Kernel options**: the single Gaussian of the design note and a
-  0.5/0.3/0.2 mixture remain in `KERNELS`, for `scripts/score-case.ts` to
-  compare and the server's `KERNEL`; practice always scores as games do. A
-  positive mixture of Gaussians is still a valid kernel, so the rule stays
-  proper and bounded. Coarse components aggregate the paint onto a grid an
-  eighth of their width before the pair sum.
 - **Reveal** shows the answer as a single dot, and the score.
   Country borders and place names are switched on for the reveal and off
   again for the next round, since they are hints while guessing.
-  In dev mode it also shows `A` and `B` and a live "score if the answer were
+  In dev mode it also shows a live "score if the answer were
   here" readout on hover.
-- **Countries** (design notes and the decisions behind the scoring: [docs/country-scoring.md](docs/country-scoring.md)): in practice, the Practise panel on the front page
+- **Countries** (design notes and the decisions behind the scoring: [docs/scoring.md](docs/scoring.md)): in practice, the Practise panel on the front page
   chooses any of the question types; in a game, the host's mix sets how many
   rounds of each. The server holds `outlines.json` and scores country
   rounds with `scoreArea`, each guess as it is locked in; a round
@@ -454,27 +433,15 @@ changes: [docs/code-map.md](docs/code-map.md)):
   disputed areas) cut out of its outline; paint there is left out of the
   score, and the reveal shows it greyed. The United States is painted
   all of it, Alaska and Hawaii too. The outlines load on demand, in their own
-  chunk. Scoring (`scoreArea`) is `0.4 x shape + 0.6 x nearness`, a sum like
-  the point rule's mixture of kernels, so credit for covering the country and
-  for being near it add up:
-  - **shape** compares the paint with the country cell by cell on its scoring
-    grid, `1000 - 500 (sum (p - q)^2 / a / sum q^2 / a + 2 m^2)`
-    with p and q the paint's and the country's mass in each of the country's
-    cells of area a, and m the paint's mass off the country. Off the country
-    only the amount counts, not where it is: that is nearness's business.
-  - **nearness** gives paint on the country 1000, and the rest less the
-    further it is from the country's border, by one rule in km for every
-    country (`border.ts`), so a miss costs the same whatever the country's
-    size.
-
-  Paint density is not capped: how heavily each candidate is painted is how
-  a player hedges.
+  chunk. Scoring (`scoreArea`) is the same rule as for a
+  point, with distances from the country's border and paint anywhere on the
+  country missing by nothing; leaving some of it unpainted then takes off up
+  to half.
 
   The reveal outlines the country and frames it with the paint, and shows
   how much of the country was covered and how much of the paint was on it
-  (explanation only; neither feeds the score). The goals, calibration,
-  decisions and known limits are in
-  [docs/country-scoring.md](docs/country-scoring.md).
+  (how much was covered feeds the score). The decisions and known limits are in
+  [docs/scoring.md](docs/scoring.md).
 
 ## Controls
 
@@ -557,10 +524,10 @@ tool instead of Paint.
 
 Add `?dev` to the URL (`http://localhost:5173/?dev#/solo`, or `#/solo?dev`)
 for a right-hand drawer with the playtest tools: live score and the true
-answer while painting (for a country: its shape and nearness scores and how
-much of the paint is on and off it), A and B, score-if-here on hover, the paint distribution by blob, H3 resolution
-and cell count, brush strength and world floor sliders, and connection
-diagnostics online. Players never see any of this; strength and floor are
+answer while painting (for a country: its nearness and how
+much of the paint is on and off it), score-if-here on hover, the paint distribution by blob, H3 resolution
+and cell count, a brush strength slider, and connection
+diagnostics online. Players never see any of this; strength is
 fixed for them.
 
 In practice the drawer also collects what scores should be: paint, type what

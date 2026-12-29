@@ -9,7 +9,7 @@ import type { PaintController } from "./paint-controller"
 import { announcePass } from "../round/round"
 
 type UploadGame = Pick<GameService, "status" | "sendPaint" | "lock">
-export type UploadPaint = Pick<PaintController, "layer" | "floor" | "version">
+export type UploadPaint = Pick<PaintController, "layer" | "version">
 
 /**
  * Keeps the server's copy of your paint current while you can paint, and
@@ -35,11 +35,10 @@ export const usePaintUpload = (
     const { paintUploads } = window.testHooks
     paintUploads.attempted++
     if (game.status.peek().type === ConnectionStatus.CONNECTED) paintUploads.sent++
-    game.sendPaint({ cells: compactRecord(paint.layer.toRecord()), floor: paint.floor.peek() })
+    game.sendPaint({ cells: compactRecord(paint.layer.toRecord()) })
   }
 
   const version = paint.version.value
-  const floor = paint.floor.value
   useEffect(() => {
     if (!editing) return
     if (sendTimer.current) clearTimeout(sendTimer.current)
@@ -48,7 +47,7 @@ export const usePaintUpload = (
       if (sendTimer.current) clearTimeout(sendTimer.current)
     }
     // oxlint-disable-next-line react/exhaustive-deps -- sendNow is new every render: these run on their own keys, not on each render.
-  }, [version, floor, editing])
+  }, [version, editing])
 
   useEffect(() => {
     if (timeUp && guessing && role.type === YouRoleType.PLAYING && !locked) sendNow()

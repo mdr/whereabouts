@@ -45,11 +45,11 @@ describe("protocol", () => {
     await alice.wire.expectError("invalid paint")
 
     const tooMany = gridDisk(latLngToCell(0, 0, h3Resolution(7)), 45).slice(0, PAINT_CELL_BUDGET + 1)
-    alice.wire.sendPaint({ cells: Object.fromEntries(tooMany.map((cell) => [cell, 1])), floor: 0 })
+    alice.wire.sendPaint({ cells: Object.fromEntries(tooMany.map((cell) => [cell, 1])) })
     await alice.wire.expectError("invalid paint")
 
     // Not a cell: scoring it would throw.
-    const notACell = encodePaint({ cells: { [latLngToCell(0, 0, h3Resolution(5))]: 1 }, floor: 0 })
+    const notACell = encodePaint({ cells: { [latLngToCell(0, 0, h3Resolution(5))]: 1 } })
     notACell.fill(0xff, 8, 16)
     alice.wire.sendRaw(ClientTopic.PAINT, notACell)
     await alice.wire.expectError("invalid paint")

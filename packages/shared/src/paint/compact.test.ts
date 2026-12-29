@@ -72,12 +72,13 @@ describe("compactRecord", () => {
   })
 
   it("scores almost identically before and after compaction", async () => {
-    const { buildDistribution, scoreDistribution } = await import("../scoring/scoring.ts")
+    const { buildDistribution } = await import("../scoring/scoring.ts")
+    const { scorePoint } = await import("../scoring/average-miss.ts")
     const layer = PaintLayer.fromRecord(fineDisc(7, 15))
     const answer = { lat: 51.6, lon: 0.2 }
-    const full = scoreDistribution(buildDistribution(layer.toCells(), 0.05), answer, 3)
+    const full = scorePoint(buildDistribution(layer.toCells()), answer)
     const compact = PaintLayer.fromRecord(compactRecord(layer.toRecord(), 500))
-    const small = scoreDistribution(buildDistribution(compact.toCells(), 0.05), answer, 3)
-    expect(Math.abs(full.score - small.score)).toBeLessThan(15)
+    const small = scorePoint(buildDistribution(compact.toCells()), answer)
+    expect(Math.abs(full - small)).toBeLessThan(15)
   })
 })

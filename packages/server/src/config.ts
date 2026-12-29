@@ -1,5 +1,4 @@
 /** Server settings from the environment, kept pure so they can be tested. */
-import { KernelIdSchema, type KernelId } from "@whereabouts/shared/scoring/scoring"
 import { evenMix, type GameConfig } from "@whereabouts/shared/protocol/config"
 import { DEV_BUILD } from "@whereabouts/shared/protocol/ticket"
 import type { AddressLimits } from "./address-limiter.ts"
@@ -28,7 +27,6 @@ export const configFromEnv = (env: Record<string, string | undefined>, defaultSt
   const roundLength = positiveInt(env["ROUND_MS"])
   if (rounds !== undefined) game.mix = evenMix(rounds)
   if (roundLength !== undefined) game.roundLength = roundLength
-  if (env["KERNEL"]) game.kernelId = kernelId(env["KERNEL"])
   // Browser tests reach the server through Vite's proxy, all from one address.
   const perAddress = positiveInt(env["CONNECTIONS_PER_ADDRESS"])
   return {
@@ -43,14 +41,6 @@ export const configFromEnv = (env: Record<string, string | undefined>, defaultSt
     logLevel: env["LOG_LEVEL"] || "info",
     build: env["WHEREABOUTS_BUILD"] || DEV_BUILD
   }
-}
-
-/** A typo here would otherwise score every game with the default kernel unnoticed. */
-const kernelId = (name: string): KernelId => {
-  // Also the old names, written in lower case with hyphens.
-  const parsed = KernelIdSchema.safeParse(name.toUpperCase().replaceAll("-", "_"))
-  if (!parsed.success) throw new Error(`KERNEL must be one of ${KernelIdSchema.options.join(", ")}, not "${name}"`)
-  return parsed.data
 }
 
 const positiveInt = (text: string | undefined): number | undefined => {

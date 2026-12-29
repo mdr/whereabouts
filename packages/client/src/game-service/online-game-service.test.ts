@@ -334,7 +334,7 @@ describe("OnlineGameService view", () => {
   })
 
   it("hands back your paint while guessing, but not paint from before a reconnect", () => {
-    const paint = { cells: { "85283473fffffff": 1 }, floor: 0.05 }
+    const paint = { cells: { "85283473fffffff": 1 } }
     const { conn, client } = connected()
     client.open()
     client.emit(ServerTopic.PAINT, encodePaint(paint))
@@ -371,11 +371,11 @@ describe("OnlineGameService view", () => {
   it("sends only while connected", () => {
     const { conn, client } = connected()
     conn.lock()
-    conn.sendPaint({ cells: {}, floor: 0 })
+    conn.sendPaint({ cells: {} })
     expect(client.sent).toEqual([])
     client.open()
     conn.lock()
-    conn.sendPaint({ cells: {}, floor: 0 })
+    conn.sendPaint({ cells: {} })
     expect(client.sent).toEqual([ClientTopic.LOCK, ClientTopic.PAINT])
   })
 

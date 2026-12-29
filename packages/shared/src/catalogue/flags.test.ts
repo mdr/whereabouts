@@ -1,11 +1,11 @@
-import { POINT_SCALE } from "../questions.ts"
 import { scoringResolution } from "../scoring/scoring-grid.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { insidePolygon } from "../geo.ts"
 import { cellArea, cellToLatLng, gridDisk, latLngToCell } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 import { CATALOGUE, isFlagQuestion, outlinesFrom } from "./catalogue.ts"
-import { buildDistribution, scoreDistribution, type Distribution } from "../scoring/scoring.ts"
+import { scorePoint } from "../scoring/average-miss.ts"
+import { buildDistribution, type Distribution } from "../scoring/scoring.ts"
 import {
   AnswerType,
   FLAG_AREA_PROMPT,
@@ -76,11 +76,10 @@ describe("flag questions", () => {
           gridDisk(latLngToCell(lat, lon, resolution), 2).map((cell) => {
             const [cellLat, cellLon] = cellToLatLng(cell)
             return { lat: cellLat, lon: cellLon, intensity: 1, area: cellArea(cell), h3: cell }
-          }),
-          0.05
+          })
         )
-      expect(scoreDistribution(blob(lat, at.lon), at, POINT_SCALE).score, code).toBeGreaterThan(900)
-      expect(scoreDistribution(blob(-lat, at.lon + 180), at, POINT_SCALE).score, code).toBeLessThan(320)
+      expect(scorePoint(blob(lat, at.lon), at), code).toBeGreaterThan(900)
+      expect(scorePoint(blob(-lat, at.lon + 180), at), code).toBeLessThan(320)
     }
   })
 })

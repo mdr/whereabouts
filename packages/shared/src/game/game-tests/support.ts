@@ -78,19 +78,15 @@ export const tokW = tok("W")
 export const tokW1 = tok("W1")
 export const tokZ = tok("Z")
 
-export const paintAt = (
-  question: Question,
-  lat: number,
-  lon: number
-): { cells: Record<H3Cell, number>; floor: number } => {
+export const paintAt = (question: Question, lat: number, lon: number): { cells: Record<H3Cell, number> } => {
   const layer = new PaintLayer()
   const tolerance = answerScale(question.answer)
   layer.stamp({ lat, lon }, tolerance / 2, 1, cellSpacing(resolutionForTolerance(tolerance)))
-  return { cells: layer.toRecord(), floor: 0.05 }
+  return { cells: layer.toRecord() }
 }
 
 /** Paint on a place's answer. */
-export const paintOn = (question: PlaceQuestion): { cells: Record<H3Cell, number>; floor: number } =>
+export const paintOn = (question: PlaceQuestion): { cells: Record<H3Cell, number> } =>
   paintAt(question, question.answer.at.lat, question.answer.at.lon)
 
 /** The three test places and no outlines. */

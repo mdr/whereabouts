@@ -1,7 +1,6 @@
 import { z } from "zod"
 import { MAX_HINTS } from "../hints.ts"
 import { QUESTION_TYPES, QuestionType } from "../questions.ts"
-import type { KernelId } from "../scoring/scoring.ts"
 import type { Ms } from "../units.ts"
 
 /** Round lengths the host may pick. */
@@ -98,7 +97,6 @@ export interface GameConfig {
   mix: QuestionMix
   /** How much of the map shows while guessing (one of MAP_DETAILS). */
   mapDetail: MapDetail
-  kernelId: KernelId
   /** Hints each player may use in the game, one per round at most; undefined for no limit. */
   hints?: number
   /** Whether a quick lock-in multiplies the round's score (see speed.ts). */

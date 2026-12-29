@@ -10,11 +10,8 @@ import { JOINED_LATE, SPECTATING, makeGuessingView, makePlaying } from "../test-
 
 const CELL = "85283473fffffff"
 
-const makePaint = (
-  cells: Record<string, number> = { [CELL]: 1 }
-): { layer: PaintLayer; floor: Signal<number>; version: Signal<number> } => ({
+const makePaint = (cells: Record<string, number> = { [CELL]: 1 }): { layer: PaintLayer; version: Signal<number> } => ({
   layer: PaintLayer.fromRecord(cells),
-  floor: signal(0.05),
   version: signal(0)
 })
 
@@ -78,21 +75,14 @@ describe("usePaintUpload", () => {
     expect(game.sendPaint).not.toHaveBeenCalled()
     wait(100)
     expect(game.sendPaint).toHaveBeenCalledTimes(1)
-    expect(game.sendPaint).toHaveBeenCalledWith({ cells: { [CELL]: 1 }, floor: 0.05 })
-  })
-
-  it("uploads a change of floor too", () => {
-    const { game, paint, settle } = setup()
-    run(() => (paint.floor.value = 0.2))
-    settle()
-    expect(game.sendPaint).toHaveBeenCalledWith(expect.objectContaining({ floor: 0.2 }))
+    expect(game.sendPaint).toHaveBeenCalledWith({ cells: { [CELL]: 1 } })
   })
 
   it("uploads an empty map, taking back earlier paint", () => {
     const { game, edit, settle } = setup({ paint: makePaint({}) })
     edit()
     settle()
-    expect(game.sendPaint).toHaveBeenCalledWith({ cells: {}, floor: 0.05 })
+    expect(game.sendPaint).toHaveBeenCalledWith({ cells: {} })
   })
 
   it("uploads at once when time is up, and nothing after", () => {

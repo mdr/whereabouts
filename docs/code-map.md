@@ -21,7 +21,7 @@ No I/O; the same code runs in the browser and on the server.
 | `src/scoring/round-scoring.ts`                                                             | `scoreRound`: one player's round scored, with its parts and the facts the awards read                                                                      |
 | `src/game/round-picking.ts`                                                                | `pickRounds`: a game's questions from the catalogue, by mix, map detail and seed                                                                           |
 | `src/paint/paint.ts`, `src/paint/paint-wire.ts`                                            | The H3 paint layer, and its binary encoding                                                                                                                |
-| `src/scoring/scoring.ts`, `src/scoring/regions.ts`                                         | The point rule, and the area rule (`scoreAnswer` picks)                                                                                                    |
+| `src/scoring/average-miss.ts`, `strength.ts`, `regions.ts`                                 | The scoring rule, for points and for places painted whole (docs/scoring.md)                                                                                |
 | `src/hints.ts`, `src/awards/awards.ts`, `src/scoring/explain.ts`                           | Hint bands, end-of-game awards, a score in words                                                                                                           |
 | `src/catalogue/facts.ts`, `src/catalogue/photos.ts`                                        | Reveal facts and photos, by place                                                                                                                          |
 | `src/scoring/score-review.ts`, `review-painting.ts`, `score-verdict.ts`, `scoring-case.ts` | The playtesters' score review, and copied scoring cases                                                                                                    |
@@ -32,7 +32,7 @@ No I/O; the same code runs in the browser and on the server.
 | Module                        | What it holds                                                                                                                                                        |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/rooms.ts`                | `GameRoom`: one Rivalis room per `Game`; binds each `ClientMessageSchemas` topic to a handler; `game-auth.ts` turns tickets into rooms, `inbound.ts` parses messages |
-| `src/app.ts`, `src/config.ts` | Fastify, static client, environment settings (`ROUND_MS`, `KERNEL`…)                                                                                                 |
+| `src/app.ts`, `src/config.ts` | Fastify, static client, environment settings (`ROUND_MS`…)                                                                                                           |
 
 ## Client (`packages/client`)
 

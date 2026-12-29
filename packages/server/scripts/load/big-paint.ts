@@ -17,7 +17,7 @@ export const budgetPlan = (seed: number, paintMs: number): PaintPlan => {
   const lon = -170 + ((seed * 71) % 340)
   const centre = latLngToCell(lat, lon, h3Resolution(6))
   const cells = Object.fromEntries(gridDisk(centre, RINGS).map((cell, i) => [cell, 0.2 + ((i * 7919) % 800) / 1000]))
-  const bytes = encodePaint({ cells, floor: 0.05 })
+  const bytes = encodePaint({ cells })
   const uploads = Array.from({ length: Math.floor(paintMs / UPLOAD_INTERVAL_MS) }, (_, i) => ({
     atMs: i * UPLOAD_INTERVAL_MS,
     bytes,

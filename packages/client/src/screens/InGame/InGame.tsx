@@ -69,7 +69,6 @@ export const InGame = ({ view }: { view: InPlayGameView }) => {
       const saved = view.phase === Phase.GUESSING ? view.you.paint : undefined
       if (saved) {
         paint.restore(saved.cells)
-        paint.floor.value = saved.floor
       }
       // Paint in your own colour, the same one others see at the reveal.
       paint.showOwn(ownColour(view.you))

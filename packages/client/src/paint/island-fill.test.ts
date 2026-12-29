@@ -26,7 +26,7 @@ const scoreFilledAt = (label: string, point: LatLon): number => {
   const answer = scoredAnswer(island(label).answer, outlines)
   const layer = new PaintLayer()
   layer.addCoat(filler.targetAt(point)!.cells(), FILL_DENSITY)
-  return scoreAnswer(buildDistribution(layer.toCells(), 0.05), answer).score
+  return scoreAnswer(buildDistribution(layer.toCells()), answer).score
 }
 
 describe("IslandFiller", () => {

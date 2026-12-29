@@ -154,7 +154,7 @@ export class TestPlayer {
     if (area.type !== AnswerType.AREA) throw new Error("the question does not ask for an area")
     const resolution = scoringResolution(area)
     const cells = compactRecord(Object.fromEntries(regionCells(area, resolution).map((cell) => [cell, 1])))
-    return this.paint({ cells, floor: 0.05 })
+    return this.paint({ cells })
   }
 
   async lockIn(): Promise<void> {

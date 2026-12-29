@@ -167,7 +167,7 @@ describe("round loop", () => {
     const question = currentQuestion(game, tokA, T0)
     // Alice painted, then erased it all: the empty upload replaces her paint.
     game.setPaint(tokA, paintOn(question))
-    game.setPaint(tokA, { cells: {}, floor: 0.05 })
+    game.setPaint(tokA, { cells: {} })
     // Bob's last stroke, sent at zero, lands within the grace period.
     expect(game.tick(T0 + 60_000)).toBe(false)
     game.setPaint(tokB, paintOn(question))

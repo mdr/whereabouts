@@ -83,7 +83,7 @@ const upload = (cells: Record<string, number>, atMs: number): Upload => {
   const compacted = compactRecord(cells)
   return {
     atMs,
-    bytes: encodePaint({ cells: compacted, floor: 0.05 }),
+    bytes: encodePaint({ cells: compacted }),
     cells: Object.keys(compacted).length
   }
 }

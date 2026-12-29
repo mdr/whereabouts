@@ -14,7 +14,6 @@ import { flagCode, questionId, type FlagCode, type QuestionId } from "../ids.ts"
 import { AnswerType } from "../questions.ts"
 import type { Km, Points } from "../units.ts"
 import type { AnswerParts } from "./regions.ts"
-import type { KernelId } from "./scoring.ts"
 
 export enum CaseQuestionType {
   PHOTO = "PHOTO",
@@ -22,14 +21,8 @@ export enum CaseQuestionType {
   REGION = "REGION"
 }
 
-/** What cases are scored with now, points and areas alike. */
 export enum ScoringRule {
   AVERAGE_MISS = "AVERAGE_MISS"
-}
-
-/** What area answers were scored with before, as points were with a kernel. */
-enum RegionKernel {
-  REGION = "REGION"
 }
 
 export interface CaseQuestion {
@@ -44,12 +37,12 @@ export interface CaseQuestion {
 
 export interface ScoringCase {
   question: CaseQuestion
-  kernel: ScoringRule | KernelId | RegionKernel
-  floor: number
+  /** Undefined for a case scored by an earlier rule. */
+  rule: ScoringRule | undefined
   /** The finest resolution in the paint. */
   resolution: number
   score: Points
-  /** Undefined for a case scored by an earlier rule. */
+  /** Undefined when the rule is. */
   parts: AnswerParts | undefined
   /** H3 index -> intensity. */
   cells: Record<string, number>
@@ -82,7 +75,7 @@ export const encodeCase = async (scoringCase: ScoringCase): Promise<string> => {
     MAGIC,
     `question: ${question.type} ${question.id} ${JSON.stringify(question.label)}${question.flag ? ` flag=${question.flag}` : ""}`,
     `answer: ${round(question.answer.lat, 5)} ${round(question.answer.lon, 5)} tolerance=${round(question.tolerance, 3)}km`,
-    `kernel: ${scoringCase.kernel} floor=${round(scoringCase.floor, 4)}`,
+    `rule: ${scoringCase.rule}`,
     `score: ${round(scoringCase.score, 1)}${parts}`,
     `paint: resolution=${scoringCase.resolution} cells=${entries.length} max=${max}`,
     ...(payload.match(new RegExp(`.{1,${LINE_WIDTH}}`, "g")) ?? []),
@@ -108,19 +101,19 @@ export const decodeCase = async (text: string): Promise<ScoringCase> => {
     return match[1]!
   }
 
-  // Cases copied before the enums wrote these words in lower case, and kernels with hyphens.
+  // Cases copied before the enums wrote the question's type in lower case.
   const questionMatch = /^(PHOTO|TEXT|REGION) (\S+) ("(?:[^"\\]|\\.)*")(?: flag=(\S+))?$/.exec(
     field("question").replace(/^\S+/, (word) => word.toUpperCase())
   )
   if (!questionMatch) throw new Error("scoring case has a malformed question line")
   const answer = field("answer").split(/\s+/)
-  const kernel = field("kernel").replace(/^\S+/, (word) => word.toUpperCase().replaceAll("-", "_"))
   const score = field("score")
   const paint = field("paint")
-  const rule = kernel.split(/\s+/)[0] as ScoringCase["kernel"]
+  // Earlier rules wrote a kernel line instead.
+  const rule = lines.includes(`rule: ${ScoringRule.AVERAGE_MISS}`) ? ScoringRule.AVERAGE_MISS : undefined
   const nearness = (): Points => Number(named(score, "nearness"))
   const parts: AnswerParts | undefined =
-    rule !== ScoringRule.AVERAGE_MISS
+    rule === undefined
       ? undefined
       : /\bcoverage=/.test(score)
         ? { type: AnswerType.AREA, nearness: nearness(), coverage: Number(named(score, "coverage")) }
@@ -153,8 +146,7 @@ export const decodeCase = async (text: string): Promise<ScoringCase> => {
       tolerance: parseFloat(named(field("answer"), "tolerance")),
       ...(questionMatch[4] ? { flag: flagCode(questionMatch[4]) } : {})
     },
-    kernel: rule,
-    floor: Number(named(kernel, "floor")),
+    rule,
     resolution: Number(named(paint, "resolution")),
     score: Number(score.split(/\s+/)[0]),
     parts,
