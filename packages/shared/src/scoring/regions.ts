@@ -50,6 +50,7 @@ import { withoutDisputed } from "./disputed.ts"
 import { GridCells } from "./grid-cells.ts"
 import { nearnessOf, scorePoint } from "./average-miss.ts"
 import { offPlaceMiss } from "./border.ts"
+import { weighedByStrength } from "./strength.ts"
 import { PASS_SCORE, type Distribution } from "./scoring.ts"
 
 /** An area answer with its outline, and its disputed land's, as scoring needs it. */
@@ -152,6 +153,10 @@ interface AreaParts {
  */
 export type AnswerParts = PointParts | AreaParts
 
+/** The paint as a question's rule sees it: on the question's grid, and for a point weighed by its strength. */
+export const paintAsScored = (painted: Distribution, answer: ScoredAnswer): Distribution =>
+  onGrid(answer.type === AnswerType.POINT ? weighedByStrength(painted) : painted, answer)
+
 /**
  * A guess's score, by its question's rule; `painted` undefined is a pass.
  * Games, practice and score review all score through here.
@@ -159,17 +164,22 @@ export type AnswerParts = PointParts | AreaParts
 export const scoreAnswer = (
   painted: Distribution | undefined,
   answer: ScoredAnswer
+): { score: Points; parts: AnswerParts } => scoreAsScored(painted && paintAsScored(painted, answer), answer)
+
+/** scoreAnswer, given what paintAsScored made of the paint. */
+export const scoreAsScored = (
+  painted: Distribution | undefined,
+  answer: ScoredAnswer
 ): { score: Points; parts: AnswerParts } => {
   if (!painted || painted.points.length === 0)
     return { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, nearness: PASS_SCORE.score } }
-  const merged = onGrid(painted, answer)
   if (answer.type === AnswerType.AREA) {
-    const counted = countedPaint(merged, answer)
-    if (!counted) return scoreAnswer(undefined, answer)
+    const counted = countedPaint(painted, answer)
+    if (!counted) return scoreAsScored(undefined, answer)
     const { score, nearness, coverage } = scoreArea(counted, answer)
     return { score, parts: { type: AnswerType.AREA, nearness, coverage } }
   }
-  const score = scorePoint(merged, answer.at)
+  const score = scorePoint(painted, answer.at)
   return { score, parts: { type: AnswerType.POINT, nearness: score } }
 }
 

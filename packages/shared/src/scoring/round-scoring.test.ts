@@ -81,7 +81,7 @@ describe("scoreRound", () => {
     if (round.facts.type !== FactsType.POINT) throw new Error("point facts expected")
     const { spread, missCost, miss } = round.facts.point
     expect(round.score).toBeCloseTo(771, 0)
-    expect(spread).toBeCloseTo(15.9, 1)
+    expect(spread).toBeCloseTo(11.4, 1)
     expect(missCost).toBeGreaterThan(210)
     expect(spread + missCost + round.score).toBeCloseTo(1000, 5)
     expect(miss).toBeCloseTo(299, 0)

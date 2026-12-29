@@ -3,6 +3,7 @@
  * 1, by its distance in km, and a guess scores by its average miss. Points
  * and painted places share it; a place's distances are from its border
  * (border.ts), and leaving some of it unpainted costs as well (regions.ts).
+ * For a point, strong paint counts for more than its amount (strength.ts).
  *
  *   miss = d / (d + HALF_MISS)
  *   nearness = 1 - (average miss) ^ CURVE

@@ -376,10 +376,10 @@ describe("scoreAnswer", () => {
 
     const place = pointOf("Paris")
     const point = scorePoint(painted, place.at)
-    expect(scoreAnswer(painted, place)).toEqual({
-      score: point,
-      parts: { type: AnswerType.POINT, nearness: point }
-    })
+    const scored = scoreAnswer(painted, place)
+    // An even coat, so weighing it by strength changes nothing.
+    expect(scored.score).toBeCloseTo(point, 6)
+    expect(scored.parts).toEqual({ type: AnswerType.POINT, nearness: scored.score })
 
     const pass = { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, nearness: PASS_SCORE.score } }
     expect(scoreAnswer(undefined, place)).toEqual(pass)

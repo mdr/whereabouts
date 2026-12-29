@@ -3,8 +3,7 @@ import { useSignal } from "@preact/signals"
 import type { LatLon } from "@whereabouts/shared/geo"
 import { Phase, RoundGuessType, type GameView } from "@whereabouts/shared/protocol/views"
 import { buildDistribution } from "@whereabouts/shared/scoring/scoring"
-import { scoreAnswer, scoredAnswer } from "@whereabouts/shared/scoring/regions"
-import { onGrid } from "@whereabouts/shared/scoring/scoring-grid"
+import { paintAsScored, scoreAsScored, scoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { PracticeGameService } from "../../../game-service/practice-game-service"
 import { useGameService } from "../../../game-service/use-game-service"
 import { paintLayer } from "../../../round/reveal-paint"
@@ -45,11 +44,14 @@ export const PracticeDev = ({ view }: { view: GameView }) => {
   const painted = useMemo(
     () =>
       guess?.type === RoundGuessType.PAINTED && scored
-        ? onGrid(buildDistribution(paintLayer(guess.paint).toCells(), guess.paint.floor), scored)
+        ? paintAsScored(buildDistribution(paintLayer(guess.paint).toCells(), guess.paint.floor), scored)
         : undefined,
     [guess, scored]
   )
-  const rescored = useMemo(() => (guess && scored ? scoreAnswer(painted, scored) : undefined), [guess, scored, painted])
+  const rescored = useMemo(
+    () => (guess && scored ? scoreAsScored(painted, scored) : undefined),
+    [guess, scored, painted]
+  )
 
   if (!question || !scored) return undefined
   return (

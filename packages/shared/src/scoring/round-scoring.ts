@@ -4,8 +4,7 @@ import { explainPoint, isHedge } from "./explain.ts"
 import { PaintLayer } from "../paint/paint.ts"
 import { RoundGuessType, type PaintSubmission, type RoundGuess, type SpeedBonus } from "../protocol/views.ts"
 import { AnswerType, POINT_SCALE } from "../questions.ts"
-import { regionMisfit, scoreAnswer, type ScoredAnswer } from "./regions.ts"
-import { onGrid } from "./scoring-grid.ts"
+import { paintAsScored, regionMisfit, scoreAsScored, type ScoredAnswer } from "./regions.ts"
 import { buildDistribution } from "./scoring.ts"
 import { speedFactor } from "./speed.ts"
 import type { Instant, Ms, Points } from "../units.ts"
@@ -62,8 +61,8 @@ export const scoreRound = (
 ): ScoredRound => {
   const submittedPaint = paint && Object.keys(paint.cells).length > 0 ? paint : undefined
   const cells = submittedPaint ? [...PaintLayer.fromRecord(submittedPaint.cells).toCells()] : []
-  const painted = submittedPaint ? onGrid(buildDistribution(cells, submittedPaint.floor), answer) : undefined
-  const { score: accuracy, parts } = scoreAnswer(painted, answer)
+  const painted = submittedPaint ? paintAsScored(buildDistribution(cells, submittedPaint.floor), answer) : undefined
+  const { score: accuracy, parts } = scoreAsScored(painted, answer)
   const lockedAfter = lockedAt === undefined ? undefined : lockedAt - startedAt
   const timing = { label, lockedAfter, roundLength }
   if (!submittedPaint || !painted)
