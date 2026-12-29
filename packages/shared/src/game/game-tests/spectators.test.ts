@@ -134,7 +134,7 @@ describe("spectators", () => {
     const standing = viewIn(viewOf(game, tokS, T0 + 6 + 60_000), Phase.RESULTS).results.find(
       (result) => result.playerId === sam(game).id
     )!
-    expect(standing.rounds).toEqual([{}, { score: 250 }])
+    expect(standing.rounds).toEqual([{}, { score: 200 }])
   })
 
   it("taking a seat at the reveal means playing from the next round", () => {

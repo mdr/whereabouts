@@ -11,24 +11,18 @@ import {
   type H3Cell
 } from "../h3.ts"
 import type { OutlineId } from "../ids.ts"
-import { POINT_SCALE, type Outline } from "../questions.ts"
+import type { Outline } from "../questions.ts"
 import type { Km } from "../units.ts"
+import { SPLIT_ABOVE, missAt } from "./average-miss.ts"
 
-/** Gaussian widths, weighted equally: the point rule's, so a miss fades alike for both. */
-const WIDTHS: readonly Km[] = [POINT_SCALE, 4 * POINT_SCALE, 16 * POINT_SCALE]
-
-/** The credit for paint this far from the border: 1 at it, falling to 0. The same for every place, whatever its size. */
-export const borderCredit = (distance: Km): number =>
-  WIDTHS.reduce((sum, width) => sum + 2 ** -((distance / width) ** 2), 0) / WIDTHS.length
-
-/** Distances are to points this far apart along the border: close against the narrowest width. */
+/** Distances are to points this far apart along the border. */
 const POINT_SPACING: Km = 20
 
 /** Paint is judged in cells no finer than this, about 26 km along an edge. */
 const FINEST_RESOLUTION = h3Resolution(4)
 
-/** A cell is split while its radius is over this share of its distance, or of the narrowest width if that is further. */
-const SPLIT_ABOVE = 0.25
+/** Distances shorter than this need no finer cells. */
+const NEAR: Km = 40
 
 /**
  * Points along a ring. Its long edges are straight in latitude and longitude
@@ -88,26 +82,25 @@ const distanceTo = (border: Float64Array, [x, y, z]: Xyz): Km => {
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(nearest) / (2 * EARTH_RADIUS)))
 }
 
-const cellCredit = (border: Float64Array, cell: H3Cell): number => {
+const cellMiss = (border: Float64Array, cell: H3Cell): number => {
   const [lat, lon] = cellToLatLng(cell)
   const distance = distanceTo(border, toXyz({ lat, lon }))
   const resolution = getResolution(cell)
   const area = cellArea(cell)
   const radius = Math.sqrt(area / Math.PI)
-  if (resolution >= FINEST_RESOLUTION || radius <= SPLIT_ABOVE * Math.max(distance, POINT_SCALE))
-    return borderCredit(distance)
-  let credit = 0
+  if (resolution >= FINEST_RESOLUTION || radius <= SPLIT_ABOVE * Math.max(distance, NEAR)) return missAt(distance)
+  let miss = 0
   let total = 0
   for (const child of cellToChildren(cell, finerResolution(resolution))) {
     const childArea = cellArea(child)
-    credit += childArea * cellCredit(border, child)
+    miss += childArea * cellMiss(border, child)
     total += childArea
   }
-  return credit / total
+  return miss / total
 }
 
-/** The credit for paint off a place, each cell's mass counted by how near the border it is. */
-export const offPlaceCredit = (
+/** The miss of paint off a place, each cell's mass times its miss from the border. */
+export const offPlaceMiss = (
   paint: Iterable<[H3Cell, number]>,
   { outline, polygons }: { outline: OutlineId; polygons: Outline }
 ): number => {
@@ -117,7 +110,7 @@ export const offPlaceCredit = (
     merged.set(judged, (merged.get(judged) ?? 0) + mass)
   }
   const border = borderOf(outline, polygons)
-  let credit = 0
-  for (const [cell, mass] of merged) credit += mass * cellCredit(border, cell)
-  return credit
+  let miss = 0
+  for (const [cell, mass] of merged) miss += mass * cellMiss(border, cell)
+  return miss
 }

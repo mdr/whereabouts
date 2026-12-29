@@ -1,4 +1,4 @@
-import { DEFAULT_KERNEL, buildDistribution, type Distribution } from "@whereabouts/shared/scoring/scoring"
+import { buildDistribution, type Distribution } from "@whereabouts/shared/scoring/scoring"
 import { regionFit, scoreAnswer, type Area, type ScoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { AnswerType, type Question } from "@whereabouts/shared/questions"
 import { usePaint } from "../../../ui/map/MapView/MapView"
@@ -6,7 +6,7 @@ import { Card } from "../../../ui/Card/Card"
 import { cx } from "../../../ui/cx"
 import kit from "../../../ui/kit.module.css"
 import scoreStyles from "../../../ui/round/Score.module.css"
-import { PartsLine } from "../PartsLine"
+import { ScoreParts } from "../../../ui/round/ScoreParts"
 import { liveScoreTestIds } from "./LiveScoreTestIds"
 import styles from "./LiveScore.module.css"
 
@@ -15,7 +15,7 @@ const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
 export const LiveScore = ({ question, answer }: { question: Question; answer: ScoredAnswer }) => {
   const paint = usePaint()
   const painted = buildDistribution(paint.settledCells.value, paint.floor.value)
-  const { score, parts } = scoreAnswer(painted, answer, DEFAULT_KERNEL)
+  const { score, parts } = scoreAnswer(painted, answer)
   return (
     <Card title="Live score">
       <p class={kit.hint} style={{ margin: "0 0 6px" }}>
@@ -25,7 +25,7 @@ export const LiveScore = ({ question, answer }: { question: Question; answer: Sc
         <div class={scoreStyles.big} data-testid={liveScoreTestIds.score}>
           {Math.round(score)}
         </div>
-        <PartsLine parts={parts} />
+        <ScoreParts parts={parts} />
       </div>
       {answer.type === AnswerType.AREA && paint.settledCells.value.length > 0 && (
         <RegionFitFacts painted={painted} answer={answer} label={question.label} />

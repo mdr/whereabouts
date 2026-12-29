@@ -130,7 +130,7 @@ describe("round loop", () => {
       (result) => result.playerId === "p1"
     )!
     expect(mine.guess.type).toBe(RoundGuessType.PASSED)
-    expect(mine.score).toBe(250)
+    expect(mine.score).toBe(PASS_SCORE.score)
   })
 
   it("the round ends as soon as every active connected player has locked in", () => {

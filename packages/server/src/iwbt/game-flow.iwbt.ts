@@ -82,7 +82,7 @@ describe("game flow", () => {
       type: RoundGuessType.PAINTED,
       parts: { type: AnswerType.AREA }
     })
-    expect(reveal.scoreOf(bob)).toBe(250)
+    expect(reveal.scoreOf(bob)).toBe(200)
   })
 
   france("plays a flag round: the flag is shown, the name only at the reveal", async ({ server }) => {

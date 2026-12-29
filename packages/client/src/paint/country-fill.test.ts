@@ -8,7 +8,7 @@ import { FILL_DENSITY } from "@whereabouts/shared/paint/fill"
 import { PaintLayer } from "@whereabouts/shared/paint/paint"
 import { answerCentre, type FlagQuestion } from "@whereabouts/shared/questions"
 import { scoreAnswer, scoredAnswer } from "@whereabouts/shared/scoring/regions"
-import { DEFAULT_KERNEL, buildDistribution } from "@whereabouts/shared/scoring/scoring"
+import { buildDistribution } from "@whereabouts/shared/scoring/scoring"
 import { CountryFiller } from "./country-fill"
 
 const flags = CATALOGUE.filter(isFlagQuestion)
@@ -22,7 +22,7 @@ const scoreFilledAt = (code: string, point: LatLon): number => {
   const target = filler.targetAt(point, 0)!
   const layer = new PaintLayer()
   layer.addCoat(target.cells(), FILL_DENSITY)
-  return scoreAnswer(buildDistribution(layer.toCells(), 0.05), answer, DEFAULT_KERNEL).score
+  return scoreAnswer(buildDistribution(layer.toCells(), 0.05), answer).score
 }
 
 describe("CountryFiller", () => {

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "preact/hooks"
 import { useSignal } from "@preact/signals"
 import type { LatLon } from "@whereabouts/shared/geo"
 import { Phase, RoundGuessType, type GameView } from "@whereabouts/shared/protocol/views"
-import { DEFAULT_KERNEL, buildDistribution } from "@whereabouts/shared/scoring/scoring"
+import { buildDistribution } from "@whereabouts/shared/scoring/scoring"
 import { scoreAnswer, scoredAnswer } from "@whereabouts/shared/scoring/regions"
 import { onGrid } from "@whereabouts/shared/scoring/scoring-grid"
 import { PracticeGameService } from "../../../game-service/practice-game-service"
@@ -49,10 +49,7 @@ export const PracticeDev = ({ view }: { view: GameView }) => {
         : undefined,
     [guess, scored]
   )
-  const rescored = useMemo(
-    () => (guess && scored ? scoreAnswer(painted, scored, DEFAULT_KERNEL) : undefined),
-    [guess, scored, painted]
-  )
+  const rescored = useMemo(() => (guess && scored ? scoreAnswer(painted, scored) : undefined), [guess, scored, painted])
 
   if (!question || !scored) return undefined
   return (

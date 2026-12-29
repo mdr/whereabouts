@@ -68,7 +68,7 @@ test("flows", async ({ browser, game }) => {
   })
 
   const { aliceRevealPage, caraRevealPage, roundTwoRows } =
-    await test.step("a pass shows as +250 on the round 2 reveal", async () => {
+    await test.step("a pass shows as +200 on the round 2 reveal", async () => {
       // With nothing painted Done is a pass; Cara has no idea and takes it, and so do the others,
       // so everyone gains the same and nobody changes rank.
       await caraRoundPage.expectDoneLabel("Pass")
@@ -81,7 +81,7 @@ test("flows", async ({ browser, game }) => {
       game.lock([bob])
       const aliceRevealPage = await aliceRoundDonePage.waitForReveal()
       await aliceRevealPage.expectRowCount(3)
-      await aliceRevealPage.expectRow("Cara", { passed: true, roundScore: "+250" })
+      await aliceRevealPage.expectRow("Cara", { passed: true, roundScore: "+200" })
       await aliceRevealPage.expectRankMove("Alice", RankMove.SAME)
       await aliceRevealPage.expectRankMove("Bob", RankMove.SAME)
       await aliceRevealPage.expectRankMove("Cara", RankMove.SAME)

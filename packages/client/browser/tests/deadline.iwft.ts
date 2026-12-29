@@ -48,7 +48,7 @@ test("deadline", async ({ browser, game }) => {
   await aliceRevealPage.expectRowCount(2)
 
   // Paint cleared before the deadline scores as a pass; a stroke still going at zero counts.
-  await aliceRevealPage.expectRow("Alice", { passed: true, roundScore: "+250" })
+  await aliceRevealPage.expectRow("Alice", { passed: true, roundScore: "+200" })
   await aliceRevealPage.expectRow("Bob", { passed: false })
   await aliceRevealPage.map.expectShownPaintCells({ greaterThan: 0 })
   const aliceSees = await aliceRevealPage.map.shownPaintCells()

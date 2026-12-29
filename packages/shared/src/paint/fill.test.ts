@@ -11,7 +11,7 @@ import { PaintLayer } from "./paint.ts"
 import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { AnswerType, answerCentre, type FlagQuestion } from "../questions.ts"
 import { scoreAnswer, scoredAnswer } from "../scoring/regions.ts"
-import { DEFAULT_KERNEL, buildDistribution } from "../scoring/scoring.ts"
+import { buildDistribution } from "../scoring/scoring.ts"
 import { outlineId } from "../ids.ts"
 
 const flags = CATALOGUE.filter(isFlagQuestion)
@@ -32,7 +32,7 @@ const fillAndScore = (code: string, finestResolution?: number): { score: number;
   const layer = new PaintLayer()
   layer.addCoat(cells, FILL_DENSITY)
   const painted = buildDistribution(layer.toCells(), 0.05)
-  return { score: scoreAnswer(painted, a, DEFAULT_KERNEL).score, cells }
+  return { score: scoreAnswer(painted, a).score, cells }
 }
 
 describe("countryFill", () => {

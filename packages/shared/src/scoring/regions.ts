@@ -4,18 +4,10 @@
  * scripts/build-regions.ts). The outlines live in outlines.json, which the
  * client loads on demand rather than bundling.
  *
- * The score is SHAPE_WEIGHT x shape + (1 - SHAPE_WEIGHT) x nearness, a sum
- * like the point rule's mixture of kernels, so credit for covering the
- * country and for being near it add up (docs/country-scoring.md):
- *
- * - shape compares the paint with the country cell by cell, at the painting
- *   resolution: 1000 - 500 (sum (p - q)^2 / a / sum q^2 / a + OFF_COUNTRY_COST
- *   x m^2), with p and q the paint's and the country's mass in each of the
- *   country's cells of area a, and m the paint's mass off the country. Off
- *   the country only the amount counts, not how it is spread: where it is
- *   is nearness's business.
- * - nearness is how far the paint off the country is from its border, in km,
- *   by the same rule whatever the country's size (border.ts).
+ * A guess scores by its average miss (average-miss.ts), measured from the
+ * border: paint on the country misses by nothing, wherever on it. Leaving
+ * some of the country unpainted then takes off up to UNCOVERED_COST of the
+ * score, less for paint further away, which has already lost most of it.
  *
  * Paint density is not capped: how heavily each candidate is painted is how
  * a player hedges.
@@ -50,15 +42,15 @@ import {
   type AreaAnswer,
   type Outline,
   type Outlines,
-  type PointAnswer,
-  POINT_SCALE
+  type PointAnswer
 } from "../questions.ts"
 import type { OutlineId } from "../ids.ts"
 import { onGrid, outlineCells, resolutionForTolerance, scoringResolution } from "./scoring-grid.ts"
 import { withoutDisputed } from "./disputed.ts"
 import { GridCells } from "./grid-cells.ts"
-import { offPlaceCredit } from "./border.ts"
-import { PASS_SCORE, scoreDistribution, type Distribution, type Kernel } from "./scoring.ts"
+import { nearnessOf, scorePoint } from "./average-miss.ts"
+import { offPlaceMiss } from "./border.ts"
+import { PASS_SCORE, type Distribution } from "./scoring.ts"
 
 /** An area answer with its outline, and its disputed land's, as scoring needs it. */
 export type Area = AreaAnswer & { polygons: Outline; disputedPolygons?: Outline }
@@ -83,22 +75,15 @@ const countedPaint = (painted: Distribution, area: Area): Distribution | undefin
     ? withoutDisputed(painted, { outline: area.disputed, polygons: area.disputedPolygons }, scoringResolution(area))
     : painted
 
-/** The share of the score that is shape; the rest is nearness. */
-export const SHAPE_WEIGHT = 0.4
-
-/**
- * What paint off the country costs in the shape score, per squared share of
- * the paint: as if spread twice as densely as an even coat of the country,
- * however thinly it really is. Spreading wrong paint thinly is still wrong.
- */
-const OFF_COUNTRY_COST = 2
+/** The share of the score lost by paint on a country that covers next to none of it. */
+const UNCOVERED_COST = 0.5
 
 export interface AreaScore {
   score: Points
-  /** Cell-by-cell comparison with the country. */
-  shape: Points
-  /** How near the paint is to the country, wherever on it. */
+  /** How near the paint is to the country, wherever on it, before what is left unpainted costs anything. */
   nearness: Points
+  /** The share of the country painted (regionFit). */
+  coverage: number
 }
 
 /** One resolution coarser than the tolerance's: what the trim masks and spread-out places are judged on. */
@@ -133,47 +118,37 @@ export const roundsOverlap = (a: ScoredAnswer, b: ScoredAnswer): boolean => {
   )
 }
 
-/**
- * 1000 for paint on the country, less the further off its border the rest is
- * (borderCredit). The world floor is left out: shape charges for it.
- */
-const nearnessScore = (mass: Map<H3Cell, number>, area: Area): Points => {
+export const scoreArea = (painted: Distribution, area: Area): AreaScore => {
   const { cells } = regionAt(area)
+  const mass = paintMass(painted, area)
   const off: [H3Cell, number][] = []
   let total = 0
-  let credit = 0
   for (const [cell, amount] of mass) {
     total += amount
-    if (cells.has(cell)) credit += amount
-    else off.push([cell, amount])
+    if (!cells.has(cell)) off.push([cell, amount])
   }
-  return total > 0 ? (1000 * (credit + offPlaceCredit(off, area))) / total : 0
-}
-
-export const scoreArea = (painted: Distribution, area: Area): AreaScore => {
-  const mass = paintMass(painted, area)
-  const shape = shapeScore(mass, area)
-  const nearness = nearnessScore(mass, area)
-  return { score: SHAPE_WEIGHT * shape + (1 - SHAPE_WEIGHT) * nearness, shape, nearness }
+  if (total <= 0) return { score: 0, nearness: 0, coverage: 0 }
+  const nearness = nearnessOf(offPlaceMiss(off, area) / total)
+  const { coverage } = coverageOf(mass, area)
+  const score = 1000 * nearness * (1 - UNCOVERED_COST * (1 - coverage) * nearness)
+  return { score, nearness: 1000 * nearness, coverage }
 }
 
 /** The point rule's parts. */
 interface PointParts {
   type: AnswerType.POINT
-  A: number
-  B: number
+  nearness: Points
 }
 
 /** The area rule's parts. */
 interface AreaParts {
   type: AnswerType.AREA
-  shape: Points
   nearness: Points
+  coverage: number
 }
 
 /**
- * What went into an answer's score, by the rule that scored it. A pass is
- * scored by the point rule, as an even spread, whatever the answer.
+ * What went into an answer's score. A pass has a point's, whatever the answer.
  */
 export type AnswerParts = PointParts | AreaParts
 
@@ -183,24 +158,24 @@ export type AnswerParts = PointParts | AreaParts
  */
 export const scoreAnswer = (
   painted: Distribution | undefined,
-  answer: ScoredAnswer,
-  kernel: Kernel
+  answer: ScoredAnswer
 ): { score: Points; parts: AnswerParts } => {
-  if (!painted) return { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, A: PASS_SCORE.A, B: PASS_SCORE.B } }
+  if (!painted || painted.points.length === 0)
+    return { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, nearness: PASS_SCORE.score } }
   const merged = onGrid(painted, answer)
   if (answer.type === AnswerType.AREA) {
     const counted = countedPaint(merged, answer)
-    if (!counted) return scoreAnswer(undefined, answer, kernel)
-    const { score, shape, nearness } = scoreArea(counted, answer)
-    return { score, parts: { type: AnswerType.AREA, shape, nearness } }
+    if (!counted) return scoreAnswer(undefined, answer)
+    const { score, nearness, coverage } = scoreArea(counted, answer)
+    return { score, parts: { type: AnswerType.AREA, nearness, coverage } }
   }
-  const { score, A, B } = scoreDistribution(merged, answer.at, POINT_SCALE, kernel)
-  return { score, parts: { type: AnswerType.POINT, A, B } }
+  const score = scorePoint(merged, answer.at)
+  return { score, parts: { type: AnswerType.POINT, nearness: score } }
 }
 
 /**
- * How the paint sits against the country, shown on the reveal to explain the
- * score (it does not feed into it). Precision: the share of the paint
+ * How the paint sits against the country: coverage feeds into the score,
+ * precision only explains it on the reveal. Precision: the share of the paint
  * (leaving out the world floor) that is on the country. Coverage: the share
  * of the country that got at least half its fair share of that paint, the
  * density it would have spread evenly over the whole country, with partial
@@ -211,20 +186,26 @@ export const regionFit = (allPaint: Distribution, area: Area): { coverage: numbe
   const painted = countedPaint(allPaint, area)
   if (!painted) return { coverage: 0, precision: 0 }
   const paintedMass = 1 - painted.floor
+  const { coverage, onMass } = coverageOf(paintMass(painted, area), area)
+  if (paintedMass <= 0 || onMass <= 0) return { coverage: 0, precision: 0 }
+  return { coverage, precision: onMass / paintedMass }
+}
+
+const coverageOf = (mass: Map<H3Cell, number>, area: Area): { coverage: number; onMass: number } => {
   const region = regionAt(area)
   let onMass = 0
   const on: { mass: number; area: SquareKm }[] = []
-  for (const [cell, mass] of paintMass(painted, area)) {
+  for (const [cell, amount] of mass) {
     const size = region.cells.get(cell)
     if (size === undefined) continue
-    on.push({ mass, area: size })
-    onMass += mass
+    on.push({ mass: amount, area: size })
+    onMass += amount
   }
-  if (paintedMass <= 0 || onMass <= 0) return { coverage: 0, precision: 0 }
+  if (onMass <= 0) return { coverage: 0, onMass: 0 }
   const half = onMass / region.area / 2
   let covered = 0
   for (const entry of on) covered += Math.min(1, entry.mass / entry.area / half) * entry.area
-  return { coverage: covered / region.area, precision: onMass / paintedMass }
+  return { coverage: covered / region.area, onMass }
 }
 
 /** Where paint off a country lies, from it. */
@@ -342,21 +323,4 @@ const paintMass = (painted: Distribution, area: Area): Map<H3Cell, number> => {
     else grid.share(point.cell, point.p, add)
   }
   return mass
-}
-
-/**
- * 1000 - 500 (sum (p - q)^2 / a / sum q^2 / a + OFF_COUNTRY_COST m^2) over
- * the country's cells, clamped at 0. With q spread evenly by area, q = a / A
- * in each of them (A its area), so sum q^2 / a = 1 / A.
- */
-const shapeScore = (mass: Map<H3Cell, number>, area: Area): Points => {
-  const region = regionAt(area)
-  let sum = 0
-  for (const [cell, area] of region.cells) {
-    const diff = (mass.get(cell) ?? 0) - area / region.area
-    sum += (diff * diff) / area
-  }
-  let offMass = 0
-  for (const [cell, amount] of mass) if (!region.cells.has(cell)) offMass += amount
-  return Math.max(0, 1000 - 500 * (sum * region.area + OFF_COUNTRY_COST * offMass * offMass))
 }

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vite-plus/test"
 import { cellArea, cellToLatLng, gridDisk, type H3Cell, h3Resolution, latLngToCell } from "../h3.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
+import { scorePoint } from "./average-miss.ts"
 import { explainPoint, isHedge, type PointExplanation } from "./explain.ts"
 import { resolutionForTolerance } from "../scoring/scoring-grid.ts"
 import { regionCells, regionMisfit, scoreArea, scoredAnswer, type Area, type RegionMisfit } from "./regions.ts"
 import { CATALOGUE, outlinesFrom } from "../catalogue/catalogue.ts"
 import { AnswerType } from "../questions.ts"
-import { buildDistribution, scoreDistribution, type Distribution, type ScoreBreakdown } from "./scoring.ts"
+import type { Points } from "../units.ts"
+import { buildDistribution, type Distribution } from "./scoring.ts"
 
 const coat = (cells: H3Cell[]): Distribution =>
   buildDistribution(
@@ -26,31 +28,30 @@ describe("explaining a place's score", () => {
     lon: number,
     cellResolution: number,
     rings: number
-  ): { scored: ScoreBreakdown; explained: PointExplanation } => {
+  ): { score: Points; explained: PointExplanation } => {
     const d = coat(gridDisk(latLngToCell(lat, lon, h3Resolution(cellResolution)), rings))
-    const scored = scoreDistribution(d, answer, tolerance)
-    const explained = explainPoint(d, answer, tolerance, scored.A, scored.B)
-    return { scored, explained }
+    const score = scorePoint(d, answer)
+    return { score, explained: explainPoint(d, answer, tolerance, score) }
   }
 
   it("a tight guess on the answer is tight and right on it", () => {
-    const { scored, explained } = explain(answer.lat, answer.lon, resolution, 1)
-    expect(explained.best - scored.score).toBeLessThan(25)
+    const { score, explained } = explain(answer.lat, answer.lon, resolution, 1)
+    expect(explained.best - score).toBeLessThan(25)
     expect(explained.best).toBeGreaterThan(940)
   })
 
   it("a tight miss is tight but off", () => {
-    const { scored, explained } = explain(answer.lat + 2.7, answer.lon, resolution, 1)
+    const { score, explained } = explain(answer.lat + 2.7, answer.lon, resolution, 1)
     expect(explained.best).toBeGreaterThan(930)
     expect(explained.miss).toBeGreaterThan(250)
     expect(explained.miss).toBeLessThan(350)
-    expect(explained.best - scored.score).toBeGreaterThan(150)
+    expect(explained.best - score).toBeGreaterThan(150)
   })
 
   it("a broad guess on the answer is spread", () => {
-    const { scored, explained } = explain(answer.lat, answer.lon, resolution - 2, 6)
+    const { score, explained } = explain(answer.lat, answer.lon, resolution - 2, 6)
     expect(explained.best).toBeLessThan(780)
-    expect(explained.best - scored.score).toBeLessThan(25)
+    expect(explained.best - score).toBeLessThan(25)
   })
 })
 
@@ -61,8 +62,7 @@ describe("the share of paint near the answer", () => {
     gridDisk(latLngToCell(lat, answer.lon, h3Resolution(resolutionForTolerance(tolerance))), 1)
   const nearShare = (cells: H3Cell[]): number => {
     const painted = coat(cells)
-    const scored = scoreDistribution(painted, answer, tolerance)
-    return explainPoint(painted, answer, tolerance, scored.A, scored.B).nearShare
+    return explainPoint(painted, answer, tolerance, scorePoint(painted, answer)).nearShare
   }
 
   // Within four tolerances (600 km) counts as near: 4.7 degrees is about 520 km, 6.1 about 680 km.
@@ -82,7 +82,7 @@ describe("the share of paint near the answer", () => {
 
   it("is none for no paint at all", () => {
     const nothing = buildDistribution([], 1)
-    expect(explainPoint(nothing, answer, tolerance, 0, 0).nearShare).toBe(0)
+    expect(explainPoint(nothing, answer, tolerance, 0).nearShare).toBe(0)
   })
 })
 

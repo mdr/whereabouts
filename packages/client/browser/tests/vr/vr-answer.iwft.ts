@@ -9,7 +9,7 @@ import { closeAllTabs, pressMenu } from "./vr-support.ts"
 
 test.afterEach(async ({ browser }) => closeAllTabs(browser))
 
-test("Done in VR shows the answer in the headset, and Next brings the next round, where Pass scores 250", async ({
+test("Done in VR shows the answer in the headset, and Next brings the next round, where Pass scores 200", async ({
   browser
 }) => {
   const { tab, headset, round, can } = await vrPracticePainted(browser, "vr-submit")
@@ -38,7 +38,7 @@ test("Done in VR shows the answer in the headset, and Next brings the next round
   await pressMenu(headset, can, "done")
   await headset.panels.expectView(VrViewType.REVEAL)
   const passed = await PracticeRevealPage.whenShownInHeadset(tab)
-  await passed.expectScore({ exactly: 250 })
+  await passed.expectScore({ exactly: 200 })
   await round.screenshot(shot(`vr-10-passed.png`))
 })
 

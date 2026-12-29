@@ -1,7 +1,7 @@
 import { AnswerType } from "../questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import { PaintLayer } from "../paint/paint.ts"
-import { CaseQuestionType, decodeCase, encodeCase, type ScoringCase } from "./scoring-case.ts"
+import { CaseQuestionType, ScoringRule, decodeCase, encodeCase, type ScoringCase } from "./scoring-case.ts"
 import { flagCode, questionId } from "../ids.ts"
 import { KernelId } from "./scoring.ts"
 
@@ -18,11 +18,11 @@ const sample = (): ScoringCase => {
       answer: { lat: 48.8584, lon: 2.2945 },
       tolerance: 25
     },
-    kernel: KernelId.MULTI_EQUAL,
+    kernel: ScoringRule.AVERAGE_MISS,
     floor: 0.05,
     resolution: 6,
     score: 412.3,
-    parts: { type: AnswerType.POINT, A: 0.5312, B: 0.6501 },
+    parts: { type: AnswerType.POINT, nearness: 412.3 },
     cells: layer.toRecord()
   }
 }
@@ -56,19 +56,25 @@ describe("scoring cases", () => {
         tolerance: 77.3,
         flag: flagCode("de")
       },
-      parts: { type: AnswerType.AREA, shape: 640.2, nearness: 300.5 }
+      parts: { type: AnswerType.AREA, nearness: 640.2, coverage: 0.4215 }
     }
     const back = await decodeCase(await encodeCase(scoringCase))
     expect(back.question).toEqual(scoringCase.question)
     expect(back.parts).toEqual(scoringCase.parts)
   })
 
-  it("read cases copied before their words were upper case", async () => {
+  it("read cases copied before their words were upper case, and leave out an earlier rule's parts", async () => {
     const text = (await encodeCase(sample()))
       .replace("question: PHOTO", "question: photo")
-      .replace("kernel: MULTI_EQUAL", "kernel: multi-equal")
+      .replace("kernel: AVERAGE_MISS", "kernel: multi-equal")
+      .replace(/^score: .*$/m, "score: 412.3 A=0.5312 B=0.6501")
     const back = await decodeCase(text)
-    expect([back.question.type, back.kernel]).toEqual([CaseQuestionType.PHOTO, KernelId.MULTI_EQUAL])
+    expect([back.question.type, back.kernel, back.score, back.parts]).toEqual([
+      CaseQuestionType.PHOTO,
+      KernelId.MULTI_EQUAL,
+      412.3,
+      undefined
+    ])
   })
 
   it("survive chat around it, indentation and rewrapping", async () => {

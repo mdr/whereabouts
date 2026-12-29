@@ -187,7 +187,7 @@ export const makeStanding = (over: Partial<FinalStanding> = {}): FinalStanding =
 export const makePainted = (): RoundGuess => ({
   type: RoundGuessType.PAINTED,
   paint: { cells: { [h3Cell("85283473fffffff")]: 1 }, floor: 0.05 },
-  parts: { type: AnswerType.POINT, A: 0, B: 0 }
+  parts: { type: AnswerType.POINT, nearness: 0 }
 })
 
 type QuestionViewOf<T extends QuestionType> = Extract<QuestionView, { type: T }>

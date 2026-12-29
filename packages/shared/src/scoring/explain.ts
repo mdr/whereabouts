@@ -2,22 +2,15 @@
  * What a place's score is made of, for the awards: what the paint risked and
  * where it went wrong.
  *
- * A place's score is 500 (1 + 2A - B), and only A depends on where the
- * answer is. So 1000 - score splits exactly into two costs, each at least 0:
+ * 1000 - score splits exactly into two costs, each at least 0:
  * the spread (1000 less the best this paint could score, had the answer been
  * where it is strongest) and the distance (that best less the score).
  */
 import { cellToLatLng, coarserResolution, getResolution, h3Resolution, type H3Cell } from "../h3.ts"
 import { chordDistance, fromXyz, greatCircleDistance, toXyz, type LatLon } from "../geo.ts"
 import type { Km, Points } from "../units.ts"
-import {
-  coarsenDistribution,
-  DEFAULT_KERNEL,
-  scoreFromParts,
-  similarityToAnswer,
-  type Distribution,
-  type Kernel
-} from "./scoring.ts"
+import { scorePoint } from "./average-miss.ts"
+import { coarsenDistribution, type Distribution } from "./scoring.ts"
 
 export interface PointExplanation {
   /** What this paint would have scored had the answer been where it is strongest. */
@@ -34,14 +27,7 @@ export interface PointExplanation {
 const SEARCH_CELLS = 300
 const NEAR_TOLERANCES = 4
 
-export const explainPoint = (
-  painted: Distribution,
-  answer: LatLon,
-  tolerance: Km,
-  A: number,
-  B: number,
-  k: Kernel = DEFAULT_KERNEL
-): PointExplanation => {
+export const explainPoint = (painted: Distribution, answer: LatLon, tolerance: Km, score: Points): PointExplanation => {
   let coarse = painted
   let resolution = h3Resolution(
     Math.max(0, ...painted.points.map((point) => (point.cell ? getResolution(point.cell) : 0)))
@@ -50,20 +36,23 @@ export const explainPoint = (
     resolution = coarserResolution(resolution)
     coarse = coarsenDistribution(painted, resolution)
   }
-  // Without cells, A treats each as a patch rather than refining it: fast, and close enough to rank spots.
+  // Without cells, none is split: fast, and close enough to rank spots.
   const patches: Distribution = { points: coarse.points.map(({ cell: _, ...point }) => point), floor: painted.floor }
   const ranked = coarse.points
-    .map((point) => ({ point, A: similarityToAnswer(patches, point.xyz, tolerance, k) }))
-    .sort((a, b) => b.A - a.A)
+    .map((point) => {
+      const spot = point.cell ? latLngOf(point.cell) : fromXyz(point.xyz)
+      return { spot, score: scorePoint(patches, spot) }
+    })
+    .sort((a, b) => b.score - a.score)
     .slice(0, 3)
 
-  let bestA = A
+  let best = score
   let spot = answer
-  for (const { point } of ranked) {
-    const similarity = similarityToAnswer(painted, point.xyz, tolerance, k)
-    if (similarity <= bestA) continue
-    bestA = similarity
-    spot = point.cell ? latLngOf(point.cell) : fromXyz(point.xyz)
+  for (const candidate of ranked) {
+    const there = scorePoint(painted, candidate.spot)
+    if (there <= best) continue
+    best = there
+    spot = candidate.spot
   }
 
   const answerXyz = toXyz(answer)
@@ -73,7 +62,7 @@ export const explainPoint = (
   }
   const paintedMass = 1 - painted.floor
   return {
-    best: scoreFromParts(bestA, B),
+    best,
     spot,
     miss: greatCircleDistance(spot, answer),
     nearShare: paintedMass > 0 ? near / paintedMass : 0

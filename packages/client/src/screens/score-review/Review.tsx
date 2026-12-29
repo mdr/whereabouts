@@ -11,7 +11,6 @@ import {
   scoreGuess
 } from "@whereabouts/shared/scoring/score-review"
 import type { ScoreVerdict } from "@whereabouts/shared/scoring/score-verdict"
-import { DEFAULT_KERNEL } from "@whereabouts/shared/scoring/scoring"
 import { usePaint } from "../../ui/map/MapView/MapView"
 import { CardPlace, QuestionCard } from "../../ui/round/question/QuestionCard/QuestionCard"
 import { Answer } from "../../ui/round/question/Answer/Answer"
@@ -59,10 +58,7 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
     () => (reviewCase.type === ReviewCaseType.SINGLE ? [reviewCase.guess] : reviewCase.guesses),
     [reviewCase]
   )
-  const scores = useMemo(
-    () => guesses.map((guess) => scoreGuess(answer, guess.layer, DEFAULT_KERNEL).score),
-    [guesses, answer]
-  )
+  const scores = useMemo(() => guesses.map((guess) => scoreGuess(answer, guess.layer).score), [guesses, answer])
 
   const frame = (features: GeoJSON.FeatureCollection) => {
     if (answer.type === AnswerType.AREA)
@@ -119,7 +115,7 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
         guess: reviewCase.guess.type,
         verdict: choice,
         ...(shouldBe.trim() !== "" && Number.isFinite(target) ? { shouldBe: target } : {}),
-        case: await guessCase(question, answer, reviewCase.guess.layer, DEFAULT_KERNEL)
+        case: await guessCase(question, answer, reviewCase.guess.layer)
       }
     } else {
       const [first, second] = reviewCase.guesses
@@ -128,10 +124,7 @@ export const Review = ({ outlines }: { outlines: Outlines }) => {
         pair: true,
         guesses: [first.type, second.type],
         prefer: choice,
-        cases: [
-          await guessCase(question, answer, first.layer, DEFAULT_KERNEL),
-          await guessCase(question, answer, second.layer, DEFAULT_KERNEL)
-        ]
+        cases: [await guessCase(question, answer, first.layer), await guessCase(question, answer, second.layer)]
       }
     }
     scoreVerdicts.value = [

@@ -22,8 +22,13 @@ export enum CaseQuestionType {
   REGION = "REGION"
 }
 
-/** What an area answer is scored with in place of a kernel. */
-export enum RegionKernel {
+/** What cases are scored with now, points and areas alike. */
+export enum ScoringRule {
+  AVERAGE_MISS = "AVERAGE_MISS"
+}
+
+/** What area answers were scored with before, as points were with a kernel. */
+enum RegionKernel {
   REGION = "REGION"
 }
 
@@ -39,12 +44,13 @@ export interface CaseQuestion {
 
 export interface ScoringCase {
   question: CaseQuestion
-  kernel: KernelId | RegionKernel
+  kernel: ScoringRule | KernelId | RegionKernel
   floor: number
   /** The finest resolution in the paint. */
   resolution: number
   score: Points
-  parts: AnswerParts
+  /** Undefined for a case scored by an earlier rule. */
+  parts: AnswerParts | undefined
   /** H3 index -> intensity. */
   cells: Record<string, number>
 }
@@ -56,9 +62,9 @@ const INTENSITY_LEVELS = 65535
 export const encodeCase = async (scoringCase: ScoringCase): Promise<string> => {
   const question = scoringCase.question
   const parts =
-    scoringCase.parts.type === AnswerType.POINT
-      ? `A=${round(scoringCase.parts.A, 4)} B=${round(scoringCase.parts.B, 4)}`
-      : `shape=${round(scoringCase.parts.shape, 1)} nearness=${round(scoringCase.parts.nearness, 1)}`
+    scoringCase.parts === undefined
+      ? ""
+      : ` nearness=${round(scoringCase.parts.nearness, 1)}${scoringCase.parts.type === AnswerType.AREA ? ` coverage=${round(scoringCase.parts.coverage, 4)}` : ""}`
   const entries = Object.entries(scoringCase.cells)
     .map(([hex, value]) => [BigInt(`0x${hex}`), value] as const)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
@@ -77,7 +83,7 @@ export const encodeCase = async (scoringCase: ScoringCase): Promise<string> => {
     `question: ${question.type} ${question.id} ${JSON.stringify(question.label)}${question.flag ? ` flag=${question.flag}` : ""}`,
     `answer: ${round(question.answer.lat, 5)} ${round(question.answer.lon, 5)} tolerance=${round(question.tolerance, 3)}km`,
     `kernel: ${scoringCase.kernel} floor=${round(scoringCase.floor, 4)}`,
-    `score: ${round(scoringCase.score, 1)} ${parts}`,
+    `score: ${round(scoringCase.score, 1)}${parts}`,
     `paint: resolution=${scoringCase.resolution} cells=${entries.length} max=${max}`,
     ...(payload.match(new RegExp(`.{1,${LINE_WIDTH}}`, "g")) ?? []),
     "end"
@@ -111,9 +117,14 @@ export const decodeCase = async (text: string): Promise<ScoringCase> => {
   const kernel = field("kernel").replace(/^\S+/, (word) => word.toUpperCase().replaceAll("-", "_"))
   const score = field("score")
   const paint = field("paint")
-  const parts: AnswerParts = /\bA=/.test(score)
-    ? { type: AnswerType.POINT, A: Number(named(score, "A")), B: Number(named(score, "B")) }
-    : { type: AnswerType.AREA, shape: Number(named(score, "shape")), nearness: Number(named(score, "nearness")) }
+  const rule = kernel.split(/\s+/)[0] as ScoringCase["kernel"]
+  const nearness = (): Points => Number(named(score, "nearness"))
+  const parts: AnswerParts | undefined =
+    rule !== ScoringRule.AVERAGE_MISS
+      ? undefined
+      : /\bcoverage=/.test(score)
+        ? { type: AnswerType.AREA, nearness: nearness(), coverage: Number(named(score, "coverage")) }
+        : { type: AnswerType.POINT, nearness: nearness() }
 
   const paintAt = lines.findIndex((line, i) => i > start && line.startsWith("paint: "))
   const endAt = lines.indexOf("end", paintAt)
@@ -142,7 +153,7 @@ export const decodeCase = async (text: string): Promise<ScoringCase> => {
       tolerance: parseFloat(named(field("answer"), "tolerance")),
       ...(questionMatch[4] ? { flag: flagCode(questionMatch[4]) } : {})
     },
-    kernel: kernel.split(/\s+/)[0] as KernelId | RegionKernel,
+    kernel: rule,
     floor: Number(named(kernel, "floor")),
     resolution: Number(named(paint, "resolution")),
     score: Number(score.split(/\s+/)[0]),

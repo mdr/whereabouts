@@ -3,7 +3,7 @@
  * and poll `nextWakeAt()` to know when to call `tick`. Every mutator returns
  * whether anything changed so the transport layer can rebroadcast views.
  */
-import { DEFAULT_KERNEL, kernelById, type Kernel } from "../scoring/scoring.ts"
+import { DEFAULT_KERNEL } from "../scoring/scoring.ts"
 import type { Question } from "../questions.ts"
 import { playerView } from "./player-view.ts"
 import { playedRound, revealOf } from "./question-views.ts"
@@ -58,7 +58,6 @@ export class Game {
   readonly code: RoomCode
   config: GameConfig
   private readonly bank: QuestionBank
-  private readonly kernel: Kernel
 
   private state: GameState = LOBBY_STATE
   private readonly seats = new Seats()
@@ -81,7 +80,6 @@ export class Game {
     this.code = code
     this.config = { ...DEFAULT_CONFIG, ...config }
     this.bank = bank
-    this.kernel = kernelById(this.config.kernelId)
     if (bank.catalogue.length === 0) throw new Error("question catalogue is empty")
     this.given = questions
     this.questions = this.pickQuestions()
@@ -433,7 +431,7 @@ export class Game {
 
   private scoringContext(): ScoringContext {
     const { roundLength, speedBonus } = this.config
-    return { outlines: this.bank.outlines, kernel: this.kernel, roundLength, speedBonus }
+    return { outlines: this.bank.outlines, roundLength, speedBonus }
   }
 
   private closeRound(state: GuessingState): RevealState {

@@ -3,7 +3,6 @@ import type { PaintSubmission, RoundResultView } from "../protocol/views.ts"
 import type { Outlines, Question } from "../questions.ts"
 import { scoredAnswer } from "../scoring/regions.ts"
 import { scoreRound, SubmissionType, type ScoredRound } from "../scoring/round-scoring.ts"
-import type { Kernel } from "../scoring/scoring.ts"
 import type { Instant, Ms } from "../units.ts"
 import type { PlayerSeat } from "./seats.ts"
 import { rankAmong } from "./standings.ts"
@@ -11,7 +10,6 @@ import { playsRound, type GuessingState } from "./state.ts"
 
 export interface ScoringContext {
   outlines: Outlines
-  kernel: Kernel
   roundLength: Ms | undefined
   speedBonus: boolean
 }
@@ -22,9 +20,9 @@ export const scorePaint = (
   startedAt: Instant,
   paint: PaintSubmission | undefined,
   lockedAt: Instant | undefined,
-  { outlines, kernel, roundLength, speedBonus }: ScoringContext
+  { outlines, roundLength, speedBonus }: ScoringContext
 ): ScoredRound =>
-  scoreRound(question.label, scoredAnswer(question.answer, outlines), paint, lockedAt, kernel, {
+  scoreRound(question.label, scoredAnswer(question.answer, outlines), paint, lockedAt, {
     startedAt,
     roundLength,
     speedBonus

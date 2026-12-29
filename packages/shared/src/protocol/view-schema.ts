@@ -109,8 +109,8 @@ const RoundResultViewSchema = z.strictObject({
       type: z.literal(RoundGuessType.PAINTED),
       paint: PaintSchema,
       parts: z.discriminatedUnion("type", [
-        z.strictObject({ type: z.literal(AnswerType.POINT), A: z.number(), B: z.number() }),
-        z.strictObject({ type: z.literal(AnswerType.AREA), shape: PointsSchema, nearness: PointsSchema })
+        z.strictObject({ type: z.literal(AnswerType.POINT), nearness: PointsSchema }),
+        z.strictObject({ type: z.literal(AnswerType.AREA), nearness: PointsSchema, coverage: z.number() })
       ])
     })
   ]),

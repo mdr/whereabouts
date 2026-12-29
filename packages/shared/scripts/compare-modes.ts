@@ -8,7 +8,8 @@
 //   node --import amaro/transform --enable-source-maps scripts/compare-modes.ts berlin Germany Poland   a place id, a country, a neighbour
 import type { LatLon, LonLat } from "../src/geo.ts"
 import * as h3 from "../src/h3.ts"
-import { buildDistribution, scoreDistribution, type Distribution } from "../src/scoring/scoring.ts"
+import { scorePoint } from "../src/scoring/average-miss.ts"
+import { buildDistribution, type Distribution } from "../src/scoring/scoring.ts"
 import { resolutionForTolerance } from "../src/scoring/scoring-grid.ts"
 import { regionCells, regionFit, scoreArea } from "../src/scoring/regions.ts"
 import { POINT_SCALE } from "../src/questions.ts"
@@ -21,7 +22,6 @@ interface Part {
 
 interface AreaResult {
   score: number
-  shape: number
   nearness: number
   coverage: number
   precision: number
@@ -100,14 +100,14 @@ const westPart = (cells: h3.H3Cell[], fraction: number): h3.H3Cell[] => {
   return sorted.slice(0, Math.round(sorted.length * fraction)).map((entry) => entry.cell)
 }
 
-const pointScore = (distribution: Distribution): number => scoreDistribution(distribution, P.answer, r).score
+const pointScore = (distribution: Distribution): number => scorePoint(distribution, P.answer)
 const areaScore = (distribution: Distribution): AreaResult => {
   const areaPart = scoreArea(distribution, C)
   return { ...areaPart, ...regionFit(distribution, C) }
 }
 const fmt = (score: number): string => String(Math.round(score)).padStart(5)
 const areaCols = (result: AreaResult): string =>
-  `${fmt(result.score)}  (shape ${fmt(result.shape)}, nearness ${fmt(result.nearness)})`
+  `${fmt(result.score)}  (nearness ${fmt(result.nearness)}, covered ${fmt(result.coverage * 100)}%)`
 
 console.log(
   `Point: ${P.label}, r = ${r} km.  Area: ${C.label}, r = ${rc} km, R = ${Math.round(R)} km.  Painting resolution ${resolution}.\n`

@@ -1,6 +1,5 @@
 // Re-scores a scoring case copied from the practice dev drawer (see
-// src/scoring/scoring-case.ts): the score it was copied with beside today's, under
-// every kernel, and where the paint is relative to the answer.
+// src/scoring/scoring-case.ts): the score it was copied with beside today's, and where the paint is relative to the answer.
 //
 // Usage, from packages/shared:
 //   node --import amaro/transform --enable-source-maps scripts/score-case.ts case.txt
@@ -9,11 +8,10 @@ import { readFileSync } from "node:fs"
 import { greatCircleDistance } from "../src/geo.ts"
 import { paintBlobs } from "../src/paint/blobs.ts"
 import { PaintLayer } from "../src/paint/paint.ts"
-import { KERNELS, buildDistribution, scoreDistribution } from "../src/scoring/scoring.ts"
-import { regionFit, scoreArea } from "../src/scoring/regions.ts"
+import { buildDistribution } from "../src/scoring/scoring.ts"
+import { regionFit, scoreAnswer } from "../src/scoring/regions.ts"
 import { areaOf, questionById } from "./catalogue.ts"
-import { AnswerType, POINT_SCALE } from "../src/questions.ts"
-import { onGrid } from "../src/scoring/scoring-grid.ts"
+import { AnswerType } from "../src/questions.ts"
 import { CaseQuestionType, decodeCase } from "../src/scoring/scoring-case.ts"
 
 const text = readFileSync(process.argv[2] ?? 0, "utf8")
@@ -41,18 +39,13 @@ if (caseQuestion.type === CaseQuestionType.REGION) {
   const question = questionById(caseQuestion.id)
   if (!question) throw new Error(`no question with id ${caseQuestion.id} in catalogue.json`)
   const region = areaOf(question)
-  const rescored = scoreArea(painted, region)
-  const fit = regionFit(painted, region)
-  console.log(`now: ${fixed(rescored.score)} (shape ${fixed(rescored.shape)}, nearness ${fixed(rescored.nearness)})`)
-  console.log(`coverage ${fixed(fit.coverage * 100)}%, precision ${fixed(fit.precision * 100)}%`)
+  const { score, parts } = scoreAnswer(painted, region)
+  const { coverage, precision } = regionFit(painted, region)
+  console.log(`now: ${fixed(score)} (nearness ${fixed(parts.nearness)})`)
+  console.log(`coverage ${fixed(coverage * 100)}%, precision ${fixed(precision * 100)}%`)
 } else {
-  for (const kernel of KERNELS) {
-    const merged = onGrid(painted, { type: AnswerType.POINT })
-    const rescored = scoreDistribution(merged, caseQuestion.answer, POINT_SCALE, kernel)
-    console.log(
-      `now: ${fixed(rescored.score).padStart(7)} A=${fixed(rescored.A, 4)} B=${fixed(rescored.B, 4)}  ${kernel.id}${kernel.id === scoringCase.kernel ? " (copied with)" : ""}`
-    )
-  }
+  const { score } = scoreAnswer(painted, { type: AnswerType.POINT, at: caseQuestion.answer })
+  console.log(`now: ${fixed(score)}`)
 }
 
 console.log("blobs, largest first:")

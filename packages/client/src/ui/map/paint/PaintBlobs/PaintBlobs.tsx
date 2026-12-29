@@ -2,20 +2,16 @@ import { usePaint } from "../../MapView/MapView"
 import { paintBlobsTestIds } from "./PaintBlobsTestIds"
 import styles from "./PaintBlobs.module.css"
 
-/** Mass per connected blob plus the floor. Re-renders on paint changes. */
+/** Share of the paint per connected blob. Re-renders on paint changes. */
 export const PaintBlobs = () => {
   const paint = usePaint()
-  const floor = paint.floor.value
   const blobs = paint.settledBlobs.value
-  const empty = blobs.length === 0
-  const painted = empty ? 0 : 1 - floor
-  const effectiveFloor = empty ? 1 : floor
   const shown = blobs.slice(0, 6)
-  const rest = blobs.slice(6).reduce((sum, blob) => sum + blob.fraction, 0) * painted * 100
+  const rest = blobs.slice(6).reduce((sum, blob) => sum + blob.fraction, 0) * 100
   return (
     <ul class={styles.blobs} data-testid={paintBlobsTestIds.blobs}>
       {shown.map((blob, i) => {
-        const percent = blob.fraction * painted * 100
+        const percent = blob.fraction * 100
         return (
           <li key={i}>
             <span>
@@ -37,13 +33,6 @@ export const PaintBlobs = () => {
           <span>{rest.toFixed(1)}%</span>
         </li>
       )}
-      <li class={styles.floor}>
-        <span>World floor</span>
-        <span class={styles.bar}>
-          <i style={{ width: `${effectiveFloor * 100}%` }} />
-        </span>
-        <span>{(effectiveFloor * 100).toFixed(1)}%</span>
-      </li>
     </ul>
   )
 }

@@ -6,7 +6,6 @@ import { pairSum } from "./kernel-sums.ts"
 import {
   DEFAULT_KERNEL,
   KERNELS,
-  PASS_SCORE,
   SINGLE_KERNEL,
   kernelById,
   buildDistribution,
@@ -187,16 +186,6 @@ describe("buildDistribution", () => {
       0
     )
     expect(d.points.map((point) => point.p)).toEqual([0.6, 0.4])
-  })
-})
-
-describe("pass", () => {
-  it("sits between a confident miss and a fully diffuse guess, and its parts add up", () => {
-    const diffuse = scoreDistribution({ points: [], floor: 1 }, answer, r).score
-    const confidentMiss = scoreDistribution(pointMass([{ ...north(answer, 5000), p: 1 }]), answer, r).score
-    expect(PASS_SCORE.score).toBeLessThan(diffuse)
-    expect(PASS_SCORE.score).toBeGreaterThan(confidentMiss)
-    expect(scoreFromParts(PASS_SCORE.A, PASS_SCORE.B)).toBe(PASS_SCORE.score)
   })
 })
 

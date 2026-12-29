@@ -74,7 +74,7 @@ describe("the question mix", () => {
     expect(viewIn(viewOf(game, tokA, now), Phase.RESULTS).awards.length).toBeGreaterThan(0)
   })
 
-  it("scores a country round against the outline, which it never sends; a pass still scores 250", () => {
+  it("scores a country round against the outline, which it never sends; a pass still scores as one", () => {
     const game = gameWith({ mix: mixOf({ [QuestionType.COUNTRY]: 1 }) }, { catalogue: [germany] })
     game.start(tokA, T0)
     const question = viewIn(viewOf(game, tokA, T0), Phase.GUESSING).round.question

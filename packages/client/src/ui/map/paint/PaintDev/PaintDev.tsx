@@ -20,15 +20,6 @@ export const PaintDev = () => {
         onInput={(value) => (paint.strength.value = value)}
         format={(value) => `${value.toFixed(1)}×`}
       />
-      <Slider
-        label="World floor"
-        min={0}
-        max={0.5}
-        step={0.01}
-        value={paint.floor.value}
-        onInput={(value) => (paint.floor.value = value)}
-        format={(value) => `${Math.round(value * 100)}%`}
-      />
       <p class={kit.hint}>
         Scale {formatDistance(paint.scale.value)} · {stats.size} cells
         {stats.size > 0 && (

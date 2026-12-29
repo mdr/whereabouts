@@ -6,7 +6,7 @@ import { RoundGuessType, type PaintSubmission, type RoundGuess, type SpeedBonus 
 import { AnswerType, POINT_SCALE } from "../questions.ts"
 import { regionMisfit, scoreAnswer, type ScoredAnswer } from "./regions.ts"
 import { onGrid } from "./scoring-grid.ts"
-import { buildDistribution, type Kernel } from "./scoring.ts"
+import { buildDistribution } from "./scoring.ts"
 import { speedFactor } from "./speed.ts"
 import type { Instant, Ms, Points } from "../units.ts"
 
@@ -58,13 +58,12 @@ export const scoreRound = (
   answer: ScoredAnswer,
   paint: PaintSubmission | undefined,
   lockedAt: Instant | undefined,
-  kernel: Kernel,
   { startedAt, roundLength, speedBonus }: RoundTiming
 ): ScoredRound => {
   const submittedPaint = paint && Object.keys(paint.cells).length > 0 ? paint : undefined
   const cells = submittedPaint ? [...PaintLayer.fromRecord(submittedPaint.cells).toCells()] : []
   const painted = submittedPaint ? onGrid(buildDistribution(cells, submittedPaint.floor), answer) : undefined
-  const { score: accuracy, parts } = scoreAnswer(painted, answer, kernel)
+  const { score: accuracy, parts } = scoreAnswer(painted, answer)
   const lockedAfter = lockedAt === undefined ? undefined : lockedAt - startedAt
   const timing = { label, lockedAfter, roundLength }
   if (!submittedPaint || !painted)
@@ -90,8 +89,7 @@ export const scoreRound = (
     }
     return { score, guess, ...(speed ? { speed } : {}), facts: { type: FactsType.AREA, ...base, area, region } }
   }
-  if (parts.type !== AnswerType.POINT) throw new Error("area parts for a point answer")
-  const explanation = explainPoint(painted, answer.at, POINT_SCALE, parts.A, parts.B, kernel)
+  const explanation = explainPoint(painted, answer.at, POINT_SCALE, accuracy)
   const best = Math.max(explanation.best, accuracy)
   const point = {
     spot: explanation.spot,

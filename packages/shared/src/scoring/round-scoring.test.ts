@@ -9,7 +9,7 @@ import { FactsType } from "../awards/player-facts.ts"
 import { AnswerType } from "../questions.ts"
 import { regionCells, scoredAnswer, type Area, type ScoredAnswer } from "./regions.ts"
 import { scoreRound, type ScoredRound } from "./round-scoring.ts"
-import { DEFAULT_KERNEL, PASS_SCORE } from "./scoring.ts"
+import { PASS_SCORE } from "./scoring.ts"
 import { MOST_SPEED_FACTOR } from "./speed.ts"
 import outlinesJson from "../../outlines.json" with { type: "json" }
 
@@ -42,7 +42,7 @@ const makeDraft = (paint = EMPTY): Guess => ({ paint, lockedAt: undefined })
 const makeLocked = (at: number, paint = EMPTY): Guess => ({ paint, lockedAt: at })
 
 const score = (answer: ScoredAnswer, guess: Guess | undefined): ScoredRound =>
-  scoreRound("Answer", answer, guess?.paint, guess?.lockedAt, DEFAULT_KERNEL, TIMING)
+  scoreRound("Answer", answer, guess?.paint, guess?.lockedAt, TIMING)
 
 describe("scoreRound", () => {
   it("scores paint on a point answer, and says where it was strongest", () => {
@@ -80,9 +80,9 @@ describe("scoreRound", () => {
     const round = score(paris, makeDraft(paintAround(paris, paris.at.lat + 2.7, paris.at.lon)))
     if (round.facts.type !== FactsType.POINT) throw new Error("point facts expected")
     const { spread, missCost, miss } = round.facts.point
-    expect(round.score).toBeCloseTo(662.7, 1)
-    expect(spread).toBeCloseTo(2.9, 1)
-    expect(missCost).toBeCloseTo(334.4, 1)
+    expect(round.score).toBeCloseTo(771, 0)
+    expect(spread).toBeCloseTo(15.9, 1)
+    expect(missCost).toBeGreaterThan(210)
     expect(spread + missCost + round.score).toBeCloseTo(1000, 5)
     expect(miss).toBeCloseTo(299, 0)
     expect(round.facts.point.hedged).toBe(false)
@@ -144,7 +144,7 @@ describe("scoreRound", () => {
   describe("with the speed bonus", () => {
     const SPEEDY = { ...TIMING, speedBonus: true }
     const scoreSpeedy = (answer: ScoredAnswer, guess: Guess): ScoredRound =>
-      scoreRound("Answer", answer, guess.paint, guess.lockedAt, DEFAULT_KERNEL, SPEEDY)
+      scoreRound("Answer", answer, guess.paint, guess.lockedAt, SPEEDY)
 
     it("multiplies a painted guess by how soon it was locked in, and the awards see the total", () => {
       const paint = paintAround(paris, paris.type === AnswerType.POINT ? paris.at.lat + 1 : 0, 2.35)

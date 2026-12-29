@@ -5,7 +5,7 @@ import { AnswerType, QuestionType } from "../questions.ts"
 import { POINT_GUESSES, REGION_GUESSES, type ReviewGuess } from "./review-painting.ts"
 import { GuessType } from "./score-verdict.ts"
 import { REVIEW_SET_SIZE, ReviewCaseType, reviewCases, guessCase, scoreGuess, type ReviewCase } from "./score-review.ts"
-import { DEFAULT_KERNEL } from "./scoring.ts"
+
 import { decodeCase } from "./scoring-case.ts"
 import type { Points } from "../units.ts"
 import type { QuestionId } from "../ids.ts"
@@ -21,7 +21,7 @@ const HEAVY = { timeout: 20_000 }
 const guesses = (reviewCase: ReviewCase): ReviewGuess[] =>
   reviewCase.type === ReviewCaseType.SINGLE ? [reviewCase.guess] : reviewCase.guesses
 const score = (reviewCase: ReviewCase, i = 0): Points =>
-  scoreGuess(reviewCase.answer, guesses(reviewCase)[i]!.layer, DEFAULT_KERNEL).score
+  scoreGuess(reviewCase.answer, guesses(reviewCase)[i]!.layer).score
 
 describe("score review cases", () => {
   const cases = casesOf(1)
@@ -75,7 +75,7 @@ describe("score review cases", () => {
 
   it("write a guess as a scoring case with the score shown", async () => {
     const c = cases.find(isArea)!
-    const decoded = await decodeCase(await guessCase(c.question, c.answer, guesses(c)[0]!.layer, DEFAULT_KERNEL))
+    const decoded = await decodeCase(await guessCase(c.question, c.answer, guesses(c)[0]!.layer))
     expect(decoded.question.id).toBe(c.question.id)
     expect(decoded.score).toBeCloseTo(score(c), 0)
   })

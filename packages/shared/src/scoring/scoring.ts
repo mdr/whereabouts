@@ -205,12 +205,10 @@ export const scoreFromParts = (A: number, B: number): Points => 500 * (1 + 2 * A
 
 /**
  * What a pass scores: Done with nothing painted, or a blank map when the clock
- * runs out. Half the ~500 that spreading paint evenly over the world earns, so
- * even the vaguest honest guess beats passing, yet far above the ~0 of a
- * confident guess in the wrong place. Reported as A = 0, B = 0.5 so the parts
- * still add up to the score.
+ * runs out. More than paint over most of the world or a confident guess on the
+ * wrong continent, less than knowing roughly which part of the world it is in.
  */
-export const PASS_SCORE: ScoreBreakdown = { score: 250, A: 0, B: 0.5 }
+export const PASS_SCORE: { score: Points } = { score: 200 }
 
 export const scoreDistribution = (
   painted: Distribution,

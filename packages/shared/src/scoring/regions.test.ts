@@ -1,4 +1,3 @@
-import { POINT_SCALE } from "../questions.ts"
 import { describe, expect, it } from "vite-plus/test"
 import {
   cellArea,
@@ -22,17 +21,10 @@ import {
   scoreAnswer,
   scoreArea,
   scoredAnswer,
-  SHAPE_WEIGHT,
   type Area
 } from "./regions.ts"
-import {
-  DEFAULT_KERNEL,
-  PASS_SCORE,
-  buildDistribution,
-  coarsenDistribution,
-  scoreDistribution,
-  type Distribution
-} from "./scoring.ts"
+import { scorePoint } from "./average-miss.ts"
+import { PASS_SCORE, buildDistribution, coarsenDistribution, scoreDistribution, type Distribution } from "./scoring.ts"
 import type { Points } from "../units.ts"
 
 const OUTLINES = outlinesFrom(outlinesJson)
@@ -115,14 +107,12 @@ describe("region questions", () => {
     const exact = scoreArea(paintRegion(germany), germany).score
     const poland = scoreArea(paintRegion(byId("poland-region")), germany).score
     const japan = scoreArea(paintRegion(byId("japan-region")), germany).score
-    // A far bigger country, painted thinly: spreading wrong paint thinly is still wrong.
     const brazil = scoreArea(paintRegion(byId("brazil-region")), germany).score
     expect(exact).toBeGreaterThan(poland)
-    expect(poland).toBeGreaterThan(250) // a near miss still beats a pass
+    expect(poland).toBeGreaterThan(PASS_SCORE.score) // a near miss still beats a pass
     expect(poland).toBeLessThan(800)
-    expect(japan).toBeLessThan(250) // a confident wrong answer is worse than passing
-    expect(brazil).toBeGreaterThan(japan)
-    expect(brazil).toBeLessThan(500)
+    expect(japan).toBeLessThan(PASS_SCORE.score) // a confident wrong answer is worse than passing
+    expect(brazil).toBeLessThan(PASS_SCORE.score)
   })
 
   it("reports coverage and precision", () => {
@@ -147,7 +137,7 @@ describe("region questions", () => {
   })
 })
 
-describe("shape and nearness", () => {
+describe("nearness and coverage", () => {
   const germany = byId("germany-region")
   const resolution = resolutionForTolerance(germany.tolerance)
   const cells = regionCells(germany, resolution)
@@ -198,46 +188,24 @@ describe("shape and nearness", () => {
     expect(Math.abs(missNorth("brunei-region") - missNorth("china-region"))).toBeLessThan(10)
   })
 
-  it("adds the two up: SHAPE_WEIGHT of shape, the rest nearness", () => {
-    const s = scoreArea(coat(poland), germany)
-    expect(s.score).toBeCloseTo(SHAPE_WEIGHT * s.shape + (1 - SHAPE_WEIGHT) * s.nearness, 9)
+  it("takes up to half off for what is left unpainted, less the further the paint is away", () => {
+    const right = scoreArea(coat(cells.slice(0, 1)), germany)
+    expect(right.nearness).toBe(1000)
+    expect(right.score).toBeCloseTo(1000 * (1 - 0.5 * (1 - right.coverage)), 9)
+    expect(right.score).toBeLessThan(520)
+    const near = scoreArea(coat(poland), germany)
+    expect(near.score).toBeCloseTo(near.nearness * (1 - (0.5 * (1 - near.coverage) * near.nearness) / 1000), 9)
   })
 
-  // Shape is 1000 - 500 (A sum (p - q)^2 / a + 2 m^2), with q = a / A on each
-  // of the country's cells and m the paint off it: exact for even coats.
-  describe("shape, worked by hand", () => {
-    const japan = regionCells(byId("japan-region"), resolution)
-    const shape = (d: Distribution): Points => scoreArea(d, germany).shape
-
-    it("an exact coat loses only the floor's square: 1000 - 500 f^2", () => {
-      expect(shape(coat(cells, 0))).toBeCloseTo(1000, 6)
-      expect(shape(coat(cells, 0.05))).toBeCloseTo(998.75, 6)
-    })
-
-    it("paint all off the country pays for the empty country and twice its own square: 1000 - 500 (1 + 2 m^2)", () => {
-      expect(shape(coat(japan, 0.5))).toBeCloseTo(250, 6)
-      expect(shape(coat(japan, 0))).toBe(0)
-    })
-
-    it("half on and half off: 1000 - 500 (1/4 + 2/4)", () => {
-      expect(
-        shape(
-          shares(
-            [
-              [cells, 0.5],
-              [japan, 0.5]
-            ],
-            0
-          )
-        )
-      ).toBeCloseTo(625, 6)
-    })
+  it("leaves the world floor out", () => {
+    expect(score(coat(cells, 0.05))).toBeCloseTo(1000, 6)
+    expect(score(coat(poland, 0.5))).toBeCloseTo(score(coat(poland, 0)), 6)
   })
 
-  it("spilling half the paint just past the border scores about 850", () => {
+  it("spilling half the paint just past the border costs little", () => {
     const s = score(coat(grown(2)))
-    expect(s).toBeGreaterThan(800)
-    expect(s).toBeLessThan(890)
+    expect(s).toBeGreaterThan(930)
+    expect(s).toBeLessThan(995)
   })
 
   it("covering half the country scores about 750", () => {
@@ -253,14 +221,14 @@ describe("shape and nearness", () => {
         [regionCells(byId("japan-region"), resolution), 0.5]
       ])
     )
-    expect(s).toBeGreaterThan(500)
-    expect(s).toBeLessThan(620)
+    expect(s).toBeGreaterThan(600)
+    expect(s).toBeLessThan(720)
   })
 
-  it("a neighbour scores about 400, and a hedge with it more the more paint is on the country", () => {
+  it("a neighbour scores about half marks, and a hedge with it more the more paint is on the country", () => {
     const only = score(coat(poland))
-    expect(only).toBeGreaterThan(350)
-    expect(only).toBeLessThan(450)
+    expect(only).toBeGreaterThan(420)
+    expect(only).toBeLessThan(540)
     const hedges = [0.2, 0.5, 0.8].map((weight) =>
       score(
         shares([
@@ -270,9 +238,8 @@ describe("shape and nearness", () => {
       )
     )
     expect(hedges[0]).toBeGreaterThan(only)
-    expect(hedges[0]).toBeLessThan(620)
-    expect(hedges[1]).toBeGreaterThan(hedges[0]! + 150)
-    expect(hedges[2]).toBeGreaterThan(hedges[1]! + 100)
+    expect(hedges[1]).toBeGreaterThan(hedges[0]!)
+    expect(hedges[2]).toBeGreaterThan(hedges[1]!)
     expect(hedges[2]).toBeGreaterThan(900)
   })
 
@@ -287,19 +254,18 @@ describe("shape and nearness", () => {
         ])
       )
     expect(washed(0.1)).toBeGreaterThan(920)
-    expect(washed(0.5)).toBeGreaterThan(700)
-    expect(washed(0.5)).toBeLessThan(washed(0.1) - 120)
+    expect(washed(0.5)).toBeLessThan(washed(0.1) - 10)
   })
 
-  it("wrong paint spread thinly does not pass for vagueness", () => {
+  it("paint over the wrong continent or the whole world scores less than a pass", () => {
     // A faint blob eight times Germany's area, centred in North America.
     const blob = gridDisk(latLngToCell(40, -100, h3Resolution(resolution - 1)), 22)
     expect(area(blob)).toBeGreaterThan(6 * area(cells))
-    expect(score(coat(blob))).toBeLessThan(250)
+    expect(score(coat(blob))).toBeLessThan(PASS_SCORE.score)
     // The whole world painted evenly: nearly all of it is far away.
     const world = getRes0Cells().flatMap((cell) => cellToChildren(cell, h3Resolution(2)))
     const w = score(coat(world))
-    expect(w).toBeLessThan(50)
+    expect(w).toBeLessThan(150)
   })
 
   it("uneven brushing costs little", () => {
@@ -380,9 +346,9 @@ describe("a continent-sized cell over a small answer", () => {
   // Listing a cell's children at the lake's resolution would be millions of them: seconds, and hundreds of MB.
   it("is shared among the cells under it, not split into millions", { timeout: 2000 }, () => {
     for (const resolution of [0, 1]) {
-      const { shape } = scoreArea(coat([over(resolution)]), lake)
+      const { nearness } = scoreArea(coat([over(resolution)]), lake)
       expect(regionFit(coat([over(resolution)]), lake).precision).toBeLessThan(0.01)
-      expect(shape).toBeGreaterThanOrEqual(0)
+      expect(nearness).toBeGreaterThan(0)
     }
   })
 
@@ -390,7 +356,7 @@ describe("a continent-sized cell over a small answer", () => {
     const coarse = over(4)
     const whole = scoreArea(coat([coarse]), lake)
     const split = scoreArea(coat(cellToChildren(coarse, resolutionForTolerance(lake.tolerance))), lake)
-    expect(whole.shape).toBeCloseTo(split.shape, 1)
+    expect(Math.abs(whole.score - split.score)).toBeLessThan(5)
     expect(regionFit(coat([coarse]), lake).precision).toBeCloseTo(
       regionFit(coat(cellToChildren(coarse, resolutionForTolerance(lake.tolerance))), lake).precision,
       3
@@ -399,25 +365,26 @@ describe("a continent-sized cell over a small answer", () => {
 })
 
 describe("scoreAnswer", () => {
-  it("scores a region by its shape and nearness, a point by its kernel, and nothing painted as a pass", () => {
+  it("scores a region by nearness and coverage, a point by nearness, and nothing painted as a pass", () => {
     const germany = byId("germany-region")
     const painted = paintRegion(germany)
     const region = scoreArea(painted, germany)
-    expect(scoreAnswer(painted, germany, DEFAULT_KERNEL)).toEqual({
+    expect(scoreAnswer(painted, germany)).toEqual({
       score: region.score,
-      parts: { type: AnswerType.AREA, shape: region.shape, nearness: region.nearness }
+      parts: { type: AnswerType.AREA, nearness: region.nearness, coverage: region.coverage }
     })
 
     const place = pointOf("Paris")
-    const point = scoreDistribution(painted, place.at, POINT_SCALE, DEFAULT_KERNEL)
-    expect(scoreAnswer(painted, place, DEFAULT_KERNEL)).toEqual({
-      score: point.score,
-      parts: { type: AnswerType.POINT, A: point.A, B: point.B }
+    const point = scorePoint(painted, place.at)
+    expect(scoreAnswer(painted, place)).toEqual({
+      score: point,
+      parts: { type: AnswerType.POINT, nearness: point }
     })
 
-    const pass = { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, A: PASS_SCORE.A, B: PASS_SCORE.B } }
-    expect(scoreAnswer(undefined, place, DEFAULT_KERNEL)).toEqual(pass)
-    expect(scoreAnswer(undefined, germany, DEFAULT_KERNEL)).toEqual(pass)
+    const pass = { score: PASS_SCORE.score, parts: { type: AnswerType.POINT, nearness: PASS_SCORE.score } }
+    expect(scoreAnswer(undefined, place)).toEqual(pass)
+    expect(scoreAnswer(undefined, germany)).toEqual(pass)
+    expect(scoreAnswer(coat([]), place)).toEqual(pass)
   })
 })
 
@@ -434,13 +401,13 @@ describe("disputed land", () => {
   })
 
   it("adds nothing and costs nothing when painted too", () => {
-    const alone = scoreAnswer(coat(indiaCells), india, DEFAULT_KERNEL).score
-    const withDisputed = scoreAnswer(coat([...indiaCells, ...disputedCells]), india, DEFAULT_KERNEL).score
+    const alone = scoreAnswer(coat(indiaCells), india).score
+    const withDisputed = scoreAnswer(coat([...indiaCells, ...disputedCells]), india).score
     expect(withDisputed).toBeCloseTo(alone, 6)
   })
 
   it("painted alone, scores as a pass", () => {
-    expect(scoreAnswer(coat(disputedCells), india, DEFAULT_KERNEL).score).toBe(PASS_SCORE.score)
+    expect(scoreAnswer(coat(disputedCells), india).score).toBe(PASS_SCORE.score)
   })
 
   it("is not on the fit either", () => {
