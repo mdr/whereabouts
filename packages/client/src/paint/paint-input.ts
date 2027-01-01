@@ -11,14 +11,29 @@ import type { PaintModel } from "./paint-model"
 import type { PaintView } from "./paint-view"
 import { forTabbedControl, isTyping } from "../keyboard/keys"
 import { PAN_HOLD, runPaintKey, type PaintKeyTarget } from "../keyboard/shortcuts"
-import { strokePoints, touchMove, touchStart, TouchStep, type ScreenPoint } from "./stroke"
+import { strokePoints, touchStart, TouchStep, type ScreenPoint, type StrokeProgress } from "./stroke"
 import { Tool, type StrokeTool } from "./tool"
-import type { Degrees, Km, Px } from "@whereabouts/shared/units"
+import type { Degrees, Km, Ms, Px } from "@whereabouts/shared/units"
 
 /** How near a point a small country's answer counts as under it, for the Fill tool. */
 const FILL_SMALL: Px = 12
 /** The closest a stamp's cells are on screen: any finer would cost much and show nothing. */
 const MIN_CELL_SPACING: Px = 3
+
+/** The finger making a stroke. */
+interface Finger {
+  id: number
+  startedAt: Ms
+  start: Point
+  reach: Px
+}
+
+interface Stroke {
+  tool: StrokeTool
+  last: Point | undefined
+  /** Undefined for the mouse. */
+  finger: Finger | undefined
+}
 
 /** Add a listener, and return what removes it. */
 const listen = <K extends keyof WindowEventMap>(
@@ -40,7 +55,9 @@ export class PaintInput {
   private spaceHeld = false
   /** Where a middle-button drag last was, while one pans the map. */
   private middleFrom: ScreenPoint | undefined = undefined
-  private stroke: { tool: StrokeTool; last: Point | undefined } | undefined = undefined
+  private stroke: Stroke | undefined = undefined
+  /** Touches a stroke carried on without: while one stays down, a resting palm, it is no part of later strokes either. */
+  private readonly bystanders = new Set<number>()
   private hoverListeners = new Set<(position: LatLon) => void>()
   /** Where the mouse is over the map, so the footprint can be redrawn without it moving. */
   private pointerAt: LngLat | undefined = undefined
@@ -60,30 +77,66 @@ export class PaintInput {
       map.on(type, handler)
       return () => map.off(type, handler)
     }
+    const canvas = map.getCanvasContainer()
     const onDown = (event: MapMouseEvent): void => {
       if (!this.canPaint() || event.originalEvent.button !== 0 || !gameMap.onSurface(event.point)) return
       this.beginStroke(event.point)
     }
-    // Two fingers pan and zoom, which MapLibre handles itself once the
-    // one-finger stroke is abandoned (stroke.ts).
+    // MapLibre's `points` count every finger on the page; a thumb on a card or the toolbar is no part of a gesture on the map.
+    const touchesOnMap = (event: MapTouchEvent): { id: number; point: Point }[] =>
+      Array.from(event.originalEvent.touches).flatMap((touch, index) =>
+        touch.target instanceof Node && canvas.contains(touch.target) && !this.bystanders.has(touch.identifier)
+          ? [{ id: touch.identifier, point: event.points[index]! }]
+          : []
+      )
+    const forgetLifted = (event: MapTouchEvent): void => {
+      const down = new Set(Array.from(event.originalEvent.touches, (touch) => touch.identifier))
+      for (const id of this.bystanders) if (!down.has(id)) this.bystanders.delete(id)
+    }
     const onTouchStart = (event: MapTouchEvent): void => {
-      if (touchStart(event.points.length, this.canPaint()) === TouchStep.ABANDON) {
-        this.abandonStroke()
-        return
+      forgetLifted(event)
+      const touches = touchesOnMap(event)
+      // A lift that never reached us.
+      if (this.stroke?.finger && !touches.some(({ id }) => id === this.stroke?.finger?.id)) this.endStroke()
+      const progress = this.progress(event)
+      switch (touchStart(touches.length, this.canPaint(), progress)) {
+        case TouchStep.IGNORE:
+          return
+        // Two fingers pan and zoom, which MapLibre handles itself once the stroke is abandoned.
+        case TouchStep.ABANDON:
+          this.abandonStroke(progress!)
+          return
+        // Prevented, MapLibre takes no pinch or two-finger tap from the new touch.
+        case TouchStep.CONTINUE:
+          event.preventDefault()
+          for (const { id } of touches) if (id !== this.stroke?.finger?.id) this.bystanders.add(id)
+          this.model.touchIgnored(progress!)
+          return
+        case TouchStep.BEGIN: {
+          const [touch] = touches
+          if (!touch || !gameMap.onSurface(touch.point)) return
+          event.preventDefault()
+          const finger = { id: touch.id, startedAt: event.originalEvent.timeStamp, start: touch.point, reach: 0 }
+          this.beginStroke(touch.point, finger)
+        }
       }
-      if (!gameMap.onSurface(event.point)) return
-      event.preventDefault()
-      this.beginStroke(event.point)
     }
     const onTouchMove = (event: MapTouchEvent): void => {
-      const step = touchMove(event.points.length, this.stroke !== undefined)
-      if (step === TouchStep.ABANDON) this.abandonStroke()
-      if (step !== TouchStep.CONTINUE) return
+      const finger = this.stroke?.finger
+      const touch = finger && touchesOnMap(event).find(({ id }) => id === finger.id)
+      if (!finger || !touch) return
       event.preventDefault()
-      this.strokeTo(event.point)
+      finger.reach = Math.max(finger.reach, touch.point.dist(finger.start))
+      this.strokeTo(touch.point)
       this.view.queue()
     }
-    const onTouchEnd = (): void => this.endStroke()
+    // A stroke ends when its own finger lifts, not a palm beside it.
+    const onTouchEnd = (event: MapTouchEvent): void => {
+      forgetLifted(event)
+      const finger = this.stroke?.finger
+      if (finger && Array.from(event.originalEvent.touches).some((touch) => touch.identifier === finger.id)) return
+      this.endStroke()
+    }
     const onMove = (event: MapMouseEvent): void => {
       const onEarth = gameMap.onSurface(event.point)
       // A tap also sends a mouse move, which shouldn't leave a footprint behind.
@@ -150,7 +203,6 @@ export class PaintInput {
       delete map.getContainer().dataset["panning"]
       this.applyInteraction()
     }
-    const canvas = map.getCanvasContainer()
     const onKeyUp = (event: KeyboardEvent): void => {
       if (PAN_HOLD.matches(event)) {
         this.spaceHeld = false
@@ -278,11 +330,11 @@ export class PaintInput {
 
   // ---- strokes: shared by mouse and touch -----------------------------------
 
-  private beginStroke(point: Point): void {
+  private beginStroke(point: Point, finger?: Finger): void {
     const tool = this.tool.value
     if (tool !== Tool.PAINT && tool !== Tool.ERASE) return
     this.model.beginStroke(tool)
-    this.stroke = { tool, last: undefined }
+    this.stroke = { tool, last: undefined, finger }
     this.strokeTo(point)
     this.view.queue()
   }
@@ -293,10 +345,15 @@ export class PaintInput {
   }
 
   /** A stroke that turned out to be the start of a pinch: end it and take its paint back. */
-  private abandonStroke(): void {
-    if (!this.stroke) return
+  private abandonStroke(progress: StrokeProgress): void {
     this.stroke = undefined
-    this.model.abandonStroke()
+    this.model.abandonStroke(progress)
+  }
+
+  /** How far a finger's stroke has got by the time of `event`; undefined with no such stroke. */
+  private progress(event: MapTouchEvent): StrokeProgress | undefined {
+    const finger = this.stroke?.finger
+    return finger && { age: event.originalEvent.timeStamp - finger.startedAt, reach: finger.reach }
   }
 
   /**

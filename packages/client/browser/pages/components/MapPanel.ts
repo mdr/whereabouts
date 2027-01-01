@@ -113,11 +113,12 @@ export class MapPanel extends PageObject {
     await this.#page.mouse.move(x, y)
   }
 
-  async #touch(type: "touchStart" | "touchMove" | "touchEnd", points: { x: Px; y: Px }[]): Promise<void> {
+  /** The fingers down, in the order they landed; for touchEnd, those lifting (none: all of them). */
+  async #touch(type: "touchStart" | "touchMove" | "touchEnd", points: { x: Px; y: Px; id?: number }[]): Promise<void> {
     this.#cdp ??= await this.#page.context().newCDPSession(this.#page)
     await this.#cdp.send("Input.dispatchTouchEvent", {
       type,
-      touchPoints: points.map(({ x, y }, id) => ({ x, y, id, radiusX: 8, radiusY: 8, force: 1 }))
+      touchPoints: points.map(({ x, y, id }, index) => ({ x, y, id: id ?? index, radiusX: 8, radiusY: 8, force: 1 }))
     })
   }
 
@@ -130,6 +131,62 @@ export class MapPanel extends PageObject {
       await paceGesture(this.#page, 30)
     }
     await this.#touch("touchEnd", [])
+  }
+
+  /**
+   * A one-finger stroke from `at`, twice as long as fingerDrag's; halfway a
+   * palm lands on the map below it, and lifts before the finger does.
+   */
+  async fingerDragJoinedByPalm(at: MapSpot): Promise<void> {
+    const { x, y } = await this.#point(at)
+    const finger = (i: number): { x: Px; y: Px } => ({ x: x + i * 8, y: y + i * 4 })
+    const palm = { x: x + 120, y: y + 160 }
+    await this.#touch("touchStart", [finger(0)])
+    for (let i = 1; i <= 8; i++) {
+      await this.#touch("touchMove", [finger(i)])
+      await paceGesture(this.#page, 40)
+    }
+    await this.#touch("touchStart", [finger(8), palm])
+    for (let i = 9; i <= 12; i++) {
+      await this.#touch("touchMove", [finger(i), palm])
+      await paceGesture(this.#page, 40)
+    }
+    await this.#touch("touchEnd", [{ ...palm, id: 1 }])
+    for (let i = 13; i <= 16; i++) {
+      await this.#touch("touchMove", [finger(i)])
+      await paceGesture(this.#page, 40)
+    }
+    await this.#touch("touchEnd", [])
+  }
+
+  /** As fingerDrag, with a thumb resting on the toolbar from before it to after. */
+  async fingerDragWithThumbOnToolbar(at: MapSpot): Promise<void> {
+    const { x, y } = await this.#point(at)
+    const label = await this.#page.getByTestId(hudTestIds.toolbar).locator("label").boundingBox()
+    if (!label) throw new Error("the toolbar is not on screen")
+    const thumb = { x: label.x + 4, y: label.y + label.height / 2 }
+    await this.#touch("touchStart", [thumb])
+    await paceGesture(this.#page, 30)
+    await this.#touch("touchStart", [thumb, { x, y }])
+    for (let i = 1; i <= 8; i++) {
+      await this.#touch("touchMove", [thumb, { x: x + i * 8, y: y + i * 4 }])
+      await paceGesture(this.#page, 30)
+    }
+    await this.#touch("touchEnd", [])
+  }
+
+  async zoom(): Promise<Zoom> {
+    return this.#page.evaluate(() => window.testHooks.map!.map.getZoom())
+  }
+
+  /** The map stays at `zoom` for `duration`. */
+  async expectZoomStays(zoom: Zoom, duration: Ms = 500): Promise<void> {
+    await stillTrueFor(
+      `the map staying at zoom ${zoom}`,
+      duration,
+      () => this.zoom(),
+      (now) => Math.abs(now - zoom) < 0.001
+    )
   }
 
   /** A stroke from `at` the way this screen's player makes one: a finger on a touch screen, else the mouse. */

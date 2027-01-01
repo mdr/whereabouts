@@ -5,7 +5,12 @@
 export const WEB_LOG_CODES = {
   app: { started: "app.started" },
   map: { created: "map.created" },
-  paint: { reset: "paint.reset", restored: "paint.restored" },
+  paint: {
+    reset: "paint.reset",
+    restored: "paint.restored",
+    strokeTakenBack: "paint.strokeTakenBack",
+    touchIgnored: "paint.touchIgnored"
+  },
   connection: { changed: "connection.changed" },
   clock: { wallStepped: "clock.wallStepped", roundSeenLate: "clock.roundSeenLate" },
   setup: { restored: "setup.restored" }

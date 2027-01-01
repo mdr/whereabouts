@@ -18,7 +18,9 @@ interface Harness {
   fillable: { value: boolean }
   container: HTMLElement
   mouse: (name: string, x: number) => void
-  touch: (name: string, x: number, fingers: number) => void
+  touchIgnored: Mock
+  /** A touch event at `at` ms with these fingers down, each by its id, where it is, and whether it is off the map. */
+  touch: (name: string, at: number, fingers: { id: number; x: number; offMap?: boolean }[]) => Mock
 }
 
 let input: PaintInput | undefined = undefined
@@ -44,6 +46,7 @@ const setup = (): Harness => {
   const stamp = vi.fn()
   const endStroke = vi.fn()
   const abandonStroke = vi.fn()
+  const touchIgnored = vi.fn()
   const fillAt = vi.fn()
   const fillable = signal(false)
   const model = {
@@ -53,6 +56,7 @@ const setup = (): Harness => {
     beginStroke: vi.fn(),
     endStroke,
     abandonStroke,
+    touchIgnored,
     fillAt,
     stamp
   } as unknown as PaintModel
@@ -66,13 +70,20 @@ const setup = (): Harness => {
       lngLat: { lat: 0, lng: x },
       originalEvent: { button: 0 }
     })
-  const touch = (name: string, x: number, fingers: number): void =>
+  const canvas = container.appendChild(document.createElement("canvas"))
+  const touch = (name: string, at: number, fingers: { id: number; x: number; offMap?: boolean }[]): Mock => {
+    const preventDefault = vi.fn()
     handlers.get(name)!({
-      point: new Point(x, 0),
-      points: Array.from({ length: fingers }, () => new Point(x, 0)),
-      preventDefault: vi.fn()
+      points: fingers.map(({ x }) => new Point(x, 0)),
+      originalEvent: {
+        timeStamp: at,
+        touches: fingers.map(({ id, offMap }) => ({ identifier: id, target: offMap ? document.body : canvas }))
+      },
+      preventDefault
     })
-  return { input, stamp, endStroke, abandonStroke, fillAt, cancel, fillable, container, mouse, touch }
+    return preventDefault
+  }
+  return { input, stamp, endStroke, abandonStroke, touchIgnored, fillAt, cancel, fillable, container, mouse, touch }
 }
 
 const space = (type: "keydown" | "keyup"): void => {
@@ -148,16 +159,101 @@ describe("a paint stroke", () => {
     expect(stamp).toHaveBeenCalled()
   })
 
-  it("takes a one-finger stroke back when a second finger makes it a pinch", () => {
+  const FINGER = 1
+  const PALM = 2
+
+  it("takes a one-finger stroke back when a second finger soon makes it a pinch", () => {
     const { stamp, abandonStroke, touch } = setup()
-    touch("touchstart", 0, 1)
-    touch("touchmove", 50, 1)
+    touch("touchstart", 0, [{ id: FINGER, x: 0 }])
     expect(stamp).toHaveBeenCalled()
     stamp.mockClear()
-    touch("touchmove", 60, 2)
-    expect(abandonStroke).toHaveBeenCalledTimes(1)
-    touch("touchmove", 100, 1)
+    const prevented = touch("touchstart", 80, [
+      { id: FINGER, x: 0 },
+      { id: PALM, x: 200 }
+    ])
+    expect(abandonStroke).toHaveBeenCalledWith({ age: 80, reach: 0 })
+    expect(prevented).not.toHaveBeenCalled()
+    touch("touchmove", 120, [
+      { id: FINGER, x: 50 },
+      { id: PALM, x: 250 }
+    ])
+    touch("touchend", 200, [{ id: FINGER, x: 50 }])
+    touch("touchmove", 240, [{ id: FINGER, x: 100 }])
     expect(stamp).not.toHaveBeenCalled()
+  })
+
+  it("carries a stroke on when a palm lands on it, keeps the map out of it, and ends with its own finger", () => {
+    const { stamp, abandonStroke, endStroke, touchIgnored, touch } = setup()
+    endStroke.mockClear()
+    touch("touchstart", 0, [{ id: FINGER, x: 0 }])
+    touch("touchmove", 400, [{ id: FINGER, x: 100 }])
+    const prevented = touch("touchstart", 500, [
+      { id: PALM, x: 300 },
+      { id: FINGER, x: 100 }
+    ])
+    expect(prevented).toHaveBeenCalled()
+    expect(touchIgnored).toHaveBeenCalledWith({ age: 500, reach: 100 })
+    stamp.mockClear()
+    touch("touchmove", 600, [
+      { id: PALM, x: 310 },
+      { id: FINGER, x: 150 }
+    ])
+    expect(stamp.mock.calls.map(([at]) => (at as { lon: number }).lon)).toEqual([110, 120, 130, 140, 150])
+    touch("touchend", 700, [{ id: FINGER, x: 150 }])
+    expect(endStroke).not.toHaveBeenCalled()
+    touch("touchend", 800, [])
+    expect(endStroke).toHaveBeenCalledTimes(1)
+    expect(abandonStroke).not.toHaveBeenCalled()
+  })
+
+  it("paints again beside a palm that stays down, until it lifts", () => {
+    const { stamp, touch } = setup()
+    touch("touchstart", 0, [{ id: FINGER, x: 0 }])
+    touch("touchmove", 400, [{ id: FINGER, x: 100 }])
+    touch("touchstart", 500, [
+      { id: FINGER, x: 100 },
+      { id: PALM, x: 300 }
+    ])
+    touch("touchend", 600, [{ id: PALM, x: 300 }])
+    stamp.mockClear()
+    const prevented = touch("touchstart", 900, [
+      { id: PALM, x: 300 },
+      { id: 3, x: 500 }
+    ])
+    expect(prevented).toHaveBeenCalled()
+    expect(stamp.mock.calls.map(([at]) => (at as { lon: number }).lon)).toEqual([500])
+    touch("touchend", 1000, [])
+    stamp.mockClear()
+    // The same two touches afresh are a pinch.
+    touch("touchstart", 2000, [{ id: PALM, x: 300 }])
+    touch("touchstart", 2050, [
+      { id: PALM, x: 300 },
+      { id: 3, x: 500 }
+    ])
+    touch("touchmove", 2100, [
+      { id: PALM, x: 300 },
+      { id: 3, x: 540 }
+    ])
+    expect(stamp).toHaveBeenCalledTimes(1)
+  })
+
+  it("paints past a thumb resting on a card or the toolbar", () => {
+    const { stamp, abandonStroke, touch } = setup()
+    const thumb = { id: PALM, x: 900, offMap: true }
+    touch("touchstart", 0, [thumb, { id: FINGER, x: 0 }])
+    touch("touchmove", 50, [thumb, { id: FINGER, x: 40 }])
+    expect(stamp.mock.calls.map(([at]) => (at as { lon: number }).lon)).toEqual([0, 10, 20, 30, 40])
+    expect(abandonStroke).not.toHaveBeenCalled()
+  })
+
+  it("starts afresh when a stroke's finger has gone without a lift being heard", () => {
+    const { endStroke, abandonStroke, stamp, touch } = setup()
+    endStroke.mockClear()
+    touch("touchstart", 0, [{ id: FINGER, x: 0 }])
+    touch("touchstart", 5000, [{ id: 7, x: 500 }])
+    expect(endStroke).toHaveBeenCalledTimes(1)
+    expect(abandonStroke).not.toHaveBeenCalled()
+    expect(stamp).toHaveBeenCalledTimes(2)
   })
 
   it("does not paint with the pan tool", () => {

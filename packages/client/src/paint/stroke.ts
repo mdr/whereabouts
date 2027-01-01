@@ -1,5 +1,5 @@
 /** The geometry and touch rules of a brush stroke, apart from the map they act on. */
-import type { Px } from "@whereabouts/shared/units"
+import type { Ms, Px } from "@whereabouts/shared/units"
 
 export interface ScreenPoint {
   x: Px
@@ -26,21 +26,31 @@ export const strokePoints = (from: ScreenPoint | undefined, to: ScreenPoint, bru
 
 export enum TouchStep {
   BEGIN = "BEGIN",
+  /** Carry on with the stroke, leaving the new touch out of it. */
   CONTINUE = "CONTINUE",
   /** End the stroke and take its paint back: it was the start of a pinch. */
   ABANDON = "ABANDON",
   IGNORE = "IGNORE"
 }
 
-/**
- * One finger uses the current tool; two always pan and zoom. A pinch starts
- * with a single touch for a moment, so a second finger abandons the stroke
- * the first began.
- */
-export const touchStart = (fingers: number, canPaint: boolean): TouchStep =>
-  fingers === 1 && canPaint ? TouchStep.BEGIN : TouchStep.ABANDON
+/** How long a finger's stroke has run, and the furthest it has been from where it began. */
+export interface StrokeProgress {
+  age: Ms
+  reach: Px
+}
 
-export const touchMove = (fingers: number, painting: boolean): TouchStep => {
-  if (!painting) return TouchStep.IGNORE
-  return fingers === 1 ? TouchStep.CONTINUE : TouchStep.ABANDON
+/** A pinch's second finger lands within this of its first. */
+export const PINCH_WINDOW: Ms = 250
+/** A finger waiting for a pinch's second drifts less than this. */
+export const PINCH_DRIFT: Px = 12
+
+/**
+ * One finger uses the current tool; two pan and zoom. A pinch starts with a
+ * single touch for a moment, so a second finger abandons a stroke that is
+ * young or has stayed put. Any other stroke was meant, and the second touch
+ * a palm or a thumb: the stroke carries on without it.
+ */
+export const touchStart = (fingers: number, canPaint: boolean, stroke: StrokeProgress | undefined): TouchStep => {
+  if (stroke) return stroke.age >= PINCH_WINDOW && stroke.reach >= PINCH_DRIFT ? TouchStep.CONTINUE : TouchStep.ABANDON
+  return fingers === 1 && canPaint ? TouchStep.BEGIN : TouchStep.IGNORE
 }

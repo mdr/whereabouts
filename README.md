@@ -502,8 +502,9 @@ The outline under the pointer is the brush footprint: the exact hex cells the ne
 resolution the layer picks for that brush size and zoom, so at world zoom you see the
 large cells you are about to lay down. It is dotted when erasing.
 On a touchscreen one finger uses the current tool (so it paints, or pans
-with the Pan tool) and two fingers always pan and zoom; a pinch that
-started as a stray one-finger dab takes that paint back. Below 640px wide
+with the Pan tool) and two fingers pan and zoom; a pinch that
+started as a stray one-finger dab takes that paint back. A touch that lands on a
+stroke already under way (a resting palm) is ignored, and so is one off the map. Below 640px wide
 (phones) the HUD becomes one column: cards at the top, the toolbar across
 the bottom with icon-only tool buttons, and the map in between; the zoom
 buttons go (pinch instead) and the scale and the attribution button sit above

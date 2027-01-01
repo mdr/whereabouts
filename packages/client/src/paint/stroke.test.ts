@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test"
-import { strokePoints, touchMove, touchStart, TouchStep } from "./stroke"
+import { PINCH_DRIFT, PINCH_WINDOW, strokePoints, touchStart, TouchStep, type StrokeProgress } from "./stroke"
 
 describe("strokePoints", () => {
   it("stamps where a stroke starts", () => {
@@ -24,18 +24,29 @@ describe("strokePoints", () => {
 })
 
 describe("touch", () => {
+  const stroke = (age: number, reach: number): StrokeProgress => ({ age, reach })
+
   it("paints with one finger when painting is on", () => {
-    expect(touchStart(1, true)).toBe(TouchStep.BEGIN)
-    expect(touchMove(1, true)).toBe(TouchStep.CONTINUE)
+    expect(touchStart(1, true, undefined)).toBe(TouchStep.BEGIN)
   })
 
-  it("gives a pinch to the map, taking back the stroke its first finger began", () => {
-    expect(touchStart(2, true)).toBe(TouchStep.ABANDON)
-    expect(touchMove(2, true)).toBe(TouchStep.ABANDON)
+  it("leaves the map a pinch, and one finger when painting is off", () => {
+    expect(touchStart(2, true, undefined)).toBe(TouchStep.IGNORE)
+    expect(touchStart(3, true, undefined)).toBe(TouchStep.IGNORE)
+    expect(touchStart(1, false, undefined)).toBe(TouchStep.IGNORE)
   })
 
-  it("leaves one finger to the map when painting is off", () => {
-    expect(touchStart(1, false)).toBe(TouchStep.ABANDON)
-    expect(touchMove(1, false)).toBe(TouchStep.IGNORE)
+  it("takes back a stroke a second finger joins early, as the start of a pinch", () => {
+    expect(touchStart(2, true, stroke(0, 0))).toBe(TouchStep.ABANDON)
+    expect(touchStart(2, true, stroke(PINCH_WINDOW - 1, 300))).toBe(TouchStep.ABANDON)
+  })
+
+  it("takes back a stroke that has stayed put however long, as a slow pinch", () => {
+    expect(touchStart(2, true, stroke(5000, PINCH_DRIFT - 1))).toBe(TouchStep.ABANDON)
+  })
+
+  it("carries on with a stroke that was meant when a palm lands, however many touches", () => {
+    expect(touchStart(2, true, stroke(PINCH_WINDOW, PINCH_DRIFT))).toBe(TouchStep.CONTINUE)
+    expect(touchStart(4, true, stroke(10_000, 800))).toBe(TouchStep.CONTINUE)
   })
 })

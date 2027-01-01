@@ -13,6 +13,7 @@ import { trimToHint, type HintBand } from "@whereabouts/shared/hints"
 import type { H3Cell } from "@whereabouts/shared/h3"
 import type { LatLon } from "@whereabouts/shared/geo"
 import type { StrokeTool, Tool } from "./tool"
+import type { StrokeProgress } from "./stroke"
 import type { FillTarget, FillType, Filler } from "./fill-target"
 import type { Km, Ms } from "@whereabouts/shared/units"
 import type { TimeoutHandle } from "@whereabouts/shared/timeout"
@@ -287,11 +288,23 @@ export class PaintModel {
   }
 
   /** End a stroke and take its paint back, leaving nothing to redo. */
-  abandonStroke(): void {
+  abandonStroke(stroke: StrokeProgress): void {
+    this.telemetry.logger.info(WEB_LOG_CODES.paint.strokeTakenBack, "a stroke was taken back for a pinch", {
+      strokeMs: Math.round(stroke.age),
+      reachPx: Math.round(stroke.reach)
+    })
     this.endStroke()
     this.stepBack()
     this.redoStack.pop()
     this.syncHistoryFlags()
+  }
+
+  /** A touch landed during a stroke that carried on without it. */
+  touchIgnored(stroke: StrokeProgress): void {
+    this.telemetry.logger.info(WEB_LOG_CODES.paint.touchIgnored, "a stroke carried on past another touch", {
+      strokeMs: Math.round(stroke.age),
+      reachPx: Math.round(stroke.reach)
+    })
   }
 
   // ---- undo / redo: one entry per stroke, clear, fill or trim ---------------

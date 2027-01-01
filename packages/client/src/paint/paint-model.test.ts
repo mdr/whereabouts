@@ -146,7 +146,7 @@ describe("PaintModel", () => {
       model.beginStroke(Tool.PAINT)
       model.stamp(PARIS, 20, 1)
 
-      model.abandonStroke()
+      model.abandonStroke({ age: 40, reach: 0 })
       expect(cells(model)).toEqual(before)
       expect(model.stroking.value).toBeUndefined()
       expect(model.canRedo.value).toBe(false)
@@ -419,7 +419,7 @@ describe("PaintModel", () => {
       return { model, telemetry }
     }
 
-    it("tracks clear, undo and redo, but not the stroke a pinch takes back", () => {
+    it("tracks clear, undo and redo, and logs the stroke a pinch takes back", () => {
       const { model, telemetry } = tracked()
       paintStroke(model, PARIS)
       model.clear()
@@ -427,12 +427,16 @@ describe("PaintModel", () => {
       model.redo()
       model.beginStroke(Tool.PAINT)
       model.stamp(MADRID, 20, 1)
-      model.abandonStroke()
+      model.abandonStroke({ age: 80.4, reach: 3.2 })
       expect(telemetry.codes()).toEqual([
         ANALYTICS_CODES.paint.cleared,
         ANALYTICS_CODES.paint.undone,
-        ANALYTICS_CODES.paint.redone
+        ANALYTICS_CODES.paint.redone,
+        WEB_LOG_CODES.paint.strokeTakenBack
       ])
+      expect(telemetry.lastFields(WEB_LOG_CODES.paint.strokeTakenBack)).toEqual({ strokeMs: 80, reachPx: 3 })
+      model.touchIgnored({ age: 2300, reach: 412 })
+      expect(telemetry.lastFields(WEB_LOG_CODES.paint.touchIgnored)).toEqual({ strokeMs: 2300, reachPx: 412 })
     })
 
     it("tracks a trim with how much it took, even when it took nothing", () => {
