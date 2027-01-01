@@ -318,19 +318,50 @@ describe("OnlineGameService view", () => {
     expect(conn.lastError.value).toBeUndefined()
   })
 
-  it("keeps the clock offset of the least delayed message, until a reconnect", () => {
+  const timedRound = (serverTime: number, index: number): GameView =>
+    makeGuessingView({
+      serverTime,
+      round: { index, total: 5, question: makeQuestionView(), deadline: serverTime + 10_000 }
+    })
+
+  it("gives a round its full length after the device's clock is set mid-game", () => {
+    vi.useFakeTimers({ now: 1_000_000 })
+    const { conn, client, telemetry } = connected()
+    client.open()
+    client.state(makeLobbyView({ serverTime: 1_003_450 }))
+    vi.advanceTimersByTime(30_000)
+    vi.setSystemTime(Date.now() + 3440)
+    client.state(timedRound(1_033_450, 0))
+    expect(conn.timeUntil(1_043_450)).toBe(10_000)
+    expect(telemetry.lastFields(WEB_LOG_CODES.clock.wallStepped)).toEqual({ stepMs: 3440 })
+    expect(telemetry.codes()).not.toContain(WEB_LOG_CODES.clock.roundSeenLate)
+  })
+
+  it("times a round by the least delayed message, until a reconnect", () => {
     vi.useFakeTimers({ now: 10_000 })
     const { conn, client } = connected()
     client.open()
     client.state(makeLobbyView({ serverTime: 12_500 }))
-    vi.setSystemTime(20_000)
+    vi.advanceTimersByTime(10_000)
     client.state(makeLobbyView({ serverTime: 21_500 }))
-    expect(conn.clockOffset.value).toBe(2500)
+    expect(conn.timeUntil(32_500)).toBe(10_000)
 
     client.close()
     client.open()
     client.state(makeLobbyView({ serverTime: 21_500 }))
-    expect(conn.clockOffset.value).toBe(1500)
+    expect(conn.timeUntil(31_500)).toBe(10_000)
+  })
+
+  it("logs a timed round whose start came late, once", () => {
+    vi.useFakeTimers({ now: 10_000 })
+    const { client, telemetry } = connected()
+    client.open()
+    client.state(timedRound(10_000, 0))
+    vi.advanceTimersByTime(20_000)
+    client.state(timedRound(28_500, 1))
+    client.state(timedRound(28_500, 1))
+    const late = telemetry.entries.filter((entry) => entry.code === WEB_LOG_CODES.clock.roundSeenLate)
+    expect(late.map((entry) => entry.fields)).toEqual([{ lateMs: 1500 }])
   })
 
   it("hands back your paint while guessing, but not paint from before a reconnect", () => {

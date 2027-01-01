@@ -25,6 +25,8 @@ import { describeDisconnect, type Rejection } from "../net/rejection"
 import { reloadForNewBuild } from "../net/stale-build"
 import { CLIENT_BUILD } from "../build"
 import { startHeartbeat, type Heartbeat } from "../net/heartbeat"
+import { ServerClock } from "../net/server-clock"
+import { WallClockWatch } from "../net/wall-clock-watch"
 import type { Instant, Ms } from "@whereabouts/shared/units"
 import { GameMode } from "./game-mode"
 import { ConfigureOrigin, type GameService } from "./game-service"
@@ -44,6 +46,14 @@ const wsUrl = (): string => {
  * has gone.
  */
 const JOIN_ATTEMPTS = 20
+
+/** A round's start this late is worth a log line: the player lost that much of the round. */
+const LATE_ROUND_START: Ms = 1000
+
+const startsTimedRound = (view: GameView, last: GameView | undefined): boolean =>
+  view.phase === Phase.GUESSING &&
+  view.round.deadline !== undefined &&
+  !(last?.phase === Phase.GUESSING && last.round.index === view.round.index)
 
 /** What an OnlineGameService needs of the Rivalis client, so tests can drive a fake. */
 export interface GameClient {
@@ -72,11 +82,6 @@ export class OnlineGameService implements GameService {
   readonly view = signal<GameView | undefined>(undefined)
   readonly status = signal<ConnectionState>({ type: ConnectionStatus.IDLE })
   readonly lastError = signal<string | undefined>(undefined)
-  /**
-   * serverTime - Date.now(), so deadlines can be shown on the local clock. A
-   * message handled late reads low, never high, so this is the largest seen
-   * since the connection opened.
-   */
   readonly clockOffset = signal<Ms>(0)
   readonly code = computed(() => this.view.value?.code)
   /** Whether a command sent now reaches the server: only paint and Done are resent after a drop. */
@@ -90,7 +95,8 @@ export class OnlineGameService implements GameService {
   /** What the server has sent since this connection opened, for the state messages that follow. */
   private reveal: RoundReveal | undefined = undefined
   private paint: PaintSubmission | undefined = undefined
-  private offsetMeasured = false
+  private readonly serverClock = new ServerClock()
+  private readonly wallClock = new WallClockWatch()
   private heartbeat: Heartbeat | undefined = undefined
 
   private readonly makeClient: ClientFactory
@@ -133,7 +139,7 @@ export class OnlineGameService implements GameService {
       // The server sends again whatever a fresh connection needs.
       this.reveal = undefined
       this.paint = undefined
-      this.offsetMeasured = false
+      this.serverClock.reset()
       this.setStatus({ type: ConnectionStatus.CONNECTED })
       this.stopHeartbeat()
       this.heartbeat = startHeartbeat(
@@ -192,9 +198,7 @@ export class OnlineGameService implements GameService {
       if (state.phase !== Phase.GUESSING) this.paint = undefined
       const view = viewFrom(state, this.reveal, this.paint)
       if (!view) return
-      const offset = view.serverTime - Date.now()
-      if (!this.offsetMeasured || offset > this.clockOffset.value) this.clockOffset.value = offset
-      this.offsetMeasured = true
+      this.readClock(view)
       this.view.value = view
       this.telemetry.identify(view.you.id)
       // A fresh state means the server is happy with us; stop showing an old complaint.
@@ -301,6 +305,16 @@ export class OnlineGameService implements GameService {
     this.send(ClientTopic.END)
   }
 
-  /** Local-clock ms until a server deadline. */
-  timeUntil = (at: Instant): Ms => at - (Date.now() + this.clockOffset.value)
+  timeUntil = (at: Instant): Ms => this.serverClock.timeUntil(at)
+
+  /** Call before `view` replaces the last one. */
+  private readClock(view: GameView): void {
+    this.clockOffset.value = view.serverTime - Date.now()
+    const lateMs = Math.round(this.serverClock.heard(view.serverTime))
+    const { logger } = this.telemetry
+    const stepMs = this.wallClock.step()
+    if (stepMs !== undefined) logger.info(WEB_LOG_CODES.clock.wallStepped, "this device's clock was set", { stepMs })
+    if (lateMs >= LATE_ROUND_START && startsTimedRound(view, this.view.value))
+      logger.warn(WEB_LOG_CODES.clock.roundSeenLate, "a round's start came late", { lateMs })
+  }
 }

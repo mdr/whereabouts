@@ -21,7 +21,7 @@ export interface GameService {
   readonly view: ReadonlySignal<GameView | undefined>
   readonly status: ReadonlySignal<ConnectionState>
   readonly lastError: ReadonlySignal<string | undefined>
-  /** serverTime - Date.now(), so deadlines can be shown on the local clock. */
+  /** How far the server's clock was ahead of this device's at the last message, for the dev drawer. */
   readonly clockOffset: ReadonlySignal<Ms>
   readonly code: ReadonlySignal<RoomCode | undefined>
   /** Whether a command sent now reaches the server: only paint and Done are resent after a drop. */
@@ -46,6 +46,6 @@ export interface GameService {
   readonly setRole: (role: Role) => void
   readonly makeHost: (playerId: PlayerId) => void
   readonly end: () => void
-  /** Local-clock ms until a server deadline. */
+  /** How long until a server deadline. */
   readonly timeUntil: (at: Instant) => Ms
 }

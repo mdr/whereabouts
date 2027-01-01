@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks"
 import { surfaceOf, outlineOf, type InPlayGameView, Phase, RoundGuessType } from "@whereabouts/shared/protocol/views"
 import { QuestionType } from "@whereabouts/shared/questions"
 import { YouRoleType, everyone } from "@whereabouts/shared/roles"
+import type { Ms } from "@whereabouts/shared/units"
 import { useGameService } from "../../game-service/use-game-service"
 import { usePaint } from "../../ui/map/MapView/MapView"
 import { Card } from "../../ui/Card/Card"
@@ -42,6 +43,8 @@ import { RoundNote, ownColour, roundNote, roundOf } from "../../round/round-mode
 import { noteText } from "../../round/round-words"
 import { gameVrView } from "../../vr/view/game-vr-view"
 
+const TIME_UP_CHECK_EVERY: Ms = 100
+
 export const InGame = ({ view }: { view: InPlayGameView }) => {
   const game = useGameService()
   const practice = game.mode === GameMode.PRACTICE
@@ -80,8 +83,13 @@ export const InGame = ({ view }: { view: InPlayGameView }) => {
   useEffect(() => {
     setTimeUp(false)
     if (!guessing || deadline === undefined) return
-    const timer = window.setTimeout(() => setTimeUp(true), Math.max(0, game.timeUntil(deadline)))
-    return () => clearTimeout(timer)
+    // Asked again and again, as the countdown does: a later message can change how long is left.
+    const check = (): void => {
+      if (game.timeUntil(deadline) <= 0) setTimeUp(true)
+    }
+    check()
+    const timer = window.setInterval(check, TIME_UP_CHECK_EVERY)
+    return () => clearInterval(timer)
   }, [roundKey, guessing, deadline, game])
 
   const editing = canPaint(view, timeUp)

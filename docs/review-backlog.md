@@ -364,7 +364,7 @@ Most of the items come from a few structural causes; fixing the cause settles se
 
 ### U7. The end-of-round timer isn't corrected when the clock estimate is
 
-- Low. Likely. Decision: open
+- Low. Likely. Decision: done (`InGame` checks the clock every 100 ms; `net/server-clock.ts` reads it)
 - `screens/InGame/InGame.tsx:81-86`
 - `clockOffset` improves as samples arrive and `Countdown` reads it live, but the `timeUp` timeout is set once without the offset in its dependencies. If the first state was handled 800 ms late, the countdown reaches 0 while painting continues for 800 ms, using most of the 1 s grace for the final upload.
 - Direction: add the offset to the effect's dependencies. (Separate from the parked clock-sync question.)
