@@ -52,7 +52,9 @@ test("solo", async ({ browser }) => {
     await practiceRoundPage.map.expectPaintFinerThan(8)
     await practiceRoundPage.paintTools.undoWithKeyboard()
     await practiceRoundPage.map.expectYourPaintCells({ exactly: 0 })
+    await practiceRoundPage.map.expectScale("300 m")
     await practiceRoundPage.map.zoomTo(zoom)
+    await practiceRoundPage.map.expectScale("2000 km")
   })
 
   const back = await test.step("paint two blobs, undo and redo the second", async () => {

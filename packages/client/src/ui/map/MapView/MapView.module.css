@@ -46,9 +46,23 @@
   touch-action: none;
 }
 
-/* Pinch zoom covers the +/- buttons; the globe and attribution buttons rise above the toolbar. */
+.stage .map :global(.maplibregl-ctrl-scale) {
+  color: var(--panel-fg);
+  background: color-mix(in srgb, var(--panel-bg) 70%, transparent);
+  border-color: var(--panel-fg);
+  /* Strokes carry on under it. */
+  pointer-events: none;
+}
+/* The toolbar reaches the scale, so the corner rises above it. */
+@media (--toolbar-near-corner) {
+  .map :global(.maplibregl-ctrl-bottom-left) {
+    bottom: calc(var(--toolbar-h, 0px) + 14px);
+  }
+}
+
+/* Pinch zoom covers the +/- buttons; the rest rises above the toolbar. */
 @media (--phone) {
-  .map :global(.maplibregl-ctrl-bottom-left .maplibregl-ctrl:not(.globe-ctrl)) {
+  .map :global(.maplibregl-ctrl-bottom-left .maplibregl-ctrl-group:not(.globe-ctrl)) {
     display: none;
   }
   .map :global(.maplibregl-ctrl-bottom-left),
@@ -62,7 +76,7 @@
   }
 }
 @media (--very-short) {
-  .map :global(.maplibregl-ctrl-bottom-left .maplibregl-ctrl:not(.globe-ctrl)) {
+  .map :global(.maplibregl-ctrl-bottom-left .maplibregl-ctrl-group:not(.globe-ctrl)) {
     display: none;
   }
 }

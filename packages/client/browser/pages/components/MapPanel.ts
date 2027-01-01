@@ -331,6 +331,24 @@ export class MapPanel extends PageObject {
     )
   }
 
+  /** The scale bar stands for `distance` ("2000 km"), uncovered by the toolbar. */
+  async expectScale(distance: string): Promise<void> {
+    const scale = this.#page.locator(".maplibregl-ctrl-scale")
+    await expect(scale).toHaveText(distance)
+    await expectPolled(
+      "the scale is clear of the toolbar",
+      "beside or above the toolbar",
+      async () => ({
+        scale: (await scale.boundingBox()) ?? undefined,
+        toolbar: (await this.#page.getByTestId(hudTestIds.toolbar).boundingBox()) ?? undefined
+      }),
+      ({ scale, toolbar }) =>
+        scale !== undefined &&
+        toolbar !== undefined &&
+        (scale.x + scale.width <= toolbar.x || scale.y + scale.height <= toolbar.y + 1)
+    )
+  }
+
   async expectAttributionUsable(): Promise<void> {
     await expectUsable(
       this.#page.locator(".maplibregl-ctrl-attrib-button"),

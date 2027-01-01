@@ -56,6 +56,7 @@ test("phone", async ({ browser, game }) => {
       await bobRoundPage.paintTools.expectToolUsable(Tool.PAN)
       await bobRoundPage.map.expectAttributionUsable()
       await bobRoundPage.map.expectAttributionClearsToolbar()
+      await bobRoundPage.map.expectScale("5000 km")
       await bobRoundPage.hud.expectQuestionFoldUsable()
       // Settled, so the photo has loaded and the height is the whole card's.
       await bobRoundPage.waitForLayoutToSettle()

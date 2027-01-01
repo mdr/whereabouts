@@ -1,5 +1,12 @@
 import type { CssColour } from "@whereabouts/shared/colours"
-import { Map as MapLibreMap, NavigationControl, setWorkerUrl, type Point, type GeoJSONSource } from "maplibre-gl"
+import {
+  Map as MapLibreMap,
+  NavigationControl,
+  ScaleControl,
+  setWorkerUrl,
+  type Point,
+  type GeoJSONSource
+} from "maplibre-gl"
 import type * as maplibregl from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 // MapLibre resolves its module worker as a sibling of its own script via
@@ -55,7 +62,8 @@ export class GameMap {
     this.detail = new DetailLayers(this.map)
     this.camera = new MapCamera(this.map)
     if (options.zoom === undefined) this.camera.fitWorldToPhone()
-    // Bottom-left keeps the buttons clear of the HUD cards and the toolbar.
+    // Bottom-left keeps these clear of the HUD cards. The first added is the lowest.
+    this.map.addControl(new ScaleControl({ unit: "metric" }), "bottom-left")
     this.map.addControl(new NavigationControl({ showCompass: false }), "bottom-left")
     this.map.keyboard.disableRotation()
     this.map.touchZoomRotate.disableRotation()

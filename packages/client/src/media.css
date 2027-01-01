@@ -4,6 +4,8 @@
 @custom-media --phone (max-width: 640px);
 /* Too narrow for side-by-side panels on the card screens. */
 @custom-media --narrow (max-width: 760px);
+/* Too narrow for the map's bottom left corner to fit beside the toolbar. */
+@custom-media --toolbar-near-corner (max-width: 960px);
 /* Little height to spare: a phone on its side, a small laptop. */
 @custom-media --short (max-height: 600px);
 /* Even less: a phone on its side. */

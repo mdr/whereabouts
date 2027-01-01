@@ -506,8 +506,9 @@ with the Pan tool) and two fingers always pan and zoom; a pinch that
 started as a stray one-finger dab takes that paint back. Below 640px wide
 (phones) the HUD becomes one column: cards at the top, the toolbar across
 the bottom with icon-only tool buttons, and the map in between; the zoom
-buttons go (pinch instead) and the attribution button sits above the
-toolbar. While guessing, place names and man-made detail (roads, railways,
+buttons go (pinch instead) and the scale and the attribution button sit above
+the toolbar. The scale, bottom left, is in km and holds for the middle of the map: the flat
+map stretches towards the poles. While guessing, place names and man-made detail (roads, railways,
 buildings, airports, urban land use) are always hidden; how much else shows
 depends on the game's map detail, and on Minimal only coastlines do. The reveal turns everything but roads back
 on and adds shaded relief from the public AWS terrain tiles (Terrarium
